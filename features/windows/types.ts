@@ -1,9 +1,11 @@
+import type { GameId } from "@/features/games/types";
 import type { DisplayProject } from "@/features/projects/types";
 
-export type AppType = "theme-switcher" | "projects" | "about" | "contact" | "notepad" | "error";
+export type AppType =
+  "theme-switcher" | "projects" | "about" | "contact" | "notepad" | "error" | GameId;
 
 /** The apps in the start menu. */
-export type MenuApp = Exclude<AppType, "projects" | "notepad" | "error">;
+export type MenuApp = Exclude<AppType, "projects" | "notepad" | "error" | GameId>;
 
 /** What has an icon and an entry in the taskbar. Error messages have neither. */
 export type TaskbarApp = Exclude<AppType, "error">;

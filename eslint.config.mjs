@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "coverage/**",
+    // Built from another project, see tools/pinball/README.md.
+    "public/pinball/**",
   ]),
   prettier,
 ]);

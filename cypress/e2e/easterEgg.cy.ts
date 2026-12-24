@@ -211,8 +211,8 @@ describe("DO NOT PRESS", () => {
   it("shows its icon and all ten windows in every style", () => {
     const start = performance.now();
     visitDesktop();
-    // Out of the way of the error windows.
-    dragWindow("theme-switcher", -220, 380);
+    // Out of the way of the error windows and the icons.
+    dragWindow("theme-switcher", 670, 0);
     openIcon();
     expectComplete();
 

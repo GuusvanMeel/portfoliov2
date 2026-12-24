@@ -1,0 +1,68 @@
+.levels {
+  display: flex;
+  gap: 6px;
+}
+
+.field {
+  display: grid;
+  /* The two smaller fields are equally large; the expert field has the same squares as the middle one. */
+  grid-template-columns: repeat(var(--columns), var(--square));
+  grid-auto-rows: var(--square);
+  font-size: calc(var(--square) * 0.6);
+  user-select: none;
+}
+
+.beginner {
+  --columns: 9;
+  --square: 42px;
+}
+
+.intermediate {
+  --columns: 16;
+  --square: 24px;
+}
+
+.expert {
+  --columns: 30;
+  --square: 24px;
+}
+
+.square {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-weight: bold;
+  line-height: 1;
+  cursor: default;
+}
+
+/* Not every style has buttons that stand out, so a closed square gets an edge of its own. */
+.square:not(.open)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset -2px -2px color-mix(in srgb, currentColor 30%, transparent);
+}
+
+/* Lies deeper than a closed one in every style: a little of the text colour over the window. */
+.open {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.square:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.square > svg {
+  width: 62%;
+  height: 62%;
+}

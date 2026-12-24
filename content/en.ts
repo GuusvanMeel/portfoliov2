@@ -72,6 +72,65 @@ export const messages = {
       title: "Error",
       ok: "OK",
     },
+    pinball: {
+      title: "Pinball",
+      loading: "Loading the table...",
+      failed: "Pinball could not be loaded.",
+      tryAgain: "Try again",
+      soundOn: "Sound: on",
+      soundOff: "Sound: off",
+      cheated: (points: string) => `Game over: ${points}, with a cheat code`,
+      controlKeys: [
+        { keys: "Space", action: "Hold it to pull the plunger, and let go to launch the ball." },
+        { keys: "Z or left arrow", action: "Left flipper." },
+        { keys: "/ or right arrow", action: "Right flipper." },
+        { keys: "X, . or up arrow", action: "Push the table. Too much, and it tilts." },
+        {
+          keys: "Mouse",
+          action: "Left and right button for the flippers, middle button for the plunger.",
+        },
+        { keys: "Tab", action: "Leave the table." },
+      ],
+      // For screen readers.
+      fieldLabel: "Table of Space Cadet pinball",
+    },
+    minesweeper: {
+      title: "Minesweeper",
+      status: (mines: number, seconds: number) => `Mines: ${mines} · Time: ${seconds}`,
+      won: (time: string) => `You won in ${time}`,
+      lost: "You hit a mine",
+      controlKeys: [
+        { keys: "Goal", action: "Open every square that has no mine." },
+        { keys: "A number", action: "How many of the squares around it have a mine." },
+        { keys: "Click, Enter or Space", action: "Open a square." },
+        { keys: "Right-click or F", action: "Set a flag, or take it away." },
+        { keys: "Arrows", action: "Go to another square." },
+      ],
+      // For screen readers.
+      fieldLabel: (columns: number, rows: number) =>
+        `Field of ${columns} by ${rows} squares. Move with the arrow keys.`,
+      square: (row: number, column: number, state: string) =>
+        `Row ${row}, column ${column}: ${state}`,
+      states: {
+        closed: () => "closed",
+        flag: () => "flag",
+        mine: () => "mine",
+        empty: () => "no mines around it",
+        number: (mines: number) => (mines === 1 ? "1 mine around it" : `${mines} mines around it`),
+      },
+    },
+    snake: {
+      title: "Snake",
+      start: "Press an arrow to start",
+      fullField: (points: string) => `The field is full, you won: ${points}`,
+      controlKeys: [
+        { keys: "Goal", action: "Eat the rings. Do not hit the wall or yourself." },
+        { keys: "Arrows or W, A, S, D", action: "Start, and turn." },
+        { keys: "Speed", action: "Goes up after every 5 points." },
+      ],
+      // For screen readers.
+      fieldLabel: "Field of Snake",
+    },
     project: {
       title: "Projects",
       techUsed: "Tech used",
@@ -91,6 +150,30 @@ export const messages = {
         `Picture ${position} of ${total}: ${description}`,
       description: "Description",
     },
+  },
+  /** The same in every game. */
+  games: {
+    newGame: "New game",
+    bestResults: "Best results",
+    controls: "Controls",
+    closePanel: "Close",
+    paused: "Paused",
+    continue: "Continue",
+    ended: (result: string) => `Game over: ${result}`,
+    noResults: "No results yet. Finish a game to start this list.",
+    newResult: "New!",
+    points: (points: number) =>
+      points === 1 ? "1 point" : `${points.toLocaleString("en-US")} points`,
+    seconds: (seconds: string) => `${seconds} s`,
+    levels: {
+      normal: "",
+      beginner: "Beginner",
+      intermediate: "Intermediate",
+      expert: "Expert",
+    } as Record<string, string>,
+    bestOf: (title: string, level: string) =>
+      level ? `Best results of ${title}: ${level}` : `Best results of ${title}`,
+    controlsOf: (title: string) => `How to play ${title}`,
   },
   /** What the windows of the DO NOT PRESS icon say. */
   errors: {

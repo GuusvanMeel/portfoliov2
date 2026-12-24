@@ -8,14 +8,20 @@ import DesktopIcon from "@/components/DesktopIcon/DesktopIcon";
 import Taskbar, { type TaskbarWindow } from "@/components/Taskbar/Taskbar";
 import WindowFrame from "@/components/WindowFrame/WindowFrame";
 import WindowIcon from "@/components/WindowIcon/WindowIcon";
+import { pinballIsOnline } from "@/config/games";
 import { messages } from "@/content/en";
 import { useDesktopIconSelection } from "@/features/desktop/useDesktopIconSelection";
 import { useErrorSeries } from "@/features/errors/useErrorSeries";
+import { gameIcon } from "@/features/games/games";
+import { gameIds } from "@/features/games/types";
+import { useRoundsOfWindows } from "@/features/games/useRoundsOfWindows";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
 import { appDefinitions } from "@/features/windows/appDefinitions";
 import type { TaskbarApp, WindowState } from "@/features/windows/types";
 import { useWindowManager } from "@/features/windows/useWindowManager";
 import styles from "./Desktop.module.css";
+
+const gamesOnDesktop = gameIds.filter((game) => game !== "pinball" || pinballIsOnline);
 
 const DraggableWindow = dynamic(() => import("@/components/DraggableWindow/DraggableWindow"), {
   ssr: false,
@@ -54,6 +60,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
     minimizeWindow,
     closeWindow,
   } = useWindowManager();
+  useRoundsOfWindows(windows);
   const { selectedIconId, select } = useDesktopIconSelection();
   const { name, definition } = useThemeDefinition();
 
@@ -104,6 +111,15 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
           label={`${messages.apps.notepad.title}${messages.desktop.iconSuffix}`}
           onOpen={() => openWindow("notepad")}
         />
+        {gamesOnDesktop.map((game) => (
+          <DesktopIcon
+            key={game}
+            {...iconProps(game)}
+            iconSrc={gameIcon(game)}
+            label={`${messages.apps[game].title}${messages.desktop.iconSuffix}`}
+            onOpen={() => openWindow(game)}
+          />
+        ))}
         <DesktopIcon
           {...iconProps("do-not-press")}
           ref={errorIconRef}
@@ -154,6 +170,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
                   onMinimize={hasTaskbarEntry(window) ? () => minimizeWindow(window.id) : undefined}
                 >
                   {app.render(window, {
+                    active: window.id === activeWindowId,
                     showVersion: (index) => showVersion(window.id, index),
                     showPicture: (index) => showPicture(window.id, index),
                     takesFocus: window.id === activeWindowId && !errorsAreComing,

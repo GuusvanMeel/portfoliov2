@@ -36,6 +36,8 @@ features/            logic and data
   desktop/           desktop icon selection, start menu
   errors/            the error windows of the DO NOT PRESS icon and their sounds
   notepad/           the text of Notepad, kept in the browser of the visitor
+  games/             what all games share: rounds, pausing, reporting a result, best results
+  pinball/, minesweeper/, snake/  the games themselves; their windows are in components/apps/
   projects/          server actions and their input check, types, database mappers, project form
                      and its draft, version names
   search/            what search engines and link previews get: the date of the last change, who the
@@ -46,6 +48,8 @@ hooks/               generic hooks (useEscapeKey, useClickOutside, useReducedMot
 content/en.ts        all user-facing text
 config/site.ts       site URL, contact form endpoint, public profiles
 config/pictureHosts.ts  the only list of places project pictures may come from
+config/games.ts      one switch that takes Pinball offline: no icon and no files
+public/pinball/      the program and data of Pinball; tools/pinball/ is how they are made
 lib/supabase/        Supabase clients for browser, server and proxy
 cypress/             end-to-end tests
 specs/               Spec Kit specifications
@@ -99,12 +103,12 @@ end-to-end run. The schema lives in `supabase/migrations/`. A change of the live
 hand, before the release that needs it; `supabase/README.md` has the steps. The newest one is
 `0003_project_versions.sql`, for the versions of a project.
 
-| Layer                 | What it covers                                                                                                                                                                                                                                                                                                                                                                                                                             | Where                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project versions, project form, readable project text, "not found" window, Notepad, error windows and their sounds                                                                                                                                                                                                               | `*.test.ts(x)` next to the code                   |
-| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call, the files for search engines                                                                                                                                                                                                                                                                                           | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
-| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, versions, carousel, GIFs, missing pictures), contact form, admin flows with versions, the picture list and their error paths, sign-in and admin access, what search engines, link previews and the visitor counter get, "not found" window, Notepad, DO NOT PRESS with its windows and sounds | `cypress/e2e/`                                    |
-| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                                                                                                                                                                                | `lighthouserc.js`                                 |
+| Layer                 | What it covers                                                                                                                                                                                                                                                                                                                                                                                                                                              | Where                                             |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project versions, project form, readable project text, "not found" window, Notepad, error windows and their sounds, the rules, rounds and results of the games, the real Pinball program                                                                                                                                                          | `*.test.ts(x)` next to the code                   |
+| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call, the files for search engines                                                                                                                                                                                                                                                                                                            | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
+| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, versions, carousel, GIFs, missing pictures), contact form, admin flows with versions, the picture list and their error paths, sign-in and admin access, what search engines, link previews and the visitor counter get, "not found" window, Notepad, DO NOT PRESS with its windows and sounds, the three games | `cypress/e2e/`                                    |
+| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                                                                                                                                                                                                 | `lighthouserc.js`                                 |
 
 ### Run the tests locally
 
@@ -171,6 +175,16 @@ of the systems are trademarks of their owners, who have nothing to do with this 
 - Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>
 - Classic Mac OS: © Apple, from
   [robbiebyrd/classicy](https://github.com/robbiebyrd/classicy/tree/a8d0744d3d070c8b4a89fa8c5f86c8542e593c0e)
+
+Pinball is the original game, and parts of it are **not covered by a licence** of this project or of their owners:
+
+- **Table, pictures, sounds and icon** (`public/pinball/pinball.data`, `public/icons/games/pinball.png`): 3D Pinball for Windows - Space
+  Cadet, © Microsoft, Maxis and Cinematronics. They have nothing to do with this site. On their request Pinball goes offline
+  with `config/games.ts`.
+- **Program** (`pinball.js`, `pinball.wasm`): [SpaceCadetPinball](https://github.com/k4zmu2a/SpaceCadetPinball) by Andrey
+  Muzychenko, MIT licence (`public/pinball/LICENSE.txt`), changed as described in `tools/pinball/`.
+
+Minesweeper and Snake, with their icons, were made for this project.
 
 The error sounds in `public/sounds/` were made for this project and only recall the character of each system, except one:
 

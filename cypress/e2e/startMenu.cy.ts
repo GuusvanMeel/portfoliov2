@@ -196,15 +196,16 @@ describe("Start menu", () => {
   });
 
   describe("desktop", () => {
-    it("shows only the projects, Notepad and DO NOT PRESS on the desktop", () => {
+    it("shows only the projects, Notepad, the games and DO NOT PRESS on the desktop", () => {
       const start = performance.now();
+      const programs = ["notepad", "pinball", "minesweeper", "snake", "do-not-press"];
       themeNames.forEach((theme) => {
         chooseTheme(theme);
         cy.get('[data-cy="desktop-icon"]').should(($icons) => {
           const ids = [...$icons].map((icon) => icon.dataset.iconId);
-          expect(ids.slice(-2)).to.deep.eq(["notepad", "do-not-press"]);
-          expect(ids.length, "icons").to.be.greaterThan(2);
-          for (const id of ids.slice(0, -2)) expect(id).to.match(/^project-/);
+          expect(ids.slice(-programs.length)).to.deep.eq(programs);
+          expect(ids.length, "icons").to.be.greaterThan(programs.length);
+          for (const id of ids.slice(0, -programs.length)) expect(id).to.match(/^project-/);
           // The same place in every theme, wherever the bar is.
           const { left, top } = $icons[0].getBoundingClientRect();
           expect([left, top], "first icon").to.deep.eq([0, barSpace]);

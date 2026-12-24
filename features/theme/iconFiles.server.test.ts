@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
+import { gameIcon } from "@/features/games/games";
+import { gameIds } from "@/features/games/types";
 import { themeGroups } from "@/features/theme/themeFamilies";
 import { themeNames } from "@/features/theme/themeNames";
 import { themes } from "@/features/theme/themes";
@@ -23,13 +25,16 @@ describe("logos of the kinds of systems", () => {
   });
 });
 
-test("the red button of DO NOT PRESS is a small PNG of 96 x 96", () => {
-  const content = readPublic("/icons/doNotPress.png");
+test.each(["/icons/doNotPress.png", ...gameIds.map(gameIcon)])(
+  "%s is a small PNG of 96 x 96",
+  (src) => {
+    const content = readPublic(src);
 
-  expect(content.subarray(0, 8).toString("hex")).toBe(pngSignature);
-  expect([content.readUInt32BE(16), content.readUInt32BE(20)]).toEqual([96, 96]);
-  expect(content.length).toBeLessThanOrEqual(30 * 1024);
-});
+    expect(content.subarray(0, 8).toString("hex")).toBe(pngSignature);
+    expect([content.readUInt32BE(16), content.readUInt32BE(20)]).toEqual([96, 96]);
+    expect(content.length).toBeLessThanOrEqual(30 * 1024);
+  },
+);
 
 describe.each(themeNames)("icons of %s", (theme) => {
   const { files, className } = themes[theme].icons;

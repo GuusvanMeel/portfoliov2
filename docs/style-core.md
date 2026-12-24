@@ -26,8 +26,8 @@ this before you change a style or add one.
 7. Everything you can click shows that it has the keyboard focus (`focus-visible:`). Without a class of
    your own the browser draws its default outline.
 8. Only use material that was drawn for this project or whose licence allows it, and add it to the credits
-   in `README.md`. Exceptions for now: the start logos of Windows 98, Windows XP and Mac OS 8, and the
-   wallpaper of Windows XP.
+   in `README.md`. Exceptions for now: the start logos of Windows 98, Windows XP and Mac OS 8, the
+   wallpaper of Windows XP, and the table, pictures, sounds and icon of Pinball.
 9. Windows and what is in them have the sizes of the original. The bar does not: it is at least 36 px high,
    because the original bars are too small on a present screen. Systems with pixels that were not square, or that
    ran on a television, are drawn at twice their size.
@@ -202,6 +202,20 @@ each other. Styles of systems that sounded the same can share a file. A test che
 | Part           | Where                                       |
 | -------------- | ------------------------------------------- |
 | `sounds.error` | Every error window of the DO NOT PRESS icon |
+
+### Games
+
+Pinball, Minesweeper and Snake need nothing from a style: they are drawn with parts that it already has, and their icons in
+`public/icons/games/` are the same in every style. Changing one of these parts therefore also changes the games:
+
+- `controls.button`: all buttons, and the closed squares of Minesweeper
+- `themeSwitcher.kind` and `themeSwitcher.kindOpen`: the levels of Minesweeper
+- `controls.textField`: the field of Snake; the snake has the colour of the text
+- `window.content`: the box of a pause, the lists, and what covers Minesweeper during a pause
+- `controls.scrollbar`: the lists
+
+The games are as large as their field, and Pinball just fits between the bars at 1280 × 720. A thicker title bar or border can make
+it too high: `cypress/e2e/games.cy.ts` checks all three games in every style.
 
 ### Metrics
 

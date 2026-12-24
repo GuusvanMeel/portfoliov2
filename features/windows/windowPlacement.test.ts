@@ -82,7 +82,7 @@ describe("getStartPosition", () => {
     const ranges = menuApps
       .map((app) => {
         const { startPlace, width: defined } = appDefinitions[app];
-        const drawn = Math.max(defined, minDrawnWidth);
+        const drawn = Math.max(Number(defined), minDrawnWidth);
         const { x } = getStartPosition(startPlace, drawn, { width, height: 660 });
 
         return { left: x, right: x + drawn };

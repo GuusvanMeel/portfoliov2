@@ -2,8 +2,11 @@ import type { ReactNode } from "react";
 import AboutApp from "@/components/apps/AboutApp/AboutApp";
 import ContactApp from "@/components/apps/ContactApp/ContactApp";
 import ErrorApp from "@/components/apps/ErrorApp/ErrorApp";
+import MinesweeperApp from "@/components/apps/MinesweeperApp/MinesweeperApp";
 import NotepadApp from "@/components/apps/NotepadApp/NotepadApp";
+import PinballApp from "@/components/apps/PinballApp/PinballApp";
 import ProjectApp from "@/components/apps/ProjectApp/ProjectApp";
+import SnakeApp from "@/components/apps/SnakeApp/SnakeApp";
 import ThemeSwitcher from "@/components/ThemeSwitcher/ThemeSwitcher";
 import { messages } from "@/content/en";
 import type { AppType, MenuApp, WindowState } from "@/features/windows/types";
@@ -11,6 +14,8 @@ import type { StartPlace } from "@/features/windows/windowPlacement";
 
 /** What the content of a window can do with its own window. */
 export type AppActions = {
+  /** Whether the window is in front. */
+  active: boolean;
   /** Whether an error window puts the focus on its button. */
   takesFocus: boolean;
   close: () => void;
@@ -20,7 +25,8 @@ export type AppActions = {
 
 export type AppDefinition = {
   title: string;
-  width: number;
+  /** "auto": as wide as the content. */
+  width: number | "auto";
   /** "auto": as high as the content. */
   height: number | "auto";
   startPlace: StartPlace;
@@ -75,6 +81,27 @@ export const appDefinitions: Record<AppType, AppDefinition> = {
     height: 360,
     render: (window) => <NotepadApp frontCount={window.zIndex} />,
     startPlace: { from: "left", share: 0.3 },
+  },
+  pinball: {
+    title: apps.pinball.title,
+    width: "auto",
+    height: "auto",
+    render: ({ id }, { active }) => <PinballApp windowId={id} active={active} />,
+    startPlace: { from: "left", share: 0.2 },
+  },
+  minesweeper: {
+    title: apps.minesweeper.title,
+    width: "auto", // every level has its own width
+    height: "auto",
+    render: ({ id }, { active }) => <MinesweeperApp windowId={id} active={active} />,
+    startPlace: { from: "left", share: 0.22 },
+  },
+  snake: {
+    title: apps.snake.title,
+    width: "auto",
+    height: "auto",
+    render: ({ id }, { active }) => <SnakeApp windowId={id} active={active} />,
+    startPlace: { from: "left", share: 0.32 },
   },
   error: {
     title: apps.error.title,

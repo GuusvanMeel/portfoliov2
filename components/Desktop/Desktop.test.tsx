@@ -44,20 +44,23 @@ beforeEach(async () => {
 afterEach(() => cleanup());
 
 describe("icons", () => {
-  test("are the projects, Notepad and DO NOT PRESS, in that order", async () => {
+  test("are the projects, Notepad, the games and DO NOT PRESS, in that order", async () => {
     await showDesktop();
 
     expect(all("[data-desktop-icon]").map((button) => button.textContent)).toEqual([
       "Portfolio.exe",
       "Notepad.exe",
+      "Pinball.exe",
+      "Minesweeper.exe",
+      "Snake.exe",
       "DO NOT PRESS.exe",
     ]);
   });
 
-  test("of Notepad and DO NOT PRESS are there without projects", async () => {
+  test("of the programs are there without projects", async () => {
     await showDesktop("WinXP", []);
 
-    expect(all("[data-desktop-icon]")).toHaveLength(2);
+    expect(all("[data-desktop-icon]")).toHaveLength(5);
   });
 });
 
@@ -211,5 +214,61 @@ describe("Notepad", () => {
     await userEvent.keyboard("{Tab}");
     await expect.element(field()).not.toHaveFocus();
     await expect.element(field()).toHaveValue("");
+  });
+});
+
+describe("games", () => {
+  const game = () => all('[data-cy="game"]')[0];
+  const button = (type: string, name: string) =>
+    document.querySelector<HTMLElement>(`[data-window-type="${type}"] [data-cy="${name}"]`)!;
+  const startSnake = async () => {
+    await icon("Snake.exe").dblClick();
+    await userEvent.keyboard("{ArrowUp}");
+    await vi.waitFor(() => expect(game().dataset.state).toBe("running"));
+  };
+
+  test("keep their round when the window is minimized, and have one window", async () => {
+    await showDesktop();
+    await startSnake();
+    button("snake", "window-minimize").click();
+    await vi.waitFor(() => expect(game()).toBeUndefined());
+
+    await icon("Snake.exe").dblClick();
+    await vi.waitFor(() => expect(game()?.dataset.state).toBe("paused"));
+    expect(all('[data-window-type="snake"]')).toHaveLength(1);
+    expect(all('[data-cy="taskbar-entry"]')).toHaveLength(3);
+  });
+
+  test("start again after closing the window", async () => {
+    await showDesktop();
+    await startSnake();
+    button("snake", "window-close").click();
+    await vi.waitFor(() => expect(game()).toBeUndefined());
+
+    await icon("Snake.exe").dblClick();
+    await vi.waitFor(() => expect(game()?.dataset.state).toBe("ready"));
+  });
+
+  test("wait when another window comes to the front, also a second game", async () => {
+    await showDesktop();
+    await startSnake();
+    await icon("Minesweeper.exe").dblClick();
+
+    await vi.waitFor(() => expect(game().dataset.state).toBe("paused"));
+  });
+
+  test("have the same picture on the desktop, in the title bar and in the bar", async () => {
+    await showDesktop();
+    await icon("Snake.exe").dblClick();
+    await vi.waitFor(() => expect(game()).toBeDefined());
+
+    for (const place of [
+      '[data-icon-id="snake"]',
+      '[data-window-type="snake"] .window-title-bar',
+      '[data-cy="taskbar-entry"][data-active="true"]',
+    ]) {
+      const picture = document.querySelector<HTMLImageElement>(`${place} img`)!;
+      expect(decodeURIComponent(picture.src)).toContain("/icons/games/snake.png");
+    }
   });
 });
