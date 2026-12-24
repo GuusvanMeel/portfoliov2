@@ -20,16 +20,18 @@ Live: <https://portfoliov2-brown-theta.vercel.app>
 ```text
 app/                 routes: home page, login, admin (with route-private _components/)
 components/          shared UI: Desktop, DesktopIcon, DraggableWindow, WindowFrame, Taskbar,
-                     StartMenu, ThemeIcon, ThemeSwitcher; window content in components/apps/
+                     StartMenu, ThemeIcon, ThemeSwitcher, PictureCarousel, ProjectPicture;
+                     window content in components/apps/
 features/            logic and data
   theme/             theme names, theme definitions (one file per theme), ThemeProvider
   windows/           window reducer, useWindowManager, app definitions
   desktop/           desktop icon selection, start menu
-  projects/          server actions, types, database mappers
-  images/            image URL helpers (Cloudinary, Supabase storage)
-hooks/               generic hooks (useEscapeKey, useClickOutside)
+  projects/          server actions and their input check, types, database mappers, project form
+  images/            image URL helpers (Cloudinary, Supabase storage), address check, stopping GIFs
+hooks/               generic hooks (useEscapeKey, useClickOutside, useReducedMotion)
 content/en.ts        all user-facing text
 config/site.ts       site URL, contact form endpoint, social links
+config/pictureHosts.ts  the only list of places project pictures may come from
 lib/supabase/        Supabase clients for browser, server and proxy
 cypress/             end-to-end tests
 specs/               Spec Kit specifications
@@ -39,7 +41,8 @@ docs/backlog.md      backlog and planned specs
 Adding a theme only needs a name in `features/theme/themeNames.ts`, a definition in
 `features/theme/themes/` and five icons in `public/icons/<theme>/`: `TaskbarLogo.png`,
 `ThemeSwitcher.png`, `About.png`, `Contact.png` and `Login.png`. Each is a PNG of at least 32 × 32
-pixels and at most 30 KB; a test checks this. The rules behind this structure are in
+pixels and at most 30 KB; a test checks this. The definition also styles the picture controls of a
+project (`project.pictureBar`); their text needs a contrast of at least 4.5:1. The rules behind this structure are in
 `.specify/memory/constitution.md`.
 
 ## Getting started
@@ -78,15 +81,16 @@ Requirements: Node.js 22.
 
 Tests never touch the live database. Everything that reads or writes data uses a separate
 Supabase **test project**, reset to the committed seed (`supabase/seed/projects.ts`) before every
-end-to-end run. The schema lives in `supabase/migrations/`.
+end-to-end run. The schema lives in `supabase/migrations/`. A change of the live database is made by
+hand, before the release that needs it; `supabase/README.md` has the steps.
 
-| Layer                 | What it covers                                                                                                                                                                                                | Where                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers                                                                                                                                           | `*.test.ts(x)` next to the code                   |
-| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call                                                                                            | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
-| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons, project windows), contact form, admin flows and their error paths, sign-in and admin access | `cypress/e2e/`                                    |
-| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                   | `lighthouserc.js`                                 |
-| SonarCloud            | quality gate fed by Vitest and Cypress coverage                                                                                                                                                               | `sonar-project.properties`                        |
+| Layer                 | What it covers                                                                                                                                                                                                                                                                  | Where                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project form                                                                                                                                                          | `*.test.ts(x)` next to the code                   |
+| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call                                                                                                                                                              | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
+| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, carousel, GIFs, missing pictures), contact form, admin flows with the picture list and their error paths, sign-in and admin access | `cypress/e2e/`                                    |
+| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                     | `lighthouserc.js`                                 |
+| SonarCloud            | quality gate fed by Vitest and Cypress coverage                                                                                                                                                                                                                                 | `sonar-project.properties`                        |
 
 ### Run the tests locally
 
@@ -106,7 +110,8 @@ npm run coverage:report     # Cypress coverage summary
 Run Cypress against `build:test` + `start:test`, like CI does; the development server compiles
 pages on first visit, which makes clicks land before the page is ready. The tests refuse to start
 when `.env.test.local` is missing or points at the live database.
-Cypress runs without retries, so a flaky test fails visibly.
+Cypress runs without retries, so a flaky test fails visibly. Supabase allows about 30 sign-ins in five
+minutes: sign in through `logIn` of `cypress/support/admin.ts`, which does it once per file.
 
 ## CI pipeline
 

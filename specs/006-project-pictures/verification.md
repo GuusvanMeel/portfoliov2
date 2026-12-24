@@ -36,6 +36,11 @@ User stories 2, 5 and 6, the project window (2026-12-24, built together because 
   (two screenshots differ), stands still when stopped (two screenshots are equal) and moves again after play. A
   tall and a small picture are complete and at most their real size (T043).
 
+User story 3, the pictures in the admin panel (2026-12-24):
+
+- Vitest: 384 tests pass, also with an empty Vite cache as in CI. Types, lint and formatting pass.
+- Cypress on port 3100: 85/85 pass, seven of them new.
+
 Found while testing:
 
 - Every Cypress file resets the database, not only the admin tests. On a database without the new columns that
@@ -56,32 +61,52 @@ Found while testing:
   that counts requests found it: four requests instead of two. Fixed, with a component test.
 - The computer the tests run on can itself ask for less motion. The GIF tests therefore choose the setting.
 
+- The first version of "adds, reorders and removes pictures" ended in the order in which the pictures were added,
+  so saving the old order went unnoticed. The test now ends in another order.
+- Supabase refuses sign-ins after about 30 in five minutes (measured: 32, then 429). Every reset of the test
+  database signed in twice, and every admin test once more. A refusal looked like a wrong password to the reset,
+  which then set the password again and signed everyone out. Now the users are checked once per run, a refusal
+  is reported, and `logIn` signs in once per test file.
+- The project form is now longer than the screen. Cypress calls such a form not visible, so two checks look at its
+  title field or save button instead (FR-032: the same step, another element).
+
 ## Sabotage log
 
-| Test                                                                | Sabotage                                         | Result                                                       |
-| ------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------ |
-| opens each project in its own layout                                | the window always uses landscape                 | fails: `block` expected, `landscape` found                   |
-| opens each project in its own layout                                | a layout button is back in the window            | fails: button "Landscape" found                              |
-| does not send the pictures of hidden projects with the desktop      | the desktop loads all projects                   | fails in the signed-in half: hidden description found        |
-| goes through all pictures with the mouse                            | next stops at the last picture                   | fails: position stays `4 / 4`                                |
-| goes through all pictures with only the keyboard                    | the arrow keys do nothing                        | fails: position stays `1 / 4`                                |
-| goes through all pictures with only the keyboard                    | a click takes the focus off the button           | fails: button not focused                                    |
-| keeps everything in place for pictures of different shapes          | the picture decides the height of the area       | fails: the places differ                                     |
-| shows one picture without controls                                  | the bar is always there                          | fails: bar found                                             |
-| keeps the picture of each of two windows                            | the project content remembers the picture itself | fails: `2 / 4` expected, `1 / 4` found                       |
-| loads pictures only when they are needed                            | all pictures are loaded when a project opens     | fails: 4 requests instead of 2                               |
-| loads pictures only when they are needed                            | the desktop loads all project pictures           | fails: 4 requests instead of 0                               |
-| drags a window by its title bar, and not by its picture or controls | the bar counts as a title bar                    | fails: the window moved 80 px                                |
-| has readable controls in every theme                                | light grey position in WinXP                     | fails: contrast 1.82                                         |
-| plays, stops and restarts a GIF                                     | the button does nothing                          | fails: still playing                                         |
-| plays, stops and restarts a GIF                                     | the still is not drawn                           | fails: empty pixels instead of red                           |
-| keeps a GIF still with less motion until play is chosen             | the system setting is ignored                    | fails: plays at the start                                    |
-| keeps a GIF still with less motion until play is chosen             | going away and back does not reset it            | fails: still playing                                         |
-| shows a message for a broken picture and keeps the others reachable | no message                                       | fails: text not found                                        |
-| shows a message for a broken picture and keeps the others reachable | next is disabled at a failed picture             | fails: button disabled                                       |
-| shows the message when the only picture is broken                   | no message                                       | fails: nothing visible                                       |
-| shows a project without pictures as text only                       | the picture area is always there                 | fails: area found                                            |
-| keeps a chosen layout after a reload and uses it on the desktop     | the form does not send the chosen layout         | fails after the reload: `mobile` expected, `landscape` found |
+| Test                                                                         | Sabotage                                         | Result                                                       |
+| ---------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------ |
+| opens each project in its own layout                                         | the window always uses landscape                 | fails: `block` expected, `landscape` found                   |
+| opens each project in its own layout                                         | a layout button is back in the window            | fails: button "Landscape" found                              |
+| does not send the pictures of hidden projects with the desktop               | the desktop loads all projects                   | fails in the signed-in half: hidden description found        |
+| goes through all pictures with the mouse                                     | next stops at the last picture                   | fails: position stays `4 / 4`                                |
+| goes through all pictures with only the keyboard                             | the arrow keys do nothing                        | fails: position stays `1 / 4`                                |
+| goes through all pictures with only the keyboard                             | a click takes the focus off the button           | fails: button not focused                                    |
+| keeps everything in place for pictures of different shapes                   | the picture decides the height of the area       | fails: the places differ                                     |
+| shows one picture without controls                                           | the bar is always there                          | fails: bar found                                             |
+| keeps the picture of each of two windows                                     | the project content remembers the picture itself | fails: `2 / 4` expected, `1 / 4` found                       |
+| loads pictures only when they are needed                                     | all pictures are loaded when a project opens     | fails: 4 requests instead of 2                               |
+| loads pictures only when they are needed                                     | the desktop loads all project pictures           | fails: 4 requests instead of 0                               |
+| drags a window by its title bar, and not by its picture or controls          | the bar counts as a title bar                    | fails: the window moved 80 px                                |
+| has readable controls in every theme                                         | light grey position in WinXP                     | fails: contrast 1.82                                         |
+| plays, stops and restarts a GIF                                              | the button does nothing                          | fails: still playing                                         |
+| plays, stops and restarts a GIF                                              | the still is not drawn                           | fails: empty pixels instead of red                           |
+| keeps a GIF still with less motion until play is chosen                      | the system setting is ignored                    | fails: plays at the start                                    |
+| keeps a GIF still with less motion until play is chosen                      | going away and back does not reset it            | fails: still playing                                         |
+| shows a message for a broken picture and keeps the others reachable          | no message                                       | fails: text not found                                        |
+| shows a message for a broken picture and keeps the others reachable          | next is disabled at a failed picture             | fails: button disabled                                       |
+| shows the message when the only picture is broken                            | no message                                       | fails: nothing visible                                       |
+| shows a project without pictures as text only                                | the picture area is always there                 | fails: area found                                            |
+| creates a project that is listed, kept after reload and shown on the desktop | "Add picture" does nothing for a new project     | fails: no picture field                                      |
+| shows an error when saving fails and keeps the project unchanged             | the form is emptied after a failed save          | fails: the typed title is gone                               |
+| adds, reorders and removes pictures and shows the result on the desktop      | the list is saved in the order of adding         | fails: wrong cover                                           |
+| adds, reorders and removes pictures and shows the result on the desktop      | the last picture is used as the cover            | fails: wrong cover                                           |
+| can remove the last picture                                                  | remove does nothing                              | fails: picture still there                                   |
+| uses a description for screen readers                                        | the description is not saved                     | fails: title instead of the description                      |
+| manages the list with only the keyboard                                      | the focus is not moved after moving a picture    | fails: button not focused                                    |
+| refuses wrong addresses at the right picture and keeps everything typed      | the address check is skipped                     | fails: no message                                            |
+| refuses wrong addresses at the right picture and keeps everything typed      | every message is at the first picture            | fails: no message at picture 2                               |
+| asks before closing a changed form                                           | the form closes without a question               | fails: 0 questions instead of 1                              |
+| saves an allowed picture that does not load, with a warning                  | the warning blocks saving                        | fails: the form stays open                                   |
+| keeps a chosen layout after a reload and uses it on the desktop              | the form does not send the chosen layout         | fails after the reload: `mobile` expected, `landscape` found |
 
 ## Old version on the changed database
 

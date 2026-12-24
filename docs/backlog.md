@@ -21,8 +21,8 @@ Spec 004 (window dragging) resolves #23 and F-7 (#47); see `specs/004-window-dra
 Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); see
 `specs/005-start-menu-apps/`.
 
-Spec 006 (project layouts and pictures) resolves F-13 (#51); see `specs/006-project-pictures/`. The spec is
-written, but not built yet.
+Spec 006 (project layouts and pictures) resolves F-13 (#51); see `specs/006-project-pictures/`. It is
+built on `Development`; the release needs a change of the live database first.
 
 ## Recommended spec order
 
@@ -33,8 +33,8 @@ written, but not built yet.
    theme, and windows that keep their place when minimized.
 4. ~~**005 Apps in the start menu** — F-9 (#49), F-10 (#50), F-1 (#41).~~ Done in spec 005: apps open from the
    menu, each has one window, and every theme has its own icons.
-5. **006 Project layouts and pictures** — F-13 (#51). The layout is chosen per project in the admin panel, and a
-   project can have several pictures in a carousel. Spec written, not built yet.
+5. ~~**006 Project layouts and pictures** — F-13 (#51).~~ Built in spec 006: the layout is chosen per project in
+   the admin panel, and a project can have several pictures, also GIFs, in a carousel.
 6. **007 About Me and contact content** — #16, F-12. Replaces the visible placeholder.
 7. **008 Mobile OS** — #30. Reuses the chrome-free apps from spec 001.
 8. **009 Window chrome** — #11 (active/inactive title bars, maximize), #32. Depends on 002.
@@ -90,8 +90,8 @@ written, but not built yet.
 ### #15 Show project data In windows on the front page
 
 - Type: feature · Priority: medium · Status: partly done
-- Done: custom project window with landscape/block/mobile layouts; visible projects on the
-  desktop as `.exe` icons; project opens in a window with title, description, tags, image and
+- Done: custom project window with a landscape, block or mobile layout, chosen per project in the admin
+  panel (spec 006); visible projects on the desktop as `.exe` icons; project opens in a window with title, description, tags, image and
   GitHub link; hidden projects are filtered out
 - Remaining: multiple version windows (v1/v2 of a project)
 - Depends on: –
@@ -185,6 +185,8 @@ Left out of spec 001 because it allowed no visible, database, authentication or 
 
 - Type: tech-debt · Priority: low
 - Inconsistent column names; mapped in `features/projects/mappers.ts`.
+- Since spec 006 `imagesrc` only follows the first picture of `pictures`, so the previous version of the site
+  keeps working. It can be removed instead of renamed once going back is no longer needed.
 - Left out because: no database changes in spec 001 (needs a migration).
 
 ### F-3 (#43) Separate test database for end-to-end tests
@@ -257,8 +259,8 @@ Left out of spec 001 because it allowed no visible, database, authentication or 
 
 ### F-13 (#51) Project window layout buttons
 
-- Type: enhancement · Priority: low · Status: **resolved by spec 006** (written, not built yet; closes when the
-  PR is merged) — the buttons go, and the admin chooses the layout per project
+- Type: enhancement · Priority: low · Status: **resolved by spec 006** (built; closes when the PR is
+  merged) — the buttons are gone, and the admin chooses the layout per project
 - Visitors see Landscape/Block/Mobile buttons that look like a development tool; decide whether the
   layout should follow the image instead.
 - Left out because: visible change.
