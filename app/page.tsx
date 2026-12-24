@@ -10,7 +10,6 @@ export default async function Home() {
 
   return (
     <main className="h-screen overflow-hidden bg-teal-700">
-
       <section className="sr-only" aria-labelledby="portfolio-title">
         <h1 id="portfolio-title">{intro.heading}</h1>
 

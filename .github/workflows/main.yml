@@ -13,10 +13,14 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Lint, typecheck and build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     # Production-shaped build check; it may read live data to pre-render the page. Tests never do.
     env:
@@ -76,9 +80,22 @@ jobs:
           node-version: 22
           cache: npm
 
+      # This job starts neither Cypress nor Puppeteer, so it does not download their browsers.
       - name: Install dependencies
         if: steps.changes.outputs.code == 'true'
         run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
+          PUPPETEER_SKIP_DOWNLOAD: true
+
+      # Only what visitors get: development tools with a known problem do not block a merge.
+      - name: Audit production dependencies
+        if: steps.changes.outputs.code == 'true'
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Check formatting
+        if: steps.changes.outputs.code == 'true'
+        run: npm run format:check
 
       - name: Run lint
         if: steps.changes.outputs.code == 'true'
@@ -93,11 +110,12 @@ jobs:
         run: npx playwright install chromium
 
       - name: Run component tests
+        id: component_tests
         if: steps.changes.outputs.code == 'true'
         run: npm run test:components:coverage
 
       - name: Upload Vitest coverage report
-        if: always() && steps.changes.outputs.code == 'true'
+        if: always() && contains(fromJSON('["success", "failure"]'), steps.component_tests.outcome)
         uses: actions/upload-artifact@v7
         with:
           name: vitest-coverage-report
@@ -111,6 +129,7 @@ jobs:
   lighthouse:
     name: Lighthouse
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: build
     if: needs.build.outputs.code == 'true' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/Development')
     # Runs next to the end-to-end tests: Lighthouse only reads projects, so it must never reset them.
@@ -140,6 +159,8 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
 
       - name: Prepare test users
         run: npm run test:db:users
@@ -168,6 +189,7 @@ jobs:
   cypress:
     name: End-to-End
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: build
     if: needs.build.outputs.code == 'true' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/Development')
 
@@ -203,6 +225,8 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: true
 
       - name: Build Next.js app with coverage
         run: npm run build
@@ -210,6 +234,7 @@ jobs:
       - name: Run Cypress tests
         uses: cypress-io/github-action@v7
         with:
+          install: false # already installed above
           start: npm start
           wait-on: http://localhost:3000
 
