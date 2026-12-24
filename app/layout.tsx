@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { siteName, siteUrl } from "@/config/site";
+import { siteUrl } from "@/config/site";
 import { messages } from "@/content/en";
 import { cookies } from "next/headers";
 import { ThemeProvider } from "@/features/theme/ThemeProvider";
@@ -17,37 +17,12 @@ export const metadata: Metadata = {
     template: site.titleTemplate,
   },
 
-  description: site.description,
-
   creator: site.author,
   authors: [{ name: site.author }],
 
-  keywords: [...site.keywords],
-
-  alternates: {
-    canonical: "/",
-  },
-
-  openGraph: {
-    title: site.openGraph.title,
-    description: site.openGraph.description,
-    url: "/",
-    siteName,
-    type: "website",
-    locale: "en_US",
-    images: [
-      {
-        url: "/profilepic.jpg",
-        width: 1200,
-        height: 630,
-        alt: site.openGraph.imageAlt,
-      },
-    ],
-  },
-
+  // Pages are private until they say otherwise: only the home page may be found.
   robots: {
-    index: true,
-    follow: true,
+    index: false,
   },
 };
 

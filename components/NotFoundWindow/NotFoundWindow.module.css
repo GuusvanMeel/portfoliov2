@@ -1,0 +1,36 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  padding: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.place {
+  width: 360px;
+}
+
+.message {
+  padding: 8px 4px 4px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.heading {
+  font-weight: bold;
+}
+
+.form {
+  align-self: center;
+}
+
+.button {
+  min-width: var(--button-min-width);
+  min-height: var(--button-height);
+  padding: 2px 12px;
+  cursor: pointer;
+}

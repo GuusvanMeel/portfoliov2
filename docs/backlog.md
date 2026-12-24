@@ -32,7 +32,7 @@ Spec 008 (project versions) is built on `Development`: a project can have severa
 window and managed in the admin panel; see `specs/008-project-versions/`. It does the last part of #15. The release
 needs a change of the live database first.
 
-The numbers in the list below were given before specs 007 to 010, so 007 to 010 are taken: open items get a new number
+The numbers in the list below were given before specs 007 to 011, so 007 to 011 are taken: open items get a new number
 when their spec starts.
 
 Spec 009 (more styles) is built on the branch `009-more-os-styles`: 27 more real systems, from Windows 1.0 to
@@ -41,6 +41,12 @@ below; Netscape was a browser and is left out. See `specs/009-more-os-styles/`.
 
 Spec 010 (theme switcher with four buttons) is built on `Development`: buttons for Windows, Mac, Linux and Various, each
 with a menu of its styles; see `specs/010-theme-switcher-families/`. It came from the maintainer and is not on GitHub.
+
+Spec 011 (search visibility) is built on `Development`: search engines can read the text of every visible project, a shared
+link has a real picture, private pages stay out of the results, and an unknown address shows an error window. The visitor
+counter without cookies stays, and is guarded by tests. The maintainer's own steps are in `docs/search-engines.md`; see
+`specs/011-search-visibility/`. Still open: the LinkedIn address in `publicProfiles` of `config/site.ts`, and whether the unused
+`public/profilepic.jpg` is kept for About Me (#16).
 
 Four requests of the maintainer were added on 2026-12-24: `R-1` … `R-4`, under "Requests of the maintainer". They
 are not on GitHub yet and not in the counts above.

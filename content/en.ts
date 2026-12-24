@@ -9,23 +9,8 @@ export const messages = {
     description:
       "Portfolio of Guus van Meel, software developer specialising in web development, C#, JavaScript, Next.js and backend development.",
     author: "Guus van Meel",
-    keywords: [
-      "Guus van Meel",
-      "Portfolio",
-      "Software developer",
-      "Web development",
-      "Next.js",
-      "React",
-      "TypeScript",
-      "JavaScript",
-      "C#",
-      "Netherlands",
-    ],
-    openGraph: {
-      title: "Guus van Meel | Portfolio",
-      description: "View my projects, experience and contact information.",
-      imageAlt: "Guus van Meel Portfolio",
-    },
+    profession: "Software Developer",
+    linkPreviewAlt: "A Windows XP desktop with one window: Guus van Meel, Software Developer",
     intro: {
       heading: "Guus van Meel - Software Developer Portfolio",
       summary:
@@ -97,7 +82,15 @@ export const messages = {
       description: "Description",
     },
   },
+  notFound: {
+    pageTitle: "Page not found",
+    windowTitle: "Error",
+    heading: "This page was not found",
+    body: "The address may be wrong, or the page no longer exists.",
+    home: "Go to the desktop",
+  },
   admin: {
+    pageDescription: "Private page to manage the projects of this portfolio.",
     header: {
       eyebrow: "Dashboard",
       title: "Admin – Projects",
@@ -194,6 +187,7 @@ export const messages = {
   },
   login: {
     title: "Admin login",
+    pageDescription: "Private sign-in page for the owner of this portfolio.",
     email: "Email",
     password: "Password",
     invalidCredentials: "Invalid email or password.",

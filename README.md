@@ -27,7 +27,8 @@ Live: <https://portfoliov2-brown-theta.vercel.app>
 app/                 routes: home page, login, admin (with route-private _components/)
 components/          shared UI: Desktop, DesktopIcon, DraggableWindow, WindowFrame, Taskbar,
                      StartMenu, ThemeIcon, ThemeSwitcher, PictureCarousel, ProjectPicture,
-                     ProjectVersion, VersionTabs;
+                     ProjectVersion, VersionTabs, ProjectIndex (project text for search engines),
+                     NotFoundWindow;
                      window content in components/apps/
 features/            logic and data
   theme/             theme names, theme definitions (one file per theme), ThemeProvider
@@ -35,16 +36,19 @@ features/            logic and data
   desktop/           desktop icon selection, start menu
   projects/          server actions and their input check, types, database mappers, project form
                      and its draft, version names
+  search/            what search engines and link previews get: the date of the last change, who the
+                     site is about, the preview picture
   images/            image URL helpers (Cloudinary, Supabase storage), address check, stopping GIFs
 hooks/               generic hooks (useEscapeKey, useClickOutside, useReducedMotion, useRowScroll,
                      useScrolls)
 content/en.ts        all user-facing text
-config/site.ts       site URL, contact form endpoint, social links
+config/site.ts       site URL, contact form endpoint, public profiles
 config/pictureHosts.ts  the only list of places project pictures may come from
 lib/supabase/        Supabase clients for browser, server and proxy
 cypress/             end-to-end tests
 specs/               Spec Kit specifications
 docs/backlog.md      backlog and planned specs
+docs/search-engines.md  how to use Search Console, Bing and the visitor statistics
 ```
 
 [docs/style-core.md](docs/style-core.md) describes everything a theme provides (every bar, button, field,
@@ -93,12 +97,12 @@ end-to-end run. The schema lives in `supabase/migrations/`. A change of the live
 hand, before the release that needs it; `supabase/README.md` has the steps. The newest one is
 `0003_project_versions.sql`, for the versions of a project.
 
-| Layer                 | What it covers                                                                                                                                                                                                                                                                                      | Where                                             |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project versions, project form                                                                                                                                                            | `*.test.ts(x)` next to the code                   |
-| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call                                                                                                                                                                                  | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
-| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, versions, carousel, GIFs, missing pictures), contact form, admin flows with versions, the picture list and their error paths, sign-in and admin access | `cypress/e2e/`                                    |
-| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                                         | `lighthouserc.js`                                 |
+| Layer                 | What it covers                                                                                                                                                                                                                                                                                                                                                                          | Where                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project versions, project form, readable project text, "not found" window                                                                                                                                                                                                     | `*.test.ts(x)` next to the code                   |
+| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call, the files for search engines                                                                                                                                                                                                                                        | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
+| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, versions, carousel, GIFs, missing pictures), contact form, admin flows with versions, the picture list and their error paths, sign-in and admin access, what search engines, link previews and the visitor counter get, "not found" window | `cypress/e2e/`                                    |
+| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                                                                                                                             | `lighthouserc.js`                                 |
 
 ### Run the tests locally
 
@@ -156,7 +160,8 @@ The start logos of Windows 98, Windows XP and Mac OS 8 are the originals and bel
 the Windows button of the theme switcher: it is the logo of Windows XP with an outline. The apple, the penguin and the
 picture of Various on the other three buttons were drawn for this project; that picture is made of the start marks of
 ChromeOS, Amiga, NeXTSTEP and BeOS, which were drawn for this project too. All other icons, the scrollbar arrows and all
-symbols on buttons were drawn for this project. So were the wallpapers, except that of Windows XP. Start marks that look like the mark of a system were drawn again to recall it. The names and marks
+symbols on buttons were drawn for this project. So were the wallpapers, except that of Windows XP, which is also on the preview picture for shared links
+(`features/search/linkPreview.jpg`). Start marks that look like the mark of a system were drawn again to recall it. The names and marks
 of the systems are trademarks of their owners, who have nothing to do with this site.
 
 - Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>

@@ -52,6 +52,35 @@ describe("project mutations refuse anyone who is not a signed-in admin", () => {
   });
 });
 
+test("a database that cannot be reached gives no projects instead of a broken page", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const query = {
+    select: () => query,
+    eq: () => query,
+    order: async () => ({ data: null, error: { message: "fetch failed" } }),
+  };
+  from.mockReturnValue(query);
+
+  await expect(actions.getVisibleProjects()).resolves.toEqual([]);
+  expect(log).toHaveBeenCalled();
+  log.mockRestore();
+});
+
+test("showing or hiding a project counts as a change of that project", async () => {
+  requireAdmin.mockReset();
+  const eq = vi.fn(async () => ({ error: null }));
+  const update = vi.fn((row: { is_visible: boolean; updated_at: string }) => ({ eq, row }));
+  from.mockReturnValue({ update });
+  const before = Date.now();
+
+  await actions.updateProjectVisibility(1, true);
+
+  const [row] = update.mock.calls[0];
+  expect(row.is_visible).toBe(true);
+  expect(Date.parse(row.updated_at)).toBeGreaterThanOrEqual(before);
+  expect(eq).toHaveBeenCalledWith("id", 1);
+});
+
 describe("saving a project checks every version on the server", () => {
   const picture = { url: "https://res.cloudinary.com/demo/image/upload/a.png", description: "A" };
   const saves = {

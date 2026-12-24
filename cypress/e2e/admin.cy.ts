@@ -1,4 +1,5 @@
 import { addPicture, adminProject, logIn, typeInPicture } from "../support/admin";
+import { expectReadableProject, lastChange } from "../support/answers";
 import { logFlowMetric } from "../support/logFlowMetric";
 import { editedProject, seedProjects, testProject } from "../support/testData";
 
@@ -14,6 +15,11 @@ const failNextServerAction = () => {
 
 const desktopIcon = (title: string) =>
   cy.contains('[data-cy="desktop-icon"][data-icon-id^="project-"]', title);
+
+const readableText = ({ description, tags }: { description: string; tags: string[] }) => ({
+  description,
+  tags,
+});
 
 describe("Admin project management", () => {
   beforeEach(() => {
@@ -58,11 +64,16 @@ describe("Admin project management", () => {
       .should("be.visible")
       .find<HTMLImageElement>('[data-icon="project"]')
       .should(($icon) => expect($icon[0].naturalWidth, "program icon").to.be.greaterThan(0));
+    expectReadableProject(testProject.title, {
+      description: testProject.description,
+      tags: ["tag1", "tag2", "tag 3"],
+    });
     logFlowMetric("Admin: create project", start);
   });
 
   it("edits a project and keeps the changes after reload", () => {
     const start = performance.now();
+    expectReadableProject(seedProjects.visibleB.title, readableText(seedProjects.visibleB));
     adminProject(seedProjects.visibleB.title).find('[data-cy="edit-project"]').click();
 
     cy.get('[data-cy="edit-project-form"]').within(() => {
@@ -82,6 +93,11 @@ describe("Admin project management", () => {
     cy.reload();
     adminProject(editedProject.title).should("be.visible");
     cy.contains('[data-cy="admin-project"]', seedProjects.visibleB.title).should("not.exist");
+    expectReadableProject(seedProjects.visibleB.title, null);
+    expectReadableProject(editedProject.title, {
+      description: editedProject.description,
+      tags: ["edited-tag", "tag2", "tag 3"],
+    });
     logFlowMetric("Admin: edit project", start);
   });
 
@@ -89,24 +105,45 @@ describe("Admin project management", () => {
     const start = performance.now();
     const title = seedProjects.visibleA.title;
 
+    expectReadableProject(title, readableText(seedProjects.visibleA));
     adminProject(title).find('[data-cy="visibility-toggle"]').click();
     adminProject(title).find('[data-cy="visibility-pill"]').should("contain.text", "Hidden");
     cy.visit("/");
     cy.get('[data-cy="desktop"]').should("be.visible");
     desktopIcon(title).should("not.exist");
+    expectReadableProject(title, null);
 
     cy.visit("/admin");
     adminProject(title).find('[data-cy="visibility-toggle"]').click();
     adminProject(title).find('[data-cy="visibility-pill"]').should("contain.text", "Visible");
     cy.visit("/");
     desktopIcon(title).should("be.visible");
+    expectReadableProject(title, readableText(seedProjects.visibleA));
     logFlowMetric("Admin: toggle visibility", start);
+  });
+
+  it("gives search engines a later date after showing a project, and not that of a hidden one", () => {
+    const toggleHidden = (pill: string) => {
+      adminProject(seedProjects.hidden.title).find('[data-cy="visibility-toggle"]').click();
+      adminProject(seedProjects.hidden.title)
+        .find('[data-cy="visibility-pill"]')
+        .should("contain.text", pill);
+    };
+
+    lastChange().then((seedDate) => {
+      toggleHidden("Visible");
+      lastChange().should("be.greaterThan", seedDate);
+      // Hidden again, it no longer counts itself.
+      toggleHidden("Hidden");
+      lastChange().should("eq", seedDate);
+    });
   });
 
   it("deletes a project after confirmation", () => {
     const start = performance.now();
-    const title = seedProjects.hidden.title;
+    const title = seedProjects.visibleC.title;
 
+    expectReadableProject(title, readableText(seedProjects.visibleC));
     cy.on("window:confirm", () => true);
     adminProject(title).find('[data-cy="delete-project"]').click();
     adminProject(title).should("not.exist");
@@ -114,6 +151,7 @@ describe("Admin project management", () => {
     cy.reload();
     cy.get('[data-cy="create-project"]').should("be.visible");
     cy.contains('[data-cy="admin-project"]', title).should("not.exist");
+    expectReadableProject(title, null);
     logFlowMetric("Admin: delete project", start);
   });
 
