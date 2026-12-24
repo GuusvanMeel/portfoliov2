@@ -1,13 +1,14 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 1.1.0 (MINOR: materially expanded guidance in principle IX)
-- Modified principles: IX. Automated Testing and the CI Pipeline Are Part of the Product (title
-  unchanged) — added: every spec delivers end-to-end tests for its behaviour; every new or changed
-  E2E test is sabotaged locally before it counts as working, with the result recorded in the
-  spec's verification notes; rationale extended
+- Version change: 1.1.0 → 1.2.0 (MINOR: new constraint that the desktop front end ignores mobile)
+- Modified principles: none
+- Added constraints: Desktop only — mobile gets its own front end, so the desktop front end is not
+  designed or tested for it (maintainer decision)
+- Modified constraints: Windowing — `react-rnd` is the window container; dragging is handled by the
+  project's own code, because the library cannot limit by visible area or keep a window in place
+  under an outline
 - Added sections: none
 - Removed sections: none
-- Templates: not modified (dependent templates read the constitution at runtime)
 - Follow-up TODOs: none
 -->
 
@@ -158,7 +159,11 @@ Rationale: a small, clean codebase is easier to evolve and reflects well on the 
 - Framework: Next.js (App Router) with React and TypeScript in strict mode.
 - Styling: Tailwind CSS v4 (theme definitions) and CSS modules (layout), per Principle III.
 - Data and auth: Supabase via `@supabase/ssr`, server-side only, per Principle V.
-- Windowing: `react-rnd` for drag behaviour until a spec decides otherwise.
+- Windowing: `react-rnd` is the window container; dragging is handled in `features/windows/`
+  (spec 004). Another library needs its own spec.
+- Desktop only: the desktop front end MUST NOT be designed, adapted or tested for mobile. Mobile gets
+  a completely separate front end that imitates a mobile OS (#30). Specs, plans, tasks and reviews
+  of the desktop front end MUST NOT add mobile requirements, mobile layouts or mobile tests.
 - Testing: Vitest browser mode with Playwright, Cypress with code coverage, Lighthouse CI,
   SonarCloud.
 - Hosting: Vercel. Node.js 22 in CI.
@@ -187,4 +192,4 @@ Rationale: a small, clean codebase is easier to evolve and reflects well on the 
   materially expanding guidance, PATCH for clarifications and wording.
 - Every pull request and code review MUST check compliance with these principles.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-11-26
+**Version**: 1.2.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-24

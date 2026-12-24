@@ -7,6 +7,8 @@ import path from "node:path";
 const nodeTestFiles = ["**/*.server.test.ts", "lib/testEnvironment.test.ts"];
 
 export default defineConfig({
+  // react-draggable (inside react-rnd) reads this variable while rendering; browsers have no process.
+  define: { "process.env.DRAGGABLE_DEBUG": "undefined" },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "."),

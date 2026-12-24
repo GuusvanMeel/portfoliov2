@@ -13,6 +13,7 @@ import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
 import { appDefinitions } from "@/features/windows/appDefinitions";
 import type { AppType, WindowState } from "@/features/windows/types";
 import { useWindowManager } from "@/features/windows/useWindowManager";
+import styles from "./Desktop.module.css";
 
 const DraggableWindow = dynamic(() => import("@/components/DraggableWindow/DraggableWindow"), {
   ssr: false,
@@ -36,8 +37,15 @@ const desktopAppIcons = Object.entries(appDefinitions)
   }));
 
 export default function Desktop({ projects }: Readonly<{ projects: Project[] }>) {
-  const { windows, activeWindowId, openWindow, focusWindow, minimizeWindow, closeWindow } =
-    useWindowManager();
+  const {
+    windows,
+    activeWindowId,
+    openWindow,
+    focusWindow,
+    moveWindow,
+    minimizeWindow,
+    closeWindow,
+  } = useWindowManager();
   const { selectedIconId, select } = useDesktopIconSelection();
   const { name, definition } = useThemeDefinition();
 
@@ -57,7 +65,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
     <div
       data-cy="desktop"
       data-theme={name}
-      className={`absolute inset-0 ${definition.desktop.background}`}
+      className={`absolute inset-0 overflow-clip ${definition.desktop.background}`}
     >
       <ThemeSwitcher></ThemeSwitcher>
 
@@ -91,32 +99,36 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
         })}
       </div>
 
-      {windows
-        .filter((window) => !window.minimized)
-        .map((window) => {
-          const app = appDefinitions[window.type];
+      <div data-cy="window-layer" className={styles.windowLayer}>
+        {windows
+          .filter((window) => !window.minimized)
+          .map((window) => {
+            const app = appDefinitions[window.type];
 
-          return (
-            <DraggableWindow
-              key={window.id}
-              width={app.width}
-              height={app.height}
-              zIndex={window.zIndex}
-              onFocus={() => focusWindow(window.id)}
-              startPos={app.startPosition}
-            >
-              <WindowFrame
-                windowId={window.id}
-                windowType={window.type}
-                title={getWindowTitle(window)}
-                onClose={() => closeWindow(window.id)}
-                onMinimize={() => minimizeWindow(window.id)}
+            return (
+              <DraggableWindow
+                key={window.id}
+                width={app.width}
+                height={app.height}
+                zIndex={window.zIndex}
+                position={window.position}
+                onFocus={() => focusWindow(window.id)}
+                onMove={(position) => moveWindow(window.id, position)}
+                startPos={app.startPosition}
               >
-                {app.render(window)}
-              </WindowFrame>
-            </DraggableWindow>
-          );
-        })}
+                <WindowFrame
+                  windowId={window.id}
+                  windowType={window.type}
+                  title={getWindowTitle(window)}
+                  onClose={() => closeWindow(window.id)}
+                  onMinimize={() => minimizeWindow(window.id)}
+                >
+                  {app.render(window)}
+                </WindowFrame>
+              </DraggableWindow>
+            );
+          })}
+      </div>
       <Taskbar windows={taskbarWindows} onWindowClick={focusWindow} onCloseWindow={closeWindow} />
     </div>
   );

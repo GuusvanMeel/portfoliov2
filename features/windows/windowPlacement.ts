@@ -1,0 +1,86 @@
+import type { Position } from "@/features/windows/types";
+
+export type WindowGeometry = {
+  width: number;
+  height: number;
+  /** Distances from the top left of the window. The grab area is the title bar without its buttons. */
+  titleBarBottom: number;
+  grabLeft: number;
+  grabRight: number;
+};
+
+export type WorkArea = { width: number; height: number };
+
+/** Part of a window's area that always stays on screen. */
+export const minVisibleShare = 0.5;
+/** Pixels of the grab area that always stay on screen, so a window can be dragged back. */
+export const minVisibleGrabWidth = 24;
+
+const startMargin = 40;
+
+export function getStartPosition(
+  start: "default" | "right",
+  width: number,
+  area: WorkArea,
+): Position {
+  const x = start === "right" ? Math.max(0, area.width - width - startMargin) : area.width / 4;
+
+  return { x, y: startMargin };
+}
+
+/** When the range is empty, the lower bound wins. */
+function limit(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(value, max));
+}
+
+/**
+ * Nearest usable position for a window. Sideways comes first; how far the window may go down
+ * depends on how much of its width is still visible, because the limit is on the total area.
+ */
+export function clampWindowPosition(
+  wanted: Position,
+  window: WindowGeometry,
+  area: WorkArea,
+): Position {
+  // A window that does not fit is measured by the largest part that could be visible.
+  const minWidth = minVisibleShare * Math.min(window.width, area.width);
+
+  const x = limit(
+    wanted.x,
+    Math.max(minWidth - window.width, minVisibleGrabWidth - window.grabRight),
+    Math.min(area.width - minWidth, area.width - window.grabLeft - minVisibleGrabWidth),
+  );
+
+  const visibleWidth = Math.min(x + window.width, area.width) - Math.max(x, 0);
+  const minHeight = (minWidth * Math.min(window.height, area.height)) / visibleWidth;
+
+  const y = limit(
+    wanted.y,
+    0,
+    Math.min(area.height - minHeight, area.height - window.titleBarBottom),
+  );
+
+  return { x, y };
+}
+
+export function measureWindow(element: HTMLElement): WindowGeometry {
+  const frame = element.getBoundingClientRect();
+  const titleBar = element.querySelector(".window-title-bar")!;
+  const bar = titleBar.getBoundingClientRect();
+  const firstButton = titleBar.querySelector("button")?.getBoundingClientRect();
+
+  return {
+    width: frame.width,
+    height: frame.height,
+    titleBarBottom: bar.bottom - frame.top,
+    grabLeft: bar.left - frame.left,
+    grabRight: (firstButton?.left ?? bar.right) - frame.left,
+  };
+}
+
+/** Limits a position with the current sizes of the window and the layer it is in. */
+export function clampToLayer(wanted: Position, element: HTMLElement): Position {
+  const { width, height } = element.parentElement!.getBoundingClientRect();
+
+  return clampWindowPosition(wanted, measureWindow(element), { width, height });
+}

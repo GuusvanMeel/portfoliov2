@@ -6,7 +6,11 @@ export const debug: ThemeDefinition = {
     titleBar: "bg-linear-to-r from-[#ff00ff] to-[#00ffff] text-black",
     titleBarInactive: "bg-[#5a3a66] text-[#cccccc]",
     content: "bg-[#111111] text-[#00ff66] border border-[#ff00ff]",
-    dragging: "opacity-50 outline outline-2 outline-dotted-[#00ffff]",
+    ghost: {
+      kind: "outline",
+      className:
+        "border-2 border-dotted border-[#00ffff] shadow-[0_0_0_1px_#000000,inset_0_0_0_1px_#000000]",
+    },
   },
   controls: {
     button:

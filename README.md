@@ -11,7 +11,7 @@ Live: <https://portfoliov2-brown-theta.vercel.app>
 - [Next.js](https://nextjs.org) 16 (App Router), React 19, TypeScript (strict)
 - Tailwind CSS 4 for theme appearance, CSS modules for layout
 - [Supabase](https://supabase.com) for data and authentication (server-side only)
-- `react-rnd` for draggable windows
+- `react-rnd` as the window container; dragging is in `features/windows/`
 - Vitest (browser mode with Playwright), Cypress, Lighthouse CI, SonarCloud
 - Hosted on Vercel
 
@@ -78,13 +78,13 @@ Tests never touch the live database. Everything that reads or writes data uses a
 Supabase **test project**, reset to the committed seed (`supabase/seed/projects.ts`) before every
 end-to-end run. The schema lives in `supabase/migrations/`.
 
-| Layer                 | What it covers                                                                                                                             | Where                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| Vitest, browser group | components, hooks, window manager, theme names, mappers                                                                                    | `*.test.ts(x)` next to the code                   |
-| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard                                                                    | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
-| Cypress               | desktop (windows, taskbar, start menu, themes, project windows), contact form, admin flows and their error paths, sign-in and admin access | `cypress/e2e/`                                    |
-| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                | `lighthouserc.js`                                 |
-| SonarCloud            | quality gate fed by Vitest and Cypress coverage                                                                                            | `sonar-project.properties`                        |
+| Layer                 | What it covers                                                                                                                                       | Where                                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Vitest, browser group | components, hooks, window manager, theme names, mappers                                                                                              | `*.test.ts(x)` next to the code                   |
+| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard                                                                              | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
+| Cypress               | desktop (windows, dragging, taskbar, start menu, themes, project windows), contact form, admin flows and their error paths, sign-in and admin access | `cypress/e2e/`                                    |
+| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                          | `lighthouserc.js`                                 |
+| SonarCloud            | quality gate fed by Vitest and Cypress coverage                                                                                                      | `sonar-project.properties`                        |
 
 ### Run the tests locally
 
@@ -114,12 +114,13 @@ branch.
 
 1. **Lint, typecheck and build**: ESLint, TypeScript, Vitest with coverage, `next build`
 2. **End-to-End**: coverage build, the full Cypress suite, coverage report, videos and screenshots
-3. **Lighthouse**: Lighthouse CI; accessibility must be at least 0.90
+3. **Lighthouse**: Lighthouse CI, at the same time as End-to-End; it only reads from the test
+   database. Accessibility must be at least 0.90
 4. **SonarQube**: SonarCloud analysis with the Vitest and Cypress coverage (currently non-blocking,
    see `docs/backlog.md`)
 
 Changes that only touch documentation (`docs/`, `specs/`, `.specify/`, `.claude/`, `*.md`) skip
-everything except the change detection. Lighthouse measures the production build of the first job.
+everything except the change detection.
 
 ## Credits
 

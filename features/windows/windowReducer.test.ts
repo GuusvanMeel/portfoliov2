@@ -99,6 +99,40 @@ describe("focus", () => {
   });
 });
 
+describe("move", () => {
+  const position = { x: 120, y: 80 };
+  const move = (state: WindowManagerState, id: string, to = position) =>
+    windowReducer(state, { type: "move", id, position: to });
+
+  test("changes only the position of that window", () => {
+    const before = open(initialWindowManagerState, "about-1");
+    const after = move(before, startupWindowId);
+
+    expect(after).toEqual({
+      ...before,
+      windows: [{ ...before.windows[0], position }, before.windows[1]],
+    });
+  });
+
+  test("returns the same state for an equal position or an unknown window", () => {
+    const moved = move(initialWindowManagerState, startupWindowId);
+
+    expect(move(moved, startupWindowId, { ...position })).toBe(moved);
+    expect(move(moved, "unknown")).toBe(moved);
+  });
+
+  test("the position survives minimize and focus, and goes away with the window", () => {
+    let state = move(initialWindowManagerState, startupWindowId);
+    state = windowReducer(state, { type: "minimize", id: startupWindowId });
+    state = windowReducer(state, { type: "focus", id: startupWindowId });
+    expect(state.windows[0].position).toEqual(position);
+
+    state = windowReducer(state, { type: "close", id: startupWindowId });
+    state = open(state, "about-1");
+    expect(state.windows[0].position).toBeUndefined();
+  });
+});
+
 describe("minimize", () => {
   test("hides the window and clears the active window when it was active", () => {
     const state = windowReducer(initialWindowManagerState, {

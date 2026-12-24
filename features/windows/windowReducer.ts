@@ -46,6 +46,22 @@ export function windowReducer(state: WindowManagerState, action: WindowAction): 
         highestZIndex: state.highestZIndex + 1,
       };
 
+    case "move": {
+      const current = state.windows.find((window) => window.id === action.id);
+      const { x, y } = action.position;
+
+      if (!current || (current.position?.x === x && current.position.y === y)) {
+        return state;
+      }
+
+      return {
+        ...state,
+        windows: state.windows.map((window) =>
+          window.id === action.id ? { ...window, position: { x, y } } : window,
+        ),
+      };
+    }
+
     case "minimize":
       return {
         ...state,

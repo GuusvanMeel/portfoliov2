@@ -135,6 +135,7 @@ export const messages = {
     email: "Email",
     password: "Password",
     invalidCredentials: "Invalid email or password.",
+    notAdmin: "This account has no admin access. Sign in with an admin account.",
     submitting: "Logging in...",
     submit: "Login",
   },

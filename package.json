@@ -17,6 +17,7 @@
     "cypress:open": "cypress open",
     "test:e2e": "cypress run",
     "test:db:reset": "node scripts/resetTestDatabase.ts",
+    "test:db:users": "node scripts/resetTestDatabase.ts --users-only",
     "coverage:report": "nyc report --reporter=lcov --reporter=text-summary",
     "test:components": "vitest --browser.headless",
     "test:components:coverage": "vitest run --browser.headless --coverage --reporter=default --reporter=github-actions",

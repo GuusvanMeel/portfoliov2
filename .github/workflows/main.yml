@@ -157,12 +157,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     if: needs.build.outputs.code == 'true' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/Development')
-    # Runs that use the test database never overlap. GitHub keeps one pending run per group; a
-    # newer run replaces a pending one, which is fine because only the latest commit matters.
-    concurrency:
-      group: test-db
-      cancel-in-progress: false
-
+    # Runs next to the end-to-end tests: Lighthouse only reads projects, so it must never reset them.
     # Lighthouse builds the app itself against the test database (NEXT_PUBLIC_* values are fixed
     # at build time, so the build job's output would point at the live database).
     env:
@@ -190,8 +185,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Reset test database
-        run: npm run test:db:reset
+      - name: Prepare test users
+        run: npm run test:db:users
 
       - name: Build project against the test database
         run: npm run build
@@ -220,8 +215,9 @@ jobs:
     needs: build
     if: needs.build.outputs.code == 'true' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/Development')
 
-    # Runs that use the test database never overlap. GitHub keeps one pending run per group; a
-    # newer run replaces a pending one, which is fine because only the latest commit matters.
+    # End-to-end runs change the test database, so they never overlap. GitHub keeps one pending
+    # run per group; a newer run replaces a pending one, which is fine because only the latest
+    # commit matters.
     concurrency:
       group: test-db
       cancel-in-progress: false
