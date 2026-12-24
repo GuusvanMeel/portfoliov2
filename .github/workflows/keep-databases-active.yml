@@ -1,0 +1,35 @@
+name: Keep databases active
+
+# Supabase pauses a free database after about a week with little activity. GitHub turns this
+# schedule off after 60 days without repository activity; see the README to turn it on again.
+on:
+  schedule:
+    - cron: "23 4 * * *" # not at the start of an hour, when GitHub is busiest
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    name: Read from the live and the test database
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      # Only the public keys: they can read visible projects and change nothing.
+      - name: Read from both databases
+        run: node scripts/keepDatabasesActive.ts
+        env:
+          LIVE_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          LIVE_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          TEST_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
+          TEST_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_ANON_KEY }}
