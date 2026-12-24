@@ -117,6 +117,8 @@ describe("Styles", () => {
         .each(($glyph) => {
           const button = $glyph.parent();
           if (button.css("display") === "none") return;
+          // The maximize button does nothing, so a style may draw it without its symbol.
+          if ($glyph.attr("data-glyph") === "maximize" && $glyph.css("display") === "none") return;
           const glyph = rectOf($glyph as JQuery<HTMLElement>);
           const around = rectOf(button);
           const name = `${theme} ${$glyph.attr("data-glyph")}`;

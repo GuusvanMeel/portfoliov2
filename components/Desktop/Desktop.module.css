@@ -19,10 +19,8 @@
   bottom: 0;
 }
 
-/* Columns from the top left, like the originals. */
+/* Columns that start at the top left without a gap. */
 .icons {
-  padding: 4px;
-
   display: flex;
   flex-direction: column;
   flex-wrap: wrap;
