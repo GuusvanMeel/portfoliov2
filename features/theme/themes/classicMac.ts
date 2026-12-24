@@ -6,7 +6,11 @@ export const classicMac: ThemeDefinition = {
     titleBar: "bg-[#eeeeee] text-black shadow-[inset_0_-1px_0_#000000]",
     titleBarInactive: "bg-[#cfcfcf] text-neutral-600 border-b border-black",
     content: "bg-white text-black border border-black",
-    dragging: "opacity-70 outline outline-2 outline-dashed outline-black",
+    ghost: {
+      kind: "outline",
+      className:
+        "border-2 border-dotted border-black shadow-[0_0_0_1px_#ffffff,inset_0_0_0_1px_#ffffff]",
+    },
   },
   controls: {
     button:

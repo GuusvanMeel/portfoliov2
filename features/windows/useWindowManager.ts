@@ -3,7 +3,7 @@
 import { useCallback, useReducer } from "react";
 import { mapProjectToDisplayProject } from "@/features/projects/mappers";
 import type { Project } from "@/features/projects/types";
-import type { AppType } from "@/features/windows/types";
+import type { AppType, Position } from "@/features/windows/types";
 import { initialWindowManagerState, windowReducer } from "@/features/windows/windowReducer";
 
 /** Window state of the desktop: which windows are open, their stacking order and focus. */
@@ -24,6 +24,10 @@ export function useWindowManager() {
   }, []);
 
   const focusWindow = useCallback((id: string) => dispatch({ type: "focus", id }), []);
+  const moveWindow = useCallback(
+    (id: string, position: Position) => dispatch({ type: "move", id, position }),
+    [],
+  );
   const minimizeWindow = useCallback((id: string) => dispatch({ type: "minimize", id }), []);
   const closeWindow = useCallback((id: string) => dispatch({ type: "close", id }), []);
 
@@ -32,6 +36,7 @@ export function useWindowManager() {
     activeWindowId: state.activeWindowId,
     openWindow,
     focusWindow,
+    moveWindow,
     minimizeWindow,
     closeWindow,
   };

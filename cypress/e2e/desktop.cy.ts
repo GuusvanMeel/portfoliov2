@@ -1,21 +1,10 @@
 import { logFlowMetric } from "../support/logFlowMetric";
 import { seedProjects } from "../support/testData";
+import { openApp, taskbarEntryFor, windowOfType, zIndexOf } from "../support/windows";
 
 // Desktop behaviour as visitors experience it. These tests never write data; projects come
 // from the test database seed.
 const themes = ["Win98", "WinXP", "classicMac", "debug"] as const;
-
-const windowOfType = (type: string) => cy.get(`[data-cy="window"][data-window-type="${type}"]`);
-
-const taskbarEntryFor = (windowId: string) =>
-  cy.get(`[data-cy="taskbar-entry"][data-window-id="${windowId}"]`);
-
-/** The z-index lives on the drag wrapper around the window frame. */
-const zIndexOf = ($window: JQuery<HTMLElement>) =>
-  Number($window.closest('[style*="z-index"]').css("z-index"));
-
-const openApp = (iconId: string) =>
-  cy.get(`[data-cy="desktop-icon"][data-icon-id="${iconId}"]`).dblclick();
 
 describe("Desktop", () => {
   beforeEach(() => {

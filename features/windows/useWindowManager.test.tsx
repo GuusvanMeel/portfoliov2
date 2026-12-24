@@ -56,6 +56,16 @@ describe("useWindowManager", () => {
     );
   });
 
+  test("keeps the position of a moved window when it is minimized and restored", async () => {
+    const { result, act } = await renderHook(() => useWindowManager());
+
+    await act(() => result.current.moveWindow("Contact-startup", { x: 120, y: 80 }));
+    await act(() => result.current.minimizeWindow("Contact-startup"));
+    await act(() => result.current.focusWindow("Contact-startup"));
+
+    expect(result.current.windows[0].position).toEqual({ x: 120, y: 80 });
+  });
+
   test("minimizes, focuses and closes windows", async () => {
     const { result, act } = await renderHook(() => useWindowManager());
 

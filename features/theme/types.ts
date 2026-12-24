@@ -1,3 +1,10 @@
+/** What the visitor sees while dragging a window. */
+export type WindowGhost = {
+  /** translucent: the window itself moves. outline: an empty box moves, the window follows on release. */
+  kind: "translucent" | "outline";
+  className: string;
+};
+
 /** Everything that differs between themes. Values are Tailwind classes or asset paths. */
 export type ThemeDefinition = {
   window: {
@@ -5,7 +12,7 @@ export type ThemeDefinition = {
     titleBar: string;
     titleBarInactive: string;
     content: string;
-    dragging: string;
+    ghost: WindowGhost;
   };
   controls: {
     button: string;

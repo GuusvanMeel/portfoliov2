@@ -10,7 +10,7 @@ export const winXp: ThemeDefinition = {
       "bg-linear-to-b from-[#9ebfe8] via-[#6f93c8] to-[#4f6f9f] text-[#e8eef8] rounded-t-[5px] shadow-[inset_1px_1px_0_#d7e7ff,inset_-1px_-1px_0_#4d6488]",
     content:
       "bg-[#ece9d8] text-black border border-[#7f9db9] shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#aca899]",
-    dragging: "opacity-75",
+    ghost: { kind: "translucent", className: "opacity-75" },
   },
   controls: {
     button:

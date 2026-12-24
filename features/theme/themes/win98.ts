@@ -8,7 +8,11 @@ export const win98: ThemeDefinition = {
     titleBarInactive: "bg-linear-to-r from-[#7b7b7b] to-[#a0a0a0] text-white",
     content:
       "bg-[#d4d0c8] text-black border border-[#808080] shadow-[inset_1px_1px_#808080,inset_-1px_-1px_#ffffff]",
-    dragging: "opacity-60",
+    ghost: {
+      kind: "outline",
+      className:
+        "border-2 border-dashed border-black shadow-[0_0_0_1px_#ffffff,inset_0_0_0_1px_#ffffff]",
+    },
   },
   controls: {
     button:
