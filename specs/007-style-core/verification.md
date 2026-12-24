@@ -1,0 +1,59 @@
+# Verification: Style core and more faithful OS styles
+
+Date: 2026-12-24. Local, production build, test database.
+
+## Checks
+
+| Check                                    | Result          |
+| ---------------------------------------- | --------------- |
+| Types, ESLint, Prettier                  | pass            |
+| Vitest, complete | 419 of 419 pass |
+| Production build                         | pass            |
+| Cypress, complete, on production build   | 89 of 89 pass     |
+| Lighthouse, SonarQube, CI pipeline       | not run         |
+
+The pipeline does not run on this branch without a pull request.
+
+## Sabotage
+
+Every new or changed check in the end-to-end tests was seen to fail for the reason it guards. Tests that only run
+for two more styles now were not broken again. All sabotage was undone.
+
+| Test                                                | Broken on purpose                               | Failure                               |
+| --------------------------------------------------- | ----------------------------------------------- | ------------------------------------- |
+| Styles: only the window in front looks active       | every window drawn as active                    | both title bars look the same         |
+| Styles: bar, menu and title bar parts               | classic Mac bar at the bottom                   | bar at 696 instead of 0               |
+| Styles: side of the minimize button (added later)   | Mac OS X minimize button moved to the right | side is `right` instead of `left` |
+| Styles: symbols                                     | a minimize symbol wider than its button         | Win98 minimize sticks out             |
+| Styles: symbols, after its change (see below) | XP minimize symbol hidden | symbol has no width |
+| Start menu: icons start at the top left | margin of 4 px around the icons | [4, 4] instead of [0, 0] |
+| Styles: readable texts                              | light grey tray text in classic Mac             | contrast 2.1                          |
+| Admin: program icon of a new project                | a missing `Project.png`                         | picture has no width                  |
+| Project pictures: readable controls                 | light grey text in the XP picture bar           | contrast 2.8                          |
+| Window dragging: windows in place in another theme  | windows 30 px to the right with a bar at the top | left 700 instead of 640               |
+
+Component tests: a renamed part in `docs/style-core.md` failed for every style; a missing icon file failed;
+a grab area that ignores buttons on the left failed.
+
+The first attempt at the admin and picture sabotage ran on the development server, where tests click before a
+page is ready. It proved nothing and was repeated on a production build: only the broken tests failed there.
+
+The first complete Cypress run failed twice (87 of 89), and both were followed up before the second run:
+
+- The icons had a margin of 4 px, against FR-006 of spec 005 ("at the top left without a gap"). The margin was
+  removed. The test now expects the icons directly below a bar at the top.
+- The greyed zoom button of Mac OS X has no symbol on purpose. The test now allows that for the maximize button
+  only; every other symbol must be drawn.
+
+## Looked at in the browser
+
+Each style with an open menu, an active and an inactive window, a project window with pictures, a selected icon
+and a scrollbar, at 1280 × 800 in Chromium.
+
+## For the maintainer
+
+- Compare the look with your own memory of the systems; the parts matched by eye are named in the reference
+  sheets of `docs/style-core.md`.
+- Not tried: Firefox and Safari (their scrollbars use the fallback), and a screen reader.
+- Names under desktop icons in Windows 7 and Mac OS X: white on the lightest colour of the wallpaper has a contrast
+  of only about 1.5. They rely on their dark shadow, and no test covers them.

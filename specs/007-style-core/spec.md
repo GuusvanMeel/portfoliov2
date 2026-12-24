@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Implemented on `007-style-core`, waiting for review
 
 **Input**: User description: "In a new branch, make a Core document that describes every type of styling this project needs: every button, every bar, every icon a style needs, documented and kept up to date, so new styles are easy to create. Then redo the 3 current styles with this setup and make them closer to their original counterparts. With budget left, add new styles with the same formula."
 
