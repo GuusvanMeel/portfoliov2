@@ -191,7 +191,7 @@ Sizes as CSS values. They are CSS variables on the desktop, so every component c
    scrollbar has them, and a font to `app/globals.css` with its licence next to the file.
 5. Look at it in the browser: two windows (active and inactive), the open menu, a project window with
    pictures, a long description, a selected icon, the Contact form, and everything with Tab.
-6. Say in `originals` of `cypress/e2e/styles.cy.ts` where the original has its bar, close button and title.
+6. Say in `originals` of `cypress/e2e/styles.cy.ts` where the original has its bar, close button, minimize button and title.
    All other tests go through every style by themselves: `npx vitest run features/theme` and
    `npx cypress run --spec cypress/e2e/styles.cy.ts`.
 
