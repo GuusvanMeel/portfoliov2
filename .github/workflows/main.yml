@@ -275,7 +275,8 @@ jobs:
           echo "## Cypress End-to-End Tests" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "Tested flows (against the test database):" >> $GITHUB_STEP_SUMMARY
-          echo "- Desktop: startup, open window, bring to front, minimize and restore, close (window and taskbar), switch themes, theme after reload, start menu, taskbar entries, open project" >> $GITHUB_STEP_SUMMARY
+          echo "- Desktop: startup, open window, bring to front, minimize and restore, close (window and taskbar), switch themes, theme after reload, taskbar entries, open project" >> $GITHUB_STEP_SUMMARY
+          echo "- Start menu: open, bring forward and restore apps, keyboard, startup windows, icons per theme, saved debug theme" >> $GITHUB_STEP_SUMMARY
           echo "- Contact form: send succeeds, send fails (requests intercepted)" >> $GITHUB_STEP_SUMMARY
           echo "- Sign in, sign out, failed sign-in, non-admin refused" >> $GITHUB_STEP_SUMMARY
           echo "- Admin: create, edit, toggle visibility, delete" >> $GITHUB_STEP_SUMMARY

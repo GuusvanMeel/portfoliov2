@@ -1,7 +1,7 @@
 # GuusOS
 
 The developer portfolio of Guus van Meel, built as a retro desktop operating system. Visitors switch
-between Windows 98, Windows XP, classic Mac OS and a debug theme; projects appear as `.exe` icons on
+between Windows 98, Windows XP and classic Mac OS; projects appear as `.exe` icons on
 the desktop and open in draggable windows. A protected admin area manages the projects.
 
 Live: <https://portfoliov2-brown-theta.vercel.app>
@@ -20,11 +20,11 @@ Live: <https://portfoliov2-brown-theta.vercel.app>
 ```text
 app/                 routes: home page, login, admin (with route-private _components/)
 components/          shared UI: Desktop, DesktopIcon, DraggableWindow, WindowFrame, Taskbar,
-                     ThemeSwitcher; window content in components/apps/
+                     StartMenu, ThemeIcon, ThemeSwitcher; window content in components/apps/
 features/            logic and data
   theme/             theme names, theme definitions (one file per theme), ThemeProvider
   windows/           window reducer, useWindowManager, app definitions
-  desktop/           desktop icon selection
+  desktop/           desktop icon selection, start menu
   projects/          server actions, types, database mappers
   images/            image URL helpers (Cloudinary, Supabase storage)
 hooks/               generic hooks (useEscapeKey, useClickOutside)
@@ -37,8 +37,10 @@ docs/backlog.md      backlog and planned specs
 ```
 
 Adding a theme only needs a name in `features/theme/themeNames.ts`, a definition in
-`features/theme/themes/` and its icons in `public/icons/<theme>/`. The rules behind this structure
-are in `.specify/memory/constitution.md`.
+`features/theme/themes/` and five icons in `public/icons/<theme>/`: `TaskbarLogo.png`,
+`ThemeSwitcher.png`, `About.png`, `Contact.png` and `Login.png`. Each is a PNG of at least 32 × 32
+pixels and at most 30 KB; a test checks this. The rules behind this structure are in
+`.specify/memory/constitution.md`.
 
 ## Getting started
 
@@ -78,13 +80,13 @@ Tests never touch the live database. Everything that reads or writes data uses a
 Supabase **test project**, reset to the committed seed (`supabase/seed/projects.ts`) before every
 end-to-end run. The schema lives in `supabase/migrations/`.
 
-| Layer                 | What it covers                                                                                                                                       | Where                                             |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Vitest, browser group | components, hooks, window manager, theme names, mappers                                                                                              | `*.test.ts(x)` next to the code                   |
-| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard                                                                              | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
-| Cypress               | desktop (windows, dragging, taskbar, start menu, themes, project windows), contact form, admin flows and their error paths, sign-in and admin access | `cypress/e2e/`                                    |
-| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                          | `lighthouserc.js`                                 |
-| SonarCloud            | quality gate fed by Vitest and Cypress coverage                                                                                                      | `sonar-project.properties`                        |
+| Layer                 | What it covers                                                                                                                                                                                                | Where                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers                                                                                                                                           | `*.test.ts(x)` next to the code                   |
+| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call                                                                                            | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
+| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons, project windows), contact form, admin flows and their error paths, sign-in and admin access | `cypress/e2e/`                                    |
+| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                   | `lighthouserc.js`                                 |
+| SonarCloud            | quality gate fed by Vitest and Cypress coverage                                                                                                                                                               | `sonar-project.properties`                        |
 
 ### Run the tests locally
 
@@ -122,6 +124,23 @@ branch.
 Changes that only touch documentation (`docs/`, `specs/`, `.specify/`, `.claude/`, `*.md`) skip
 everything except the change detection.
 
+### Keeping the databases active
+
+Supabase pauses a free database after about a week with little activity.
+`.github/workflows/keep-databases-active.yml` therefore reads five times from the live and from the
+test database every day. It uses the public keys, changes nothing, and fails visibly when one of the
+two does not answer.
+
+- **Start it by hand**: GitHub → Actions → Keep databases active → Run workflow.
+- **After 60 days without repository activity** GitHub turns the schedule off. Open the same page and
+  choose **Enable workflow**.
+
+The schedule only runs from the `master` branch.
+
 ## Credits
 
-Windows 98 icons: <https://win98icons.alexmeub.com>
+The icons are the originals of each operating system and belong to their owners.
+
+- Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>
+- Classic Mac OS: © Apple, from
+  [robbiebyrd/classicy](https://github.com/robbiebyrd/classicy/tree/a8d0744d3d070c8b4a89fa8c5f86c8542e593c0e)
