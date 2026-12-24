@@ -1,18 +1,43 @@
 // Resets the TEST database to the committed seed: test users exist with the configured
 // passwords, and the projects table holds exactly the seed rows.
-// Usage: npm run test:db:reset   (also called by Cypress before every run)
+// Usage: npm run test:db:reset   (also called by Cypress before every spec file)
+//        npm run test:db:users   (only the test users; safe while end-to-end tests are running)
 // Runs in plain Node, so only relative `.ts` imports are used.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { loadLocalTestEnvFile, readTestEnvironment } from "../lib/testEnvironment.ts";
+import {
+  loadLocalTestEnvFile,
+  readTestEnvironment,
+  type TestEnvironment,
+} from "../lib/testEnvironment.ts";
 import { seedProjectRows } from "../supabase/seed/projects.ts";
 
-async function ensureUser(admin: SupabaseClient, email: string, password: string) {
+const withoutSession = { auth: { persistSession: false, autoRefreshToken: false } };
+
+/** Checks a password with a client of its own, so the admin client keeps its service role. */
+async function canSignIn(config: TestEnvironment, email: string, password: string) {
+  const visitor = createClient(config.supabaseUrl, config.anonKey, withoutSession);
+  const { error } = await visitor.auth.signInWithPassword({ email, password });
+  if (!error) await visitor.auth.signOut({ scope: "local" });
+
+  return !error;
+}
+
+async function ensureUser(
+  admin: SupabaseClient,
+  config: TestEnvironment,
+  email: string,
+  password: string,
+) {
   const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
   if (error) throw new Error(`listing test users failed: ${error.message}`);
 
   const existing = data.users.find((user) => user.email?.toLowerCase() === email.toLowerCase());
   if (existing) {
+    // Setting a password signs the user out everywhere, also when it is the same one. Lighthouse
+    // may be signed in at the same time, so only do it when the password is really different.
+    if (await canSignIn(config, email, password)) return;
+
     const { error: updateError } = await admin.auth.admin.updateUserById(existing.id, {
       password,
       email_confirm: true,
@@ -29,16 +54,24 @@ async function ensureUser(admin: SupabaseClient, email: string, password: string
   if (createError) throw new Error(`creating ${email} failed: ${createError.message}`);
 }
 
+function createAdminClient(config: TestEnvironment) {
+  return createClient(config.supabaseUrl, config.serviceRoleKey, withoutSession);
+}
+
+async function ensureTestUsers(config: TestEnvironment) {
+  const admin = createAdminClient(config);
+
+  await ensureUser(admin, config, config.adminEmail, config.adminPassword);
+  await ensureUser(admin, config, config.userEmail, config.userPassword);
+}
+
 export async function resetTestDatabase(
   env: Record<string, string | undefined> = process.env,
 ): Promise<{ projects: number; users: number }> {
   const config = readTestEnvironment(env);
-  const admin = createClient(config.supabaseUrl, config.serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const admin = createAdminClient(config);
 
-  await ensureUser(admin, config.adminEmail, config.adminPassword);
-  await ensureUser(admin, config.userEmail, config.userPassword);
+  await ensureTestUsers(config);
 
   const { error: deleteError } = await admin.from("projects").delete().not("id", "is", null);
   if (deleteError) throw new Error(`clearing projects failed: ${deleteError.message}`);
@@ -56,8 +89,14 @@ const isDirectRun = process.argv[1]?.replace(/\\/g, "/").endsWith("scripts/reset
 
 if (isDirectRun) {
   loadLocalTestEnvFile();
-  resetTestDatabase()
-    .then(({ projects, users }) => console.log(`Seeded ${projects} projects, ${users} test users`))
+  const run = process.argv.includes("--users-only")
+    ? ensureTestUsers(readTestEnvironment()).then(() => "Test users are ready")
+    : resetTestDatabase().then(
+        ({ projects, users }) => `Seeded ${projects} projects, ${users} test users`,
+      );
+
+  run
+    .then((result) => console.log(result))
     .catch((error: unknown) => {
       console.error(error instanceof Error ? error.message : error);
       process.exit(1);

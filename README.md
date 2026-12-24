@@ -114,12 +114,13 @@ branch.
 
 1. **Lint, typecheck and build**: ESLint, TypeScript, Vitest with coverage, `next build`
 2. **End-to-End**: coverage build, the full Cypress suite, coverage report, videos and screenshots
-3. **Lighthouse**: Lighthouse CI; accessibility must be at least 0.90
+3. **Lighthouse**: Lighthouse CI, at the same time as End-to-End; it only reads from the test
+   database. Accessibility must be at least 0.90
 4. **SonarQube**: SonarCloud analysis with the Vitest and Cypress coverage (currently non-blocking,
    see `docs/backlog.md`)
 
 Changes that only touch documentation (`docs/`, `specs/`, `.specify/`, `.claude/`, `*.md`) skip
-everything except the change detection. Lighthouse measures the production build of the first job.
+everything except the change detection.
 
 ## Credits
 
