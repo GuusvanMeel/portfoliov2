@@ -11,7 +11,7 @@ Date: 2026-12-24. Local, production build, test database.
 | Production build                           | pass                                                          |
 | Cypress, complete, on the production build | 145 of 145 pass                                               |
 | Lighthouse                                 | no score lower (see below)                                    |
-| CI pipeline                                | checked after the push; the result comes with the next commit |
+| CI pipeline | run 51658685294 (fb38472) failed in the typecheck, before the tests: see "Found on the way" |
 
 The files that only read ran side by side after one reset, with a temporary support file without the reset. With the normal
 support file they may not: every run resets the database first, and two resets at the same moment give every project twice.
@@ -75,6 +75,9 @@ window buttons, and this window has none. Left as it is, because the styles do n
   It is named in `vitest.config.ts` now; tried with an empty and with a filled cache.
 - Hiding a project gives the list of pages the date of the projects that are still visible, so it can go back. That is what FR-009 asks,
   and it tells nothing about hidden projects.
+- The first pipeline run failed: TypeScript did not know the imported picture. The types for that are made by Next.js in
+  `next-env.d.ts`, which is not in git, and the pipeline checks the types before it builds. `npm run typecheck` makes them first now.
+  Reproduced and solved locally without that file and without `.next`.
 
 ## Quickstart
 
