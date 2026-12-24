@@ -24,7 +24,7 @@ describe.each(themeNames)("icons of %s", (theme) => {
     if (className.includes("pixelated")) expect([width, height]).toEqual([32, 32]);
   });
 
-  test("has five different pictures", () => {
-    expect(new Set(icons.map((icon) => icon.content.toString("base64"))).size).toBe(5);
+  test("has six different pictures", () => {
+    expect(new Set(icons.map((icon) => icon.content.toString("base64"))).size).toBe(6);
   });
 });

@@ -3,6 +3,7 @@ import { userEvent } from "vitest/browser";
 import { cleanup, render } from "vitest-browser-react";
 import StartMenu from "@/components/StartMenu/StartMenu";
 import { ThemeProvider, useTheme } from "@/features/theme/ThemeProvider";
+import type { ThemeName } from "@/features/theme/themeNames";
 import { themes } from "@/features/theme/themes";
 import type { MenuApp } from "@/features/windows/types";
 
@@ -33,6 +34,12 @@ async function show() {
 
 const menu = () => document.querySelector('[data-cy="start-menu"]');
 const items = () => [...document.querySelectorAll<HTMLElement>('[data-cy="start-menu-item"]')];
+
+/** The program icon is for projects, which are not in the menu. */
+function menuIconsOf(theme: ThemeName) {
+  const { project, ...menuIcons } = themes[theme].icons.files;
+  return { project, menuIcons };
+}
 
 const iconFiles = () =>
   Object.fromEntries(
@@ -103,14 +110,14 @@ describe("StartMenu", () => {
   test("shows the icons of the current theme, without changing the names", async () => {
     const { screen, button } = await show();
     await button.click();
-    expect(iconFiles()).toEqual(themes.WinXP.icons.files);
+    expect(iconFiles()).toEqual(menuIconsOf("WinXP").menuIcons);
     for (const name of ["Theme switcher", "About me", "Contact"]) {
       await expect.element(screen.getByRole("button", { name, exact: true })).toBeVisible();
     }
 
     await screen.getByRole("button", { name: "Win98" }).click();
     await button.click();
-    expect(iconFiles()).toEqual(themes.Win98.icons.files);
+    expect(iconFiles()).toEqual(menuIconsOf("Win98").menuIcons);
   });
 
   test("closes with Escape and returns to the button", async () => {

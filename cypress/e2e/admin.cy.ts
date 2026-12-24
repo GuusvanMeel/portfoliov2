@@ -53,7 +53,11 @@ describe("Admin project management", () => {
     adminProject(testProject.title).should("be.visible");
 
     cy.visit("/");
-    desktopIcon(testProject.title).should("be.visible");
+    // Without a picture of its own it gets the program icon of the theme.
+    desktopIcon(testProject.title)
+      .should("be.visible")
+      .find<HTMLImageElement>('[data-icon="project"]')
+      .should(($icon) => expect($icon[0].naturalWidth, "program icon").to.be.greaterThan(0));
     logFlowMetric("Admin: create project", start);
   });
 

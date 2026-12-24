@@ -1,42 +1,74 @@
 .startArea {
   position: relative;
+  flex: none;
 }
 
 .startButton {
-  height: 44px;
-  min-width: 130px;
-  padding: 4px 14px;
-  gap: 8px;
-  font-size: 17px;
+  height: var(--start-button-height);
+  padding: var(--start-button-padding);
+  gap: 4px;
 
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
 
-  font-weight: 700;
   line-height: 1;
   cursor: pointer;
   white-space: nowrap;
+
+  --icon-size: var(--start-icon-size);
 }
 
 .startMenu {
   position: absolute;
-  left: -4px;
-  bottom: calc(100% + 4px);
-  min-width: 240px;
-  padding: 6px;
+  left: 0;
+  width: var(--start-menu-width);
+  padding: var(--start-menu-padding);
   z-index: 9999;
+
+  display: flex;
+}
+
+/* The menu opens away from the edge that the taskbar is on. */
+.bottom {
+  bottom: 100%;
+}
+
+.top {
+  top: 100%;
+}
+
+.banner-left {
+  flex-direction: row;
+}
+
+.banner-left .banner {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+.banner-top,
+.banner-none {
+  flex-direction: column;
+}
+
+.banner {
+  flex: none;
+}
+
+.list {
+  flex: 1;
+  min-width: 0;
 }
 
 .startMenuItem {
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 10px 14px;
+  padding: var(--start-menu-item-padding);
+  gap: 8px;
+
   text-align: left;
-  background: transparent;
-  border: 0;
-  font: inherit;
   cursor: pointer;
-  gap: 12px;
+
+  --icon-size: var(--start-menu-icon-size);
 }

@@ -32,7 +32,7 @@ export default function ProjectApp({ project, pictureIndex, onPictureChange }: P
   const meta = (
     <div className={styles.meta}>
       <div className={styles.metaGroup}>
-        <span className={styles.metaLabel}>{text.techUsed}</span>
+        <span className={definition.project.label}>{text.techUsed}</span>
 
         <div className={styles.chipList}>
           {tags.map((tag) => (
@@ -44,7 +44,7 @@ export default function ProjectApp({ project, pictureIndex, onPictureChange }: P
       </div>
 
       <div className={styles.metaGroup}>
-        <span className={styles.metaLabel}>{text.timeSpent}</span>
+        <span className={definition.project.label}>{text.timeSpent}</span>
 
         <span className={`${styles.duration} ${definition.project.duration}`}>{duration}</span>
       </div>
@@ -63,14 +63,10 @@ export default function ProjectApp({ project, pictureIndex, onPictureChange }: P
   );
 
   const descriptionBlock = (
-    <div className={`${styles.descriptionBlock} ${definition.project.description}`}>
-      <div>
-        <span className={styles.sectionTitle}>{text.description}</span>
-
-        <div className={`${styles.descriptionBlock} ${definition.project.description}`}>
-          <p className={styles.description}>{description}</p>
-        </div>
-      </div>
+    <div
+      className={`${styles.descriptionBlock} ${definition.project.description} ${definition.controls.scrollbar}`}
+    >
+      <p className={styles.description}>{description}</p>
     </div>
   );
 
@@ -78,17 +74,17 @@ export default function ProjectApp({ project, pictureIndex, onPictureChange }: P
     <article data-cy="project" data-layout={layout} className={styles.project}>
       {!hasPictures && (
         <section className={styles.textLayout}>
-          <h2 className={styles.title}>{title}</h2>
+          <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
           {meta}
 
-          <span className={styles.sectionTitle}>{text.description}</span>
+          <span className={definition.project.label}>{text.description}</span>
           {descriptionBlock}
         </section>
       )}
 
       {hasPictures && layout === "landscape" && (
         <section className={styles.landscapeLayout}>
-          <h2 className={styles.title}>{title}</h2>
+          <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
 
           <div className={styles.landscapeGrid}>
             {carousel}
@@ -96,7 +92,7 @@ export default function ProjectApp({ project, pictureIndex, onPictureChange }: P
             <div className={styles.sideInfo}>
               {meta}
 
-              <span className={styles.sectionTitle}>{text.description}</span>
+              <span className={definition.project.label}>{text.description}</span>
               {descriptionBlock}
             </div>
           </div>
@@ -111,8 +107,8 @@ export default function ProjectApp({ project, pictureIndex, onPictureChange }: P
           </div>
 
           <div className={styles.contentColumn}>
-            <h2 className={styles.title}>{title}</h2>
-            <span className={styles.sectionTitle}>{text.description}</span>
+            <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
+            <span className={definition.project.label}>{text.description}</span>
             {descriptionBlock}
           </div>
         </section>
@@ -123,10 +119,10 @@ export default function ProjectApp({ project, pictureIndex, onPictureChange }: P
           <div className={styles.mobileMediaColumn}>{carousel}</div>
 
           <div className={styles.contentColumn}>
-            <h2 className={styles.title}>{title}</h2>
+            <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
             {meta}
 
-            <span className={styles.sectionTitle}>{text.description}</span>
+            <span className={definition.project.label}>{text.description}</span>
             {descriptionBlock}
           </div>
         </section>

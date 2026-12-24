@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import StartMenu from "@/components/StartMenu/StartMenu";
-import ThemeIcon from "@/components/ThemeIcon/ThemeIcon";
+import ThemeGlyph from "@/components/ThemeGlyph/ThemeGlyph";
+import WindowIcon from "@/components/WindowIcon/WindowIcon";
 import { messages } from "@/content/en";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
 import type { AppType, MenuApp } from "@/features/windows/types";
@@ -36,8 +36,12 @@ export default function Taskbar({
   const { name, definition } = useThemeDefinition();
 
   return (
-    <footer data-cy="taskbar" className={`${styles.taskbar} ${definition.taskbar.bar}`}>
+    <footer
+      data-cy="taskbar"
+      className={`${styles.taskbar} ${styles[definition.taskbar.edge]} ${definition.taskbar.bar}`}
+    >
       <StartMenu onOpenApp={onOpenApp} />
+      <div aria-hidden="true" className={definition.taskbar.separator} />
 
       <div className={styles.windowList}>
         {windows.map((window) => (
@@ -57,22 +61,7 @@ export default function Taskbar({
               onClick={() => onWindowClick(window.id)}
               className={styles.windowButton}
             >
-              <span className={styles.windowIcon}>
-                {window.type !== "projects" ? (
-                  <ThemeIcon name={window.type} />
-                ) : window.iconSrc ? (
-                  <Image
-                    src={window.iconSrc}
-                    alt=""
-                    className={styles.windowIconImage}
-                    draggable={false}
-                    width={32}
-                    height={32}
-                  />
-                ) : (
-                  "▣"
-                )}
-              </span>
+              <WindowIcon type={window.type} iconSrc={window.iconSrc} />
 
               <span className={styles.windowTitle}>
                 {window.minimized ? `[${window.title}]` : window.title}
@@ -83,13 +72,13 @@ export default function Taskbar({
               type="button"
               aria-label={`${text.closeWindow} ${window.title}`}
               data-cy="taskbar-entry-close"
-              className={styles.windowCloseButton}
+              className={`${styles.windowCloseButton} ${definition.taskbar.windowCloseButton}`}
               onClick={(event) => {
                 event.stopPropagation();
                 onCloseWindow(window.id);
               }}
             >
-              ×
+              <ThemeGlyph name="taskbarClose" />
             </button>
           </div>
         ))}

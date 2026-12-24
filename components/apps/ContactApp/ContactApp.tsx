@@ -51,7 +51,7 @@ export default function ContactApp() {
       <label className={styles.field}>
         <span>{text.nameLabel}</span>
         <input
-          className={`${styles.input} ${definition.project.description}`}
+          className={`${styles.input} ${definition.controls.textField}`}
           type="text"
           name="name"
           required
@@ -61,17 +61,17 @@ export default function ContactApp() {
       <label className={styles.field}>
         <span>{text.emailLabel}</span>
         <input
-          className={`${styles.input} ${definition.project.description}`}
+          className={`${styles.input} ${definition.controls.textField}`}
           type="email"
           name="email"
           required
         />
       </label>
 
-      <label className={styles.field}>
+      <label className={`${styles.field} ${styles.message}`}>
         <span>{text.messageLabel}</span>
         <textarea
-          className={`${styles.textarea} ${definition.project.description}`}
+          className={`${styles.textarea} ${definition.controls.textField} ${definition.controls.scrollbar}`}
           name="message"
           required
         />
@@ -79,18 +79,18 @@ export default function ContactApp() {
 
       <button
         type="submit"
-        className={`${styles.submitButton} ${definition.controls.button}`}
+        className={`${styles.submitButton} ${definition.controls.defaultButton}`}
         disabled={status === "sending"}
       >
         {status === "sending" ? text.sending : text.send}
       </button>
 
       {status === "sent" && (
-        <p className={`${styles.status} ${definition.project.tag}`}>{text.sent}</p>
+        <p className={`${styles.status} ${definition.controls.status}`}>{text.sent}</p>
       )}
 
       {status === "error" && (
-        <p className={`${styles.status} ${definition.project.tag}`}>{errorMessage}</p>
+        <p className={`${styles.status} ${definition.controls.statusError}`}>{errorMessage}</p>
       )}
     </form>
   );

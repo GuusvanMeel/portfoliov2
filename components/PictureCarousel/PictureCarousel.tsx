@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Play, Square } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
 import ProjectPicture, { type SettledStatus } from "@/components/ProjectPicture/ProjectPicture";
+import ThemeGlyph from "@/components/ThemeGlyph/ThemeGlyph";
 import { messages } from "@/content/en";
 import { isGif } from "@/features/images/pictureAddress";
 import type { ProjectLayout, ProjectPicture as Picture } from "@/features/projects/types";
@@ -126,7 +126,7 @@ export default function PictureCarousel({
                 onClick={() => onIndexChange(wrap(index - 1))}
                 onKeyDown={handleArrowKeys}
               >
-                <ChevronLeft size={16} aria-hidden />
+                <ThemeGlyph name="previous" />
               </button>
 
               <span
@@ -146,7 +146,7 @@ export default function PictureCarousel({
                 onClick={() => onIndexChange(nextIndex)}
                 onKeyDown={handleArrowKeys}
               >
-                <ChevronRight size={16} aria-hidden />
+                <ThemeGlyph name="next" />
               </button>
             </div>
           )}
@@ -159,7 +159,7 @@ export default function PictureCarousel({
               className={`${buttonClass} ${styles.toggle}`}
               onClick={() => setVisit((current) => ({ ...current, playing: !current.playing }))}
             >
-              {visit.playing ? <Square size={14} aria-hidden /> : <Play size={14} aria-hidden />}
+              <ThemeGlyph name={visit.playing ? "stop" : "play"} />
             </button>
           )}
         </div>

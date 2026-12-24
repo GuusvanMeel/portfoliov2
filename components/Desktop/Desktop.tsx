@@ -1,11 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { CSSProperties } from "react";
 import { projectImage } from "@/features/images/imageUrls";
 import type { Project } from "@/features/projects/types";
 import DesktopIcon from "@/components/DesktopIcon/DesktopIcon";
 import Taskbar, { type TaskbarWindow } from "@/components/Taskbar/Taskbar";
 import WindowFrame from "@/components/WindowFrame/WindowFrame";
+import WindowIcon from "@/components/WindowIcon/WindowIcon";
 import { messages } from "@/content/en";
 import { useDesktopIconSelection } from "@/features/desktop/useDesktopIconSelection";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
@@ -24,6 +26,12 @@ function getWindowTitle(window: WindowState) {
   }
 
   return appDefinitions[window.type].title;
+}
+
+function getProjectIcon(window: WindowState) {
+  return window.type === "projects" && window.project?.desktopIconSrc
+    ? projectImage.desktopIcon(window.project.desktopIconSrc)
+    : undefined;
 }
 
 export default function Desktop({ projects }: Readonly<{ projects: Project[] }>) {
@@ -46,19 +54,18 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
     minimized: window.minimized,
     active: window.id === activeWindowId,
     type: window.type,
-    iconSrc:
-      window.type === "projects" && window.project?.desktopIconSrc
-        ? projectImage.desktopIcon(window.project.desktopIconSrc)
-        : undefined,
+    iconSrc: getProjectIcon(window),
   }));
+  const area = definition.taskbar.edge === "top" ? styles.taskbarTop : styles.taskbarBottom;
 
   return (
     <div
       data-cy="desktop"
       data-theme={name}
-      className={`absolute inset-0 overflow-clip ${definition.desktop.background}`}
+      className={`absolute inset-0 overflow-clip ${definition.desktop.background} ${definition.desktop.text}`}
+      style={definition.metrics as CSSProperties}
     >
-      <div>
+      <div className={`${styles.icons} ${area}`}>
         {projects.map((project) => {
           const iconId = `project-${project.id}`;
 
@@ -76,7 +83,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
         })}
       </div>
 
-      <div data-cy="window-layer" className={styles.windowLayer}>
+      <div data-cy="window-layer" className={`${styles.windowLayer} ${area}`}>
         {windows
           .filter((window) => !window.minimized)
           .map((window) => {
@@ -97,6 +104,14 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
                   windowId={window.id}
                   windowType={window.type}
                   title={getWindowTitle(window)}
+                  active={window.id === activeWindowId}
+                  icon={
+                    <WindowIcon
+                      type={window.type}
+                      iconSrc={getProjectIcon(window)}
+                      className={definition.window.titleIcon}
+                    />
+                  }
                   onClose={() => closeWindow(window.id)}
                   onMinimize={() => minimizeWindow(window.id)}
                 >

@@ -1,4 +1,6 @@
+import { themeNames } from "../../features/theme/themeNames";
 import { logIn } from "../support/admin";
+import { expectReadable } from "../support/contrast";
 import { logFlowMetric } from "../support/logFlowMetric";
 import {
   currentPicture,
@@ -329,50 +331,16 @@ describe("Project pictures", () => {
 
   it("has readable controls in every theme", () => {
     const start = performance.now();
-    type Rgb = [number, number, number];
-
-    const colours = (css: string) =>
-      [...css.matchAll(/rgba?\((\d+), (\d+), (\d+)/g)].map((m) => m.slice(1, 4).map(Number) as Rgb);
-    const luminance = (colour: Rgb) => {
-      const [r, g, b] = colour.map((value) => {
-        const part = value / 255;
-        return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const contrast = (one: Rgb, two: Rgb) => {
-      const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
-      return (light + 0.05) / (dark + 0.05);
-    };
-
-    /** The text colour against every colour of the background that is painted behind it. */
-    const expectReadable = (theme: string, part: string, background: string) =>
-      inB(part).should(($part) => {
-        const [text] = colours($part.css("color"));
-        const behind = $part.closest(background);
-        const gradient = colours(behind.css("background-image"));
-        const all = gradient.length > 0 ? gradient : colours(behind.css("background-color"));
-
-        expect(all, `${theme} ${part} background`).not.to.have.length(0);
-        expect(behind.css("background-color") + behind.css("background-image")).not.to.eq(
-          "rgba(0, 0, 0, 0)none",
-        );
-        for (const colour of all) {
-          expect(contrast(text, colour), `${theme} ${part} on ${colour}`).to.be.at.least(4.5);
-        }
-      });
-
     cy.visit("/");
     openProject(visibleB.title);
     inB(nextButton).click();
     expectPicture(2);
     openApp("theme-switcher");
 
-    for (const theme of ["Win98", "WinXP", "classicMac"]) {
+    for (const theme of themeNames) {
       chooseTheme(theme);
-      expectReadable(theme, picturePosition, pictureBar);
-      for (const button of [previousButton, nextButton, gifToggle]) {
-        expectReadable(theme, button, "button");
+      for (const part of [picturePosition, previousButton, nextButton, gifToggle]) {
+        inB(part).should(($part) => expectReadable($part[0], `${theme} ${part}`));
       }
     }
     logFlowMetric("Project: readable controls", start);

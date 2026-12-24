@@ -1,55 +1,33 @@
 .desktopIcon {
-  width: 110px;
-  min-height: 110px;
-  padding: 8px 4px;
+  width: 100px;
+  padding: 6px 4px;
 
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
 
-  background: transparent;
-  border: 1px solid transparent;
-  color: white;
-  font: inherit;
-  font-size: 15px;
-  line-height: 1.15;
+  line-height: 1.25;
   text-align: center;
   cursor: default;
-}
 
-.iconBox {
-  width: 72px;
-  height: 72px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  font-size: 56px;
+  --icon-size: var(--desktop-icon-size);
 }
 
 .iconImage {
-  width: 64px;
-  height: 64px;
+  width: var(--icon-size);
+  height: var(--icon-size);
   object-fit: contain;
 }
 
 .label {
-  max-width: 100px;
-  padding: 2px 4px;
+  max-width: 100%;
+  padding: 1px 3px;
 
+  /* At most two lines, like the originals. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.selected .iconBox {
-  filter: sepia(1) saturate(5) hue-rotate(170deg) brightness(0.65);
-}
-
-.selected .label {
-  background: #000080;
-  color: white;
-  outline: 1px dotted white;
+  overflow-wrap: anywhere;
 }

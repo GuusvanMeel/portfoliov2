@@ -1,3 +1,4 @@
+import { themeNames } from "../../features/theme/themeNames";
 import { logFlowMetric } from "../support/logFlowMetric";
 import {
   chooseTheme,
@@ -337,9 +338,12 @@ describe("Window dragging", () => {
       containerOf("contact").then(($contact) => {
         const { left, top } = rectOf($contact);
 
-        for (const theme of ["Win98", "classicMac", "WinXP"]) {
+        // The place on the desktop stays the same; a bar at the top moves the whole desktop down.
+        for (const theme of [...themeNames, "WinXP"]) {
           chooseTheme(theme);
-          expectPosition("contact", left, top);
+          cy.get('[data-cy="window-layer"]').then(($layer) => {
+            expectPosition("contact", left, top + rectOf($layer).top);
+          });
         }
       });
       logFlowMetric("Desktop: theme keeps positions", start);

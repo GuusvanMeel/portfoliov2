@@ -17,7 +17,7 @@ const text = messages.taskbar;
 
 /** The GuusOS button with its menu. The menu follows the button, so Tab goes from one to the other. */
 export default function StartMenu({ onOpenApp }: Readonly<StartMenuProps>) {
-  const { definition } = useThemeDefinition();
+  const { taskbar, startMenu } = useThemeDefinition().definition;
   const { open, areaRef, buttonRef, toggle, close, closeAndReturn } = useStartMenu();
 
   return (
@@ -27,45 +27,55 @@ export default function StartMenu({ onOpenApp }: Readonly<StartMenuProps>) {
         type="button"
         data-cy="start-button"
         aria-expanded={open}
-        className={`${styles.startButton} ${definition.taskbar.startButton}`}
+        className={`${styles.startButton} ${open ? taskbar.startButtonOpen : taskbar.startButton}`}
         onClick={toggle}
       >
-        <ThemeIcon name="start-button" />
-        <span>{text.startButton}</span>
+        <ThemeIcon name="start-button" small />
+        <span className={taskbar.startLabel}>{text.startButton}</span>
       </button>
 
       {open && (
         <div
           data-cy="start-menu"
-          className={`${styles.startMenu} ${definition.taskbar.windowButton}`}
+          className={`${styles.startMenu} ${styles[taskbar.edge]} ${styles[`banner-${startMenu.bannerSide}`]} ${startMenu.panel}`}
         >
-          {menuApps.map((app) => (
-            <button
-              key={app}
-              type="button"
-              data-cy="start-menu-item"
-              data-app={app}
-              className={styles.startMenuItem}
-              onClick={() => {
-                onOpenApp(app);
-                closeAndReturn();
-              }}
-            >
-              <ThemeIcon name={app} />
-              {text.startMenu.apps[app]}
-            </button>
-          ))}
+          {startMenu.bannerSide !== "none" && (
+            <div aria-hidden="true" className={`${styles.banner} ${startMenu.banner}`}>
+              {text.startButton}
+            </div>
+          )}
 
-          <Link
-            href="/admin"
-            data-cy="start-menu-item"
-            data-app="admin-login"
-            className={styles.startMenuItem}
-            onClick={close}
-          >
-            <ThemeIcon name="admin-login" />
-            {text.startMenu.adminLogin}
-          </Link>
+          <div className={`${styles.list} ${startMenu.list}`}>
+            {menuApps.map((app) => (
+              <button
+                key={app}
+                type="button"
+                data-cy="start-menu-item"
+                data-app={app}
+                className={`${styles.startMenuItem} ${startMenu.item}`}
+                onClick={() => {
+                  onOpenApp(app);
+                  closeAndReturn();
+                }}
+              >
+                <ThemeIcon name={app} />
+                {text.startMenu.apps[app]}
+              </button>
+            ))}
+
+            <div aria-hidden="true" className={startMenu.separator} />
+
+            <Link
+              href="/admin"
+              data-cy="start-menu-item"
+              data-app="admin-login"
+              className={`${styles.startMenuItem} ${startMenu.item}`}
+              onClick={close}
+            >
+              <ThemeIcon name="admin-login" />
+              {text.startMenu.adminLogin}
+            </Link>
+          </div>
         </div>
       )}
     </div>

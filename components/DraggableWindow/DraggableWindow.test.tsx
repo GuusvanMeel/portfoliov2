@@ -6,6 +6,7 @@ import DraggableWindow from "@/components/DraggableWindow/DraggableWindow";
 import WindowFrame from "@/components/WindowFrame/WindowFrame";
 import { ThemeProvider } from "@/features/theme/ThemeProvider";
 import type { ThemeName } from "@/features/theme/themeNames";
+import { themes } from "@/features/theme/themes";
 import type { Position } from "@/features/windows/types";
 import type { StartPlace } from "@/features/windows/windowPlacement";
 
@@ -63,7 +64,10 @@ async function show({
     <ThemeProvider initialTheme={theme} hasThemeCookie>
       <div
         data-testid="layer"
-        style={{ position: "fixed", top: 0, left: 0, width: 800, height: 600 }}
+        style={{
+          ...themes[theme].metrics,
+          ...{ position: "fixed", top: 0, left: 0, width: 800, height: 600 },
+        }}
       >
         <Harness initial={initial ?? undefined} />
       </div>

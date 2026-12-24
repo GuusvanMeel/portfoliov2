@@ -2,15 +2,24 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
   z-index: 10000;
 
   height: var(--taskbar-height);
-  padding: 6px 8px;
+  padding: var(--taskbar-padding);
 
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--taskbar-gap);
+
+  --icon-size: var(--taskbar-icon-size);
+}
+
+.bottom {
+  bottom: 0;
+}
+
+.top {
+  top: 0;
 }
 
 .windowList {
@@ -19,41 +28,29 @@
 
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--taskbar-gap);
+}
 
-  overflow: hidden;
+/* Entries become narrower when there are many. */
+.windowItem {
+  flex: 0 1 var(--taskbar-entry-width);
+  min-width: 0;
+  height: var(--taskbar-entry-height);
+
+  display: flex;
+  align-items: stretch;
 }
-.windowCloseButton {
-  background: transparent;
-  border: 0;
-  padding: 0 10px;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
+
 .windowButton {
-  height: 44px;
-  min-width: 180px;
-  max-width: 280px;
-  padding: 4px 12px;
-  gap: 8px;
-  font-size: 16px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 0 0 5px;
+  gap: 4px;
 
-  display: inline-flex;
+  display: flex;
   align-items: center;
 
-  line-height: 1;
   cursor: pointer;
-
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.windowIcon {
-  width: 32px;
-  flex: 0 0 32px;
-  font-size: 18px;
-  text-align: center;
 }
 
 .windowTitle {
@@ -61,29 +58,27 @@
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: left;
+  white-space: nowrap;
 }
 
-.tray {
-  height: 44px;
-  min-width: 100px;
-  padding: 4px 12px;
-  font-size: 15px;
+.windowCloseButton {
+  flex: none;
+  width: 24px;
 
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
 
-  line-height: 1;
-  white-space: nowrap;
+  cursor: pointer;
 }
-.windowIconImage {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-  display: block;
-}
-.windowItem {
-  height: 44px;
+
+.tray {
+  flex: none;
+  align-self: stretch;
+  padding: 0 10px;
+
   display: flex;
   align-items: center;
+
+  white-space: nowrap;
 }

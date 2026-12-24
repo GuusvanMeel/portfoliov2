@@ -71,7 +71,8 @@ export default function DraggableWindow({
     onResize();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, []);
+    // Another theme can have a larger taskbar, so less space for windows.
+  }, [definition]);
 
   const isGhost = dragPosition !== null && ghost.kind === "translucent";
 

@@ -1,3 +1,4 @@
+import { themeNames } from "../../features/theme/themeNames";
 import { logFlowMetric } from "../support/logFlowMetric";
 import {
   chooseTheme,
@@ -13,7 +14,6 @@ import {
 } from "../support/windows";
 
 // The start menu, the windows that are open after loading and the themes, as visitors see them.
-const themes = ["Win98", "WinXP", "classicMac"] as const;
 const apps = ["theme-switcher", "about", "contact"] as const;
 
 const visitDesktop = (width: number, height: number) => {
@@ -182,7 +182,7 @@ describe("Start menu", () => {
   describe("desktop", () => {
     it("shows only project icons on the desktop", () => {
       const start = performance.now();
-      themes.forEach((theme) => {
+      themeNames.forEach((theme) => {
         chooseTheme(theme);
         cy.get('[data-cy="desktop-icon"]').should(($icons) => {
           for (const icon of $icons) {
@@ -206,7 +206,7 @@ describe("Start menu", () => {
       const start = performance.now();
       const addresses: string[] = [];
 
-      themes.forEach((theme) => {
+      themeNames.forEach((theme) => {
         chooseTheme(theme);
         startButton().click();
         cy.get('[data-cy="start-menu-item"] [data-cy="theme-icon"]').should("have.length", 4);
@@ -225,8 +225,8 @@ describe("Start menu", () => {
       });
 
       cy.then(() => {
-        expect(addresses).to.have.length(15);
-        expect(new Set(addresses).size, "different icons").to.eq(15);
+        expect(addresses).to.have.length(5 * themeNames.length);
+        expect(new Set(addresses).size, "different icons").to.eq(addresses.length);
       });
       logFlowMetric("Desktop: icons of every theme", start);
     });
@@ -235,7 +235,7 @@ describe("Start menu", () => {
       const start = performance.now();
       openApp("about");
 
-      themes.forEach((theme) => {
+      themeNames.forEach((theme) => {
         chooseTheme(theme);
         startButton().click();
         apps.forEach((app) => {
@@ -299,15 +299,15 @@ describe("Start menu", () => {
   });
 
   describe("themes", () => {
-    it("offers exactly three themes that fit in the window", () => {
+    it("offers every theme, and they fit in the window", () => {
       const start = performance.now();
       windowOfType("theme-switcher")
         .find('[data-cy="theme-option"]')
         .then(($options) => {
-          expect([...$options].map((option) => option.textContent)).to.deep.eq([...themes]);
+          expect([...$options].map((option) => option.textContent)).to.deep.eq([...themeNames]);
         });
 
-      themes.forEach((theme) => {
+      themeNames.forEach((theme) => {
         chooseTheme(theme);
         windowOfType("theme-switcher")
           .should("contain.text", `Current theme: ${theme}`)
@@ -317,7 +317,7 @@ describe("Start menu", () => {
             expect(content.scrollWidth, `${theme} width`).to.be.at.most(content.clientWidth);
           });
       });
-      logFlowMetric("Desktop: three themes", start);
+      logFlowMetric("Desktop: every theme", start);
     });
 
     it("opens the theme switcher again after a reload and after closing it", () => {
