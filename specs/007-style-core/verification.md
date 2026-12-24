@@ -31,6 +31,7 @@ for two more styles now were not broken again. All sabotage was undone.
 | Admin: program icon of a new project                | a missing `Project.png`                         | picture has no width                  |
 | Project pictures: readable controls                 | light grey text in the XP picture bar           | contrast 2.8                          |
 | Window dragging: windows in place in another theme  | windows 30 px to the right with a bar at the top | left 700 instead of 640               |
+| Styles: readable names under the desktop icons | no background behind the names in Mac OS X | contrast 1.56 |
 
 Component tests: a renamed part in `docs/style-core.md` failed for every style; a missing icon file failed;
 a grab area that ignores buttons on the left failed.
@@ -45,6 +46,10 @@ The first complete Cypress run failed twice (87 of 89), and both were followed u
 - The greyed zoom button of Mac OS X has no symbol on purpose. The test now allows that for the maximize button
   only; every other symbol must be drawn.
 
+After these runs the icon names of Windows 7 and Mac OS X got a dark see-through background: at least 4.5 on every
+colour of the wallpaper, instead of about 1.5 on the lightest. For this change only the tests that measure
+contrast (`styles.cy.ts`, `projectPictures.cy.ts`: 20 of 20) and the tests of the themes (64 of 64) ran again.
+
 ## Looked at in the browser
 
 Each style with an open menu, an active and an inactive window, a project window with pictures, a selected icon
@@ -55,5 +60,4 @@ and a scrollbar, at 1280 × 800 in Chromium.
 - Compare the look with your own memory of the systems; the parts matched by eye are named in the reference
   sheets of `docs/style-core.md`.
 - Not tried: Firefox and Safari (their scrollbars use the fallback), and a screen reader.
-- Names under desktop icons in Windows 7 and Mac OS X: white on the lightest colour of the wallpaper has a contrast
-  of only about 1.5. They rely on their dark shadow, and no test covers them.
+- Names under desktop icons in Windows XP lie on a photo. They rely on their dark shadow; no test measures them.

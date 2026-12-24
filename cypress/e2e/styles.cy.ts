@@ -165,4 +165,22 @@ describe("Styles", () => {
     });
     logFlowMetric("Styles: readable texts", start);
   });
+
+  it("has readable names under the desktop icons, also for the chosen icon", () => {
+    const start = performance.now();
+
+    // The wallpaper of WinXP is a photo, so its colours cannot be read from the page.
+    themeNames
+      .filter((theme) => theme !== "WinXP")
+      .forEach((theme) => {
+        chooseTheme(theme);
+        cy.get('[data-cy="desktop-icon"]').first().click();
+        cy.get('[data-cy="desktop-icon"][aria-pressed="true"]').should("have.length", 1);
+        cy.get('[data-cy="desktop-icon"] > span:last-child').should(($names) => {
+          expect($names.length, "icon names").to.be.greaterThan(1);
+          for (const name of $names) expectReadable(name, `${theme} icon name`);
+        });
+      });
+    logFlowMetric("Styles: readable icon names", start);
+  });
 });

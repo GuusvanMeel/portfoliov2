@@ -48,7 +48,8 @@ export const macOsX: ThemeDefinition = {
       "bg-[#2f64b0] bg-[radial-gradient(ellipse_90%_50%_at_30%_110%,#a9d4fa_0%,transparent_70%),radial-gradient(ellipse_120%_45%_at_80%_-10%,#1c3f86_0%,transparent_75%),linear-gradient(160deg,#2a5aa6,#4f8fd6_55%,#2f64b0)]",
     text: "text-[12px] text-black [font-family:'Lucida_Grande','Lucida_Sans_Unicode','Helvetica_Neue',sans-serif]",
     iconImageSelected: "[filter:brightness(0.65)]",
-    iconLabel: "text-white [text-shadow:0_1px_3px_#000000,0_1px_2px_#000000]",
+    iconLabel:
+      "rounded-[8px] bg-[#10264f99] text-white [text-shadow:0_1px_3px_#000000,0_1px_2px_#000000]",
     iconLabelSelected: "rounded-[8px] bg-[#2a5db0] text-white",
   },
   window: {

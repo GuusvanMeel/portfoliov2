@@ -49,7 +49,8 @@ export const win7: ThemeDefinition = {
       "bg-[#0f5ea8] bg-[radial-gradient(ellipse_70%_60%_at_50%_55%,#8fdcf7_0%,#3aa5dc_30%,#1467b0_65%,#0a3c7c_100%)]",
     text: "text-[12px] text-black [font-family:'Segoe_UI',Tahoma,Verdana,sans-serif]",
     iconImageSelected: "[filter:brightness(1.1)]",
-    iconLabel: "text-white [text-shadow:0_1px_3px_#000000,0_0_3px_#000000]",
+    iconLabel:
+      "rounded-[3px] bg-[#06264f99] text-white [text-shadow:0_1px_3px_#000000,0_0_3px_#000000]",
     iconLabelSelected: "rounded-[3px] bg-[#1f5f9c] text-white shadow-[inset_0_0_0_1px_#9ccdf3]",
   },
   window: {

@@ -60,7 +60,14 @@ function verticalColours(gradient: string, from: number, to: number): Rgb[] {
   return [colourAt(from), ...between.map(({ colour }) => colour), colourAt(to)];
 }
 
-/** Every colour behind the letters: of the first element around them that paints something. */
+/** The colour of a see-through layer with another colour behind it. */
+const throughLayer = (layer: Rgb, opacity: number, behind: Rgb) =>
+  behind.map((value, i) => Math.round(value * (1 - opacity) + layer[i] * opacity)) as Rgb;
+
+/**
+ * Every colour behind the letters: of the first element around them that paints something. A
+ * see-through background colour is mixed with what is behind it.
+ */
 function coloursBehind(text: Element, element: Element | null = text): Rgb[] {
   if (!element) return [];
   const { backgroundImage, backgroundColor } = getComputedStyle(element);
@@ -73,9 +80,15 @@ function coloursBehind(text: Element, element: Element | null = text): Rgb[] {
 
   const gradient = solidColours(backgroundImage);
   const colours = gradient.length > 0 ? gradient : solidColours(backgroundColor);
-  return colours.length > 0
-    ? colours.map(({ colour }) => colour)
-    : coloursBehind(text, element.parentElement);
+  if (colours.length > 0) return colours.map(({ colour }) => colour);
+
+  const behind = coloursBehind(text, element.parentElement);
+  const [layer] = [...backgroundColor.matchAll(colourPattern)];
+  return layer
+    ? behind.map((colour) =>
+        throughLayer(layer.slice(1, 4).map(Number) as Rgb, Number(layer[4]), colour),
+      )
+    : behind;
 }
 
 /** Checks the text colour of an element against every colour of the background behind it. */

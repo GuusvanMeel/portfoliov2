@@ -33,13 +33,13 @@ original has nothing there; use `hidden` to leave a part out completely.
 
 ### Desktop
 
-| Part                        | What it is                                                                                   | States   |
-| --------------------------- | -------------------------------------------------------------------------------------------- | -------- |
-| `desktop.background`        | The wallpaper: a colour, a pattern or a picture from `public/wallpapers/`                    | –        |
-| `desktop.text`              | The system letter: font, size and colour of everything that sets nothing itself              | –        |
-| `desktop.iconImageSelected` | Around the picture of the chosen desktop icon, usually a filter that tints it                | selected |
-| `desktop.iconLabel`         | The name under a desktop icon. It lies on the wallpaper, so give it a background or a shadow | normal   |
-| `desktop.iconLabelSelected` | The name under the chosen icon. Replaces `desktop.iconLabel`                                 | selected |
+| Part                        | What it is                                                                                                                 | States   |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `desktop.background`        | The wallpaper: a colour, a pattern or a picture from `public/wallpapers/`                                                  | –        |
+| `desktop.text`              | The system letter: font, size and colour of everything that sets nothing itself                                            | –        |
+| `desktop.iconImageSelected` | Around the picture of the chosen desktop icon, usually a filter that tints it                                              | selected |
+| `desktop.iconLabel`         | The name under a desktop icon. It lies on the wallpaper, so give it a background, solid or see-through. A test measures it | normal   |
+| `desktop.iconLabelSelected` | The name under the chosen icon. Replaces `desktop.iconLabel`                                                               | selected |
 
 ### Window
 
@@ -243,7 +243,8 @@ Sizes are the pixels of the original at 100%.
   menu were matched by eye.
 - **Different on purpose**: the glass is not transparent, so titles stay readable on every wallpaper; the
   bar shows the names of the windows, as in the setting "Never combine"; the wallpaper and all icons were
-  drawn for this project, with a G on the start button; the menu has one column, because there are four items.
+  drawn for this project, with a G on the start button; the menu has one column, because there are four items;
+  icon names have a dark see-through background for contrast.
 
 ### Classic Mac OS
 
@@ -272,4 +273,5 @@ Sizes are the pixels of the original at 100%.
 - **Sources**: Apple's Aqua Human Interface Guidelines for the arrangement. Colours were matched by eye.
 - **Different on purpose**: open windows are in the menu bar instead of a Dock, because every style shows
   them in the bar; the zoom button is grey, because windows have a fixed size; the start button has the G of
-  GuusOS instead of the apple; desktop icons are on the left, as in the classic Mac style.
+  GuusOS instead of the apple; desktop icons are on the left, as in the classic Mac style; icon names have a
+  dark see-through background for contrast.
