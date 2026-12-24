@@ -1,7 +1,7 @@
 # GuusOS
 
 The developer portfolio of Guus van Meel, built as a retro desktop operating system. Visitors switch
-between Windows 98, Windows XP, Windows 7 and classic Mac OS; projects appear as `.exe` icons on
+between Windows 98, Windows XP, Windows 7, classic Mac OS and Mac OS X; projects appear as `.exe` icons on
 the desktop and open in draggable windows. A protected admin area manages the projects.
 
 Live: <https://portfoliov2-brown-theta.vercel.app>
@@ -145,7 +145,7 @@ The schedule only runs from the `master` branch.
 ## Credits
 
 Most icons are the originals of each operating system and belong to their owners. The program icons
-(`Project.png`), all icons of Windows 7, the scrollbar arrows and all symbols on buttons were drawn for this project.
+(`Project.png`), all icons of Windows 7 and Mac OS X, the scrollbar arrows and all symbols on buttons were drawn for this project.
 
 - Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>
 - Classic Mac OS: © Apple, from

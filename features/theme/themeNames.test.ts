@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { defaultTheme, isThemeName, themeNames } from "@/features/theme/themeNames";
 
 describe("isThemeName", () => {
-  test.each(["Win98", "classicMac", "WinXP", "Win7"])("accepts %s", (name) => {
+  test.each(["Win98", "classicMac", "WinXP", "Win7", "macOSX"])("accepts %s", (name) => {
     expect(isThemeName(name)).toBe(true);
   });
 
@@ -13,7 +13,7 @@ describe("isThemeName", () => {
 
 describe("themeNames", () => {
   test("are the finished themes", () => {
-    expect(themeNames).toEqual(["Win98", "WinXP", "Win7", "classicMac"]);
+    expect(themeNames).toEqual(["Win98", "WinXP", "Win7", "classicMac", "macOSX"]);
   });
 
   test("contains the default theme", () => {

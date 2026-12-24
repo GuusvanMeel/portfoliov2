@@ -260,3 +260,16 @@ Sizes are the pixels of the original at 100%.
 - **Different on purpose**: open windows are listed in the menu bar, because the site needs a place for
   them; the bar is 24 px instead of 20; desktop icons are on the left, because the Contact window would
   cover them on the right; a window has no zoom box, because its size is fixed.
+
+### Mac OS X
+
+- **Version**: Mac OS X 10.2, Aqua in blue.
+- **Recognisable by**: grey and white pinstripes; three round glass buttons on the left of the title bar, red
+  and yellow, whose symbols only appear under the pointer and that turn grey in an inactive window; a title
+  in the middle; no frame around the window, but a deep soft shadow; round gel buttons, blue for the default
+  one; blue gel scrollbars; a white menu bar at the top with blue for the chosen item.
+- **Letter**: Lucida Grande 12 and 13 px, or Lucida Sans Unicode when it is not installed.
+- **Sources**: Apple's Aqua Human Interface Guidelines for the arrangement. Colours were matched by eye.
+- **Different on purpose**: open windows are in the menu bar instead of a Dock, because every style shows
+  them in the bar; the zoom button is grey, because windows have a fixed size; the start button has the G of
+  GuusOS instead of the apple; desktop icons are on the left, as in the classic Mac style.

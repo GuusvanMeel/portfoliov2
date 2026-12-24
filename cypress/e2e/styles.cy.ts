@@ -8,15 +8,17 @@ import { chooseTheme, rectOf, startButton, windowOfType } from "../support/windo
 type Arrangement = {
   bar: "top" | "bottom";
   closeButton: "left" | "right";
+  minimizeButton: "left" | "right";
   title: "left" | "middle";
 };
 
 /** From the reference sheets, not from the definitions. */
 const originals: Record<ThemeName, Arrangement> = {
-  Win98: { bar: "bottom", closeButton: "right", title: "left" },
-  WinXP: { bar: "bottom", closeButton: "right", title: "left" },
-  Win7: { bar: "bottom", closeButton: "right", title: "left" },
-  classicMac: { bar: "top", closeButton: "left", title: "middle" },
+  Win98: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
+  WinXP: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
+  Win7: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
+  classicMac: { bar: "top", closeButton: "left", minimizeButton: "right", title: "middle" },
+  macOSX: { bar: "top", closeButton: "left", minimizeButton: "left", title: "middle" },
 };
 
 const titleBarOf = (type: string) => windowOfType(type).find(".window-title-bar");
@@ -91,10 +93,10 @@ describe("Styles", () => {
         const close = rectOf($bar.find('[data-cy="window-close"]'));
         const minimize = rectOf($bar.find('[data-cy="window-minimize"]'));
         const title = rectOf($bar.find("span").first());
-        const isLeft = middleOf(close) < middleOf(bar);
+        const sideOf = (rect: DOMRect) => (middleOf(rect) < middleOf(bar) ? "left" : "right");
 
-        expect(isLeft ? "left" : "right", `${theme} close button`).to.eq(original.closeButton);
-        expect(middleOf(minimize), `${theme} minimize button`).to.be.greaterThan(middleOf(bar));
+        expect(sideOf(close), `${theme} close button`).to.eq(original.closeButton);
+        expect(sideOf(minimize), `${theme} minimize button`).to.eq(original.minimizeButton);
         if (original.title === "middle") {
           expect(middleOf(title), `${theme} title`).to.be.closeTo(middleOf(bar), 4);
         } else {
