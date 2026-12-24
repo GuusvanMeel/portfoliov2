@@ -1,128 +1,109 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { PictureProblem } from "@/features/images/pictureAddress";
 import { createProject, updateProject } from "@/features/projects/actions";
-import { cleanPictures, findPictureProblems } from "@/features/projects/projectInput";
-import type {
-  Project,
-  ProjectInputData,
-  ProjectLayout,
-  ProjectPicture,
-} from "@/features/projects/types";
+import {
+  addEmptyVersion,
+  addPicture,
+  changePicture,
+  changeVersion,
+  copyVersion,
+  createDraft,
+  findEmptyVersions,
+  findProblems,
+  hasSameContent,
+  keepOpenProblems,
+  movePicture,
+  moveVersion,
+  removePicture,
+  removeVersion,
+  toInput,
+  type Direction,
+  type DraftProblems,
+  type DraftVersion,
+  type PictureKey,
+  type ProjectDraft,
+  type VersionKey,
+} from "@/features/projects/projectDraft";
+import type { Project, ProjectPicture } from "@/features/projects/types";
 
-/** Belongs to the picture as long as the form is open, wherever it is in the list. */
-export type PictureKey = number;
-export type DraftPicture = ProjectPicture & { key: PictureKey };
+/** The field of the open version that has to be changed before the project can be saved. */
+export type WrongField = { field: "name" | "description" } | { field: "picture"; key: PictureKey };
 
-type TextFields = {
-  title: string;
-  description: string;
-  tags: string; // as typed
-  duration: string;
-  githubLink: string;
+type FormState = {
+  draft: ProjectDraft;
+  /** The version whose fields are shown. */
+  openKey: VersionKey;
+  problems: DraftProblems;
 };
 
-export type ProjectDraft = TextFields & {
-  isVisible: boolean;
-  layout: ProjectLayout;
-  pictures: DraftPicture[];
-};
+const noProblems: DraftProblems = new Map();
 
-function createDraft(project: Project | null): ProjectDraft {
-  return {
-    title: project?.title ?? "",
-    description: project?.description ?? "",
-    tags: (project?.tags ?? []).join(", "),
-    duration: project?.duration ?? "",
-    githubLink: project?.githubLink ?? "",
-    isVisible: project?.isVisible ?? true,
-    layout: project?.layout ?? "landscape",
-    pictures: (project?.pictures ?? []).map((picture, index) => ({ ...picture, key: index })),
-  };
-}
+/** The version to show after a change: the same one, or what is now in its place, or above it. */
+function keepOpen(openKey: VersionKey, before: ProjectDraft, after: ProjectDraft): VersionKey {
+  if (after.versions.some(({ key }) => key === openKey)) return openKey;
 
-const withoutKeys = (pictures: DraftPicture[]): ProjectPicture[] =>
-  pictures.map(({ url, description }) => ({ url, description }));
-
-/** The draft as text, to see whether something changed. Keys are not part of a project. */
-const contentOf = (draft: ProjectDraft) =>
-  JSON.stringify({ ...draft, pictures: withoutKeys(draft.pictures) });
-
-function toInput(draft: ProjectDraft): ProjectInputData {
-  return {
-    ...draft,
-    tags: draft.tags
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean),
-    pictures: cleanPictures(withoutKeys(draft.pictures)),
-  };
+  const place = before.versions.findIndex(({ key }) => key === openKey);
+  return after.versions[Math.min(place, after.versions.length - 1)].key;
 }
 
 /** Everything the admin types in the project form, and saving it. A new project when `project` is null. */
 export function useProjectForm(project: Project | null, onSaved: (saved: Project) => void) {
-  const [draft, setDraft] = useState(() => createDraft(project));
-  const [firstContent] = useState(() => contentOf(draft));
-  const [nextKey, setNextKey] = useState(draft.pictures.length);
-  const [problems, setProblems] = useState<Partial<Record<PictureKey, PictureProblem>>>({});
+  const [firstDraft] = useState(() => createDraft(project));
+  const [{ draft, openKey, problems }, setState] = useState<FormState>(() => ({
+    draft: firstDraft,
+    openKey: firstDraft.versions[0].key,
+    problems: noProblems,
+  }));
   const [saveFailed, setSaveFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
 
-  function setPictures(change: (pictures: DraftPicture[]) => DraftPicture[]) {
-    setDraft((current) => ({ ...current, pictures: change(current.pictures) }));
-  }
-
-  function setField<Field extends Exclude<keyof ProjectDraft, "pictures">>(
-    field: Field,
-    value: ProjectDraft[Field],
-  ) {
-    setDraft((current) => ({ ...current, [field]: value }));
-  }
-
-  /** Adds an empty picture at the end and returns its key. */
-  function addPicture(): PictureKey {
-    setNextKey(nextKey + 1);
-    setPictures((pictures) => [...pictures, { key: nextKey, url: "", description: "" }]);
-    return nextKey;
-  }
-
-  function changePicture(key: PictureKey, change: Partial<ProjectPicture>) {
-    setPictures((pictures) =>
-      pictures.map((picture) => (picture.key === key ? { ...picture, ...change } : picture)),
-    );
-    if (change.url !== undefined) setProblems((current) => ({ ...current, [key]: undefined }));
-  }
-
-  function movePicture(key: PictureKey, direction: "up" | "down") {
-    setPictures((pictures) => {
-      const from = pictures.findIndex((picture) => picture.key === key);
-      const to = direction === "up" ? from - 1 : from + 1;
-      if (from < 0 || to < 0 || to >= pictures.length) return pictures;
-
-      const moved = [...pictures];
-      [moved[from], moved[to]] = [moved[to], moved[from]];
-      return moved;
+  function change(update: (draft: ProjectDraft, openKey: VersionKey) => ProjectDraft) {
+    setState((current) => {
+      const next = update(current.draft, current.openKey);
+      return {
+        draft: next,
+        openKey: keepOpen(current.openKey, current.draft, next),
+        problems: keepOpenProblems(current.problems, current.draft, next),
+      };
     });
   }
 
-  function removePicture(key: PictureKey) {
-    setPictures((pictures) => pictures.filter((picture) => picture.key !== key));
+  const showVersion = (key: VersionKey) => setState((current) => ({ ...current, openKey: key }));
+
+  /** Adds an empty version, or a copy of a version, and shows it. */
+  function addVersion(original?: VersionKey) {
+    change((current) =>
+      original === undefined ? addEmptyVersion(current) : copyVersion(current, original),
+    );
+    setState((current) => ({ ...current, openKey: current.draft.versions[0].key }));
   }
 
-  /** Saves the project. Refused when an address is wrong; returns the key of the first such picture. */
-  function submit(): PictureKey | null {
-    const input = toInput(draft);
-    const found = findPictureProblems(input.pictures);
-
+  /**
+   * Saves the project. Refused when something is wrong, or when `confirmEmpty` answers no for the
+   * versions without a text and pictures: then the topmost of those versions opens, and the field
+   * that needs attention is returned.
+   */
+  function submit(confirmEmpty: (versions: DraftVersion[]) => boolean): WrongField | null {
+    const found = findProblems(draft);
     setSaveFailed(false);
-    setProblems(
-      Object.fromEntries(draft.pictures.map(({ key }, index) => [key, found[index] ?? undefined])),
-    );
+    setState((current) => ({ ...current, problems: found }));
 
-    const firstWrong = draft.pictures.find((_, index) => found[index]);
-    if (firstWrong) return firstWrong.key;
+    const wrong = draft.versions.find(({ key }) => found.has(key));
+    if (wrong) {
+      showVersion(wrong.key);
+      const { name, pictures } = found.get(wrong.key)!;
+      if (name) return { field: "name" };
+      return { field: "picture", key: wrong.pictures.find(({ key }) => pictures[key])!.key };
+    }
 
+    const empty = findEmptyVersions(draft);
+    if (empty.length > 0 && !confirmEmpty(empty)) {
+      showVersion(empty[0].key);
+      return { field: "description" };
+    }
+
+    const input = toInput(draft);
     startSaving(async () => {
       try {
         onSaved(project ? await updateProject(project.id, input) : await createProject(input));
@@ -136,15 +117,35 @@ export function useProjectForm(project: Project | null, onSaved: (saved: Project
 
   return {
     draft,
+    openVersion: draft.versions.find(({ key }) => key === openKey)!,
     problems,
-    isChanged: contentOf(draft) !== firstContent,
+    isChanged: !hasSameContent(draft, firstDraft),
     isSaving,
     saveFailed,
-    setField,
-    addPicture,
-    changePicture,
-    movePicture,
-    removePicture,
+
+    changeProject: (fields: Partial<Pick<ProjectDraft, "title" | "isVisible">>) =>
+      change((current) => ({ ...current, ...fields })),
+
+    showVersion,
+    addVersion,
+    moveVersion: (key: VersionKey, direction: Direction) =>
+      change((current) => moveVersion(current, key, direction)),
+    removeVersion: (key: VersionKey) => change((current) => removeVersion(current, key)),
+
+    changeOpenVersion: (fields: Partial<Omit<DraftVersion, "key" | "pictures">>) =>
+      change((current, open) => changeVersion(current, open, fields)),
+
+    /** Adds an empty picture to the open version and returns its key. */
+    addPicture(): PictureKey {
+      change(addPicture);
+      return draft.nextKey;
+    },
+    changePicture: (key: PictureKey, fields: Partial<ProjectPicture>) =>
+      change((current) => changePicture(current, key, fields)),
+    movePicture: (key: PictureKey, direction: Direction) =>
+      change((current) => movePicture(current, key, direction)),
+    removePicture: (key: PictureKey) => change((current) => removePicture(current, key)),
+
     submit,
   };
 }

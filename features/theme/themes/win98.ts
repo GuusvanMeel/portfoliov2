@@ -19,6 +19,10 @@ const dottedFocus =
   "focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-black focus-visible:outline-offset-[-4px]";
 const etchedLine = "h-[2px] border-t border-t-[#808080] border-b border-b-[#ffffff]";
 
+// A tab that is not chosen ends 2 px lower and leaves the line of the page free.
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab = `rounded-t-[4px] bg-[#c0c0c0] text-black shadow-[inset_-1px_0_#0a0a0a,inset_1px_1px_#ffffff,inset_-2px_0_#808080,inset_2px_2px_#dfdfdf] ${dottedFocus}`;
+
 export const win98: ThemeDefinition = {
   system: { name: "Windows 98" },
   metrics: {
@@ -50,6 +54,11 @@ export const win98: ThemeDefinition = {
     "--button-height": "23px",
     "--button-min-width": "75px",
     "--field-height": "21px",
+    "--version-tab-height": "23px",
+    "--version-tab-padding": "0 9px",
+    "--version-tab-gap": "0px",
+    "--version-list-margin": "0 2px",
+    "--version-page-padding": "8px",
   },
   desktop: {
     background: "bg-[#008080]",
@@ -147,6 +156,13 @@ export const win98: ThemeDefinition = {
     link: `${raised} ${pressedWhileActive} ${dottedFocus}`,
     description: `bg-white text-[13px] text-black [font-family:Arial,sans-serif] ${sunken}`,
     duration: `bg-[#c0c0c0] text-black ${shallow}`,
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} hover:text-[#000080]`,
+    tabChosen: tab,
+    page: "bg-[#c0c0c0] text-black shadow-[inset_-1px_-1px_#0a0a0a,inset_1px_1px_#ffffff,inset_-2px_-2px_#808080]",
+    arrow: `${raised} ${pressedWhileActive} disabled:text-[#808080]`,
   },
   taskbar: {
     edge: "bottom",

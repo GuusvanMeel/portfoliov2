@@ -2,14 +2,20 @@
 
 import { X } from "lucide-react";
 import type { FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { pictureId } from "@/app/admin/_components/PictureField";
-import PictureListField from "@/app/admin/_components/PictureListField";
+import VersionFields, { versionFieldIds } from "@/app/admin/_components/VersionFields";
+import VersionListField from "@/app/admin/_components/VersionListField";
 import { messages } from "@/content/en";
-import { projectLayouts, type Project, type ProjectLayout } from "@/features/projects/types";
+import type { DraftVersion } from "@/features/projects/projectDraft";
+import type { Project } from "@/features/projects/types";
 import { useProjectForm } from "@/features/projects/useProjectForm";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 const text = messages.admin.form;
+
+const confirmEmptyVersions = (versions: DraftVersion[]) =>
+  globalThis.confirm(text.confirmEmptyVersions(versions.map(({ name }) => name.trim())));
 
 export default function ProjectFormDialog({
   project,
@@ -21,7 +27,7 @@ export default function ProjectFormDialog({
   onClose: () => void;
 }>) {
   const form = useProjectForm(project, onSaved);
-  const { draft, setField, isSaving } = form;
+  const { draft, isSaving } = form;
 
   function close() {
     if (isSaving) return;
@@ -34,8 +40,13 @@ export default function ProjectFormDialog({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const firstWrong = form.submit();
-    if (firstWrong !== null) document.getElementById(pictureId(firstWrong, "url"))?.focus();
+    // Opens the version with the mistake first, so its field is on the page.
+    const wrong = flushSync(() => form.submit(confirmEmptyVersions));
+    if (!wrong) return;
+
+    const id =
+      wrong.field === "picture" ? pictureId(wrong.key, "url") : versionFieldIds[wrong.field];
+    document.getElementById(id)?.focus();
   }
 
   return (
@@ -70,83 +81,7 @@ export default function ProjectFormDialog({
               required
               name="title"
               value={draft.title}
-              onChange={(event) => setField("title", event.target.value)}
-              className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label htmlFor="project-description" className="text-sm text-neutral-400">
-              {text.description}
-            </label>
-            <textarea
-              id="project-description"
-              name="description"
-              value={draft.description}
-              onChange={(event) => setField("description", event.target.value)}
-              className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500 min-h-80"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label htmlFor="project-tags" className="text-sm text-neutral-400">
-              {text.tags}
-            </label>
-            <input
-              id="project-tags"
-              type="text"
-              name="tags"
-              value={draft.tags}
-              onChange={(event) => setField("tags", event.target.value)}
-              className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label htmlFor="project-duration" className="text-sm text-neutral-400">
-              {text.duration}
-            </label>
-            <input
-              id="project-duration"
-              type="text"
-              name="duration"
-              value={draft.duration}
-              onChange={(event) => setField("duration", event.target.value)}
-              className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label htmlFor="project-layout" className="text-sm text-neutral-400">
-              {text.layout}
-            </label>
-            <select
-              id="project-layout"
-              name="layout"
-              value={draft.layout}
-              onChange={(event) => setField("layout", event.target.value as ProjectLayout)}
-              className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
-            >
-              {projectLayouts.map((option) => (
-                <option key={option} value={option}>
-                  {text.layouts[option]}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <PictureListField form={form} />
-
-          <div className="flex flex-col gap-1">
-            <label htmlFor="project-git" className="text-sm text-neutral-400">
-              {text.githubLink}
-            </label>
-            <input
-              id="project-git"
-              type="text"
-              name="git"
-              value={draft.githubLink}
-              onChange={(event) => setField("githubLink", event.target.value)}
+              onChange={(event) => form.changeProject({ title: event.target.value })}
               className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
             />
           </div>
@@ -167,7 +102,7 @@ export default function ProjectFormDialog({
                 type="checkbox"
                 name="isVisible"
                 checked={draft.isVisible}
-                onChange={(event) => setField("isVisible", event.target.checked)}
+                onChange={(event) => form.changeProject({ isVisible: event.target.checked })}
                 className="sr-only peer"
               />
 
@@ -178,6 +113,10 @@ export default function ProjectFormDialog({
               </span>
             </label>
           </div>
+
+          <VersionListField form={form} />
+          {/* The key gives every version its own fields, so nothing of the last one stays behind. */}
+          <VersionFields key={form.openVersion.key} form={form} />
 
           {form.saveFailed && (
             <p data-cy="save-error" role="alert" className="text-sm text-red-400">

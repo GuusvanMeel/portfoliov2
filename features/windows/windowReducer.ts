@@ -10,9 +10,17 @@ export const initialWindowManagerState: WindowManagerState = {
       type: "theme-switcher",
       minimized: false,
       zIndex: 1,
+      versionIndex: 0,
       pictureIndex: 0,
     },
-    { id: contactStartupId, type: "contact", minimized: false, zIndex: 0, pictureIndex: 0 },
+    {
+      id: contactStartupId,
+      type: "contact",
+      minimized: false,
+      zIndex: 0,
+      versionIndex: 0,
+      pictureIndex: 0,
+    },
   ],
   activeWindowId: themeSwitcherStartupId,
   highestZIndex: 1,
@@ -43,6 +51,7 @@ export function windowReducer(state: WindowManagerState, action: WindowAction): 
             type: action.appType,
             minimized: false,
             project: action.appType === "projects" ? action.project : undefined,
+            versionIndex: 0,
             pictureIndex: 0,
             zIndex: state.highestZIndex + 1,
           },
@@ -75,6 +84,21 @@ export function windowReducer(state: WindowManagerState, action: WindowAction): 
         ...state,
         windows: state.windows.map((window) =>
           window.id === action.id ? { ...window, position: { x, y } } : window,
+        ),
+      };
+    }
+
+    case "show-version": {
+      const current = state.windows.find((window) => window.id === action.id);
+      // Choosing the version that is shown changes nothing, also not its picture.
+      if (!current || current.versionIndex === action.index) return state;
+
+      return {
+        ...state,
+        windows: state.windows.map((window) =>
+          window.id === action.id
+            ? { ...window, versionIndex: action.index, pictureIndex: 0 }
+            : window,
         ),
       };
     }

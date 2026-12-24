@@ -1,22 +1,13 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { cleanup, renderHook } from "vitest-browser-react";
-import type { Project } from "@/features/projects/types";
+import { testProject, testVersion } from "@/features/projects/projectTestHelpers";
 import type { WindowState } from "@/features/windows/types";
 import { useWindowManager } from "@/features/windows/useWindowManager";
 
-const project: Project = {
+const project = testProject({
   id: 3,
-  title: "Portfolio",
-  description: "A retro desktop portfolio",
-  tags: ["Next.js"],
-  duration: "3 months",
-  layout: "landscape",
-  pictures: [{ url: "image.png", description: "" }],
-  githubLink: "",
-  desktopIconSrc: "icon.png",
-  isVisible: true,
-  updatedAt: "2026-01-01T00:00:00.000Z",
-};
+  versions: [testVersion({ name: "v2" }), testVersion({ name: "v1" })],
+});
 
 const contactWindow = (windows: WindowState[]) =>
   windows.find((window) => window.type === "contact");
@@ -86,6 +77,21 @@ describe("useWindowManager", () => {
     await act(() => result.current.focusWindow("Contact-startup"));
 
     expect(contactWindow(result.current.windows)?.position).toEqual({ x: 120, y: 80 });
+  });
+
+  test("remembers the chosen version of a project window", async () => {
+    const { result, act } = await renderHook(() => useWindowManager());
+
+    await act(() => result.current.openWindow("projects", project));
+    const { id, versionIndex } = result.current.windows.at(-1)!;
+    expect(versionIndex).toBe(0);
+
+    await act(() => result.current.showPicture(id, 3));
+    await act(() => result.current.showVersion(id, 1));
+    await act(() => result.current.minimizeWindow(id));
+    await act(() => result.current.focusWindow(id));
+
+    expect(result.current.windows.at(-1)).toMatchObject({ id, versionIndex: 1, pictureIndex: 0 });
   });
 
   test("remembers the current picture of a project window", async () => {

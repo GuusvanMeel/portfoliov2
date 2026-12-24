@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { testProject, testVersion } from "@/features/projects/projectTestHelpers";
 import type { DisplayProject } from "@/features/projects/types";
 import type { WindowManagerState } from "@/features/windows/types";
 import {
@@ -8,17 +9,9 @@ import {
   windowReducer,
 } from "@/features/windows/windowReducer";
 
-const project: DisplayProject = {
-  id: 1,
-  title: "Portfolio",
-  description: "A retro desktop portfolio",
-  tags: ["Next.js"],
-  duration: "3 months",
-  layout: "landscape",
-  pictures: [{ url: "image.png", description: "" }],
-  githubLink: "",
-  desktopIconSrc: "icon.png",
-};
+const project: DisplayProject = testProject({
+  versions: [testVersion({ name: "v2" }), testVersion({ name: "v1" })],
+});
 
 function open(state: WindowManagerState, id: string) {
   return windowReducer(state, { type: "open", id, appType: "about" });
@@ -36,9 +29,17 @@ describe("initial state", () => {
           type: "theme-switcher",
           minimized: false,
           zIndex: 1,
+          versionIndex: 0,
           pictureIndex: 0,
         },
-        { id: "Contact-startup", type: "contact", minimized: false, zIndex: 0, pictureIndex: 0 },
+        {
+          id: "Contact-startup",
+          type: "contact",
+          minimized: false,
+          zIndex: 0,
+          versionIndex: 0,
+          pictureIndex: 0,
+        },
       ],
       activeWindowId: themeSwitcherStartupId,
       highestZIndex: 1,
@@ -55,6 +56,7 @@ describe("open", () => {
       type: "about",
       minimized: false,
       project: undefined,
+      versionIndex: 0,
       pictureIndex: 0,
       zIndex: 2,
     });
@@ -200,15 +202,54 @@ describe("move", () => {
   });
 });
 
+const openTwice = () =>
+  ["projects-1", "projects-2"].reduce(
+    (state, id) => windowReducer(state, { type: "open", id, appType: "projects", project }),
+    initialWindowManagerState,
+  );
+
+describe("show-version", () => {
+  const show = (state: WindowManagerState, id: string, index: number) =>
+    windowReducer(state, { type: "show-version", id, index });
+  const showPicture = (state: WindowManagerState, id: string, index: number) =>
+    windowReducer(state, { type: "show-picture", id, index });
+
+  test("changes only that window, and starts at the first picture", () => {
+    const before = showPicture(showPicture(openTwice(), "projects-1", 2), "projects-2", 1);
+    const after = show(before, "projects-1", 1);
+
+    expect(after).toEqual({
+      ...before,
+      windows: before.windows.map((window) =>
+        window.id === "projects-1" ? { ...window, versionIndex: 1, pictureIndex: 0 } : window,
+      ),
+    });
+    expect(find(after, "projects-2")).toMatchObject({ versionIndex: 0, pictureIndex: 1 });
+  });
+
+  test("changes nothing for the version that is shown, or an unknown window", () => {
+    const state = showPicture(show(openTwice(), "projects-1", 1), "projects-1", 2);
+
+    expect(show(state, "projects-1", 1)).toBe(state);
+    expect(show(state, "unknown", 1)).toBe(state);
+  });
+
+  test("the version survives minimize, focus and move, and goes away with the window", () => {
+    let state = show(openTwice(), "projects-1", 1);
+    state = windowReducer(state, { type: "minimize", id: "projects-1" });
+    state = windowReducer(state, { type: "focus", id: "projects-1" });
+    state = windowReducer(state, { type: "move", id: "projects-1", position: { x: 1, y: 2 } });
+    expect(find(state, "projects-1").versionIndex).toBe(1);
+
+    state = windowReducer(state, { type: "close", id: "projects-1" });
+    state = windowReducer(state, { type: "open", id: "projects-3", appType: "projects", project });
+    expect(find(state, "projects-3").versionIndex).toBe(0);
+  });
+});
+
 describe("show-picture", () => {
   const show = (state: WindowManagerState, id: string, index: number) =>
     windowReducer(state, { type: "show-picture", id, index });
-
-  const openTwice = () =>
-    ["projects-1", "projects-2"].reduce(
-      (state, id) => windowReducer(state, { type: "open", id, appType: "projects", project }),
-      initialWindowManagerState,
-    );
 
   test("changes only the picture of that window, not the order or the active window", () => {
     const before = openTwice();

@@ -12,6 +12,11 @@ const option = `rounded-[8px] border text-black shadow-[0_1px_2px_#00000040] ${f
 const pinstripes = "bg-[repeating-linear-gradient(180deg,#ffffff_0_2px,#f1f1f1_2px_4px)]";
 const field = "border border-[#a8a8a8] border-t-[#7d7d7d] bg-white text-black";
 
+// A tab that is not chosen ends 2 px lower and leaves the line of the page free.
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "rounded-t-[7px] text-black focus-visible:outline-3 focus-visible:outline-[#5a9ae0] focus-visible:outline-offset-[-3px]";
+
 export const macOsX: ThemeDefinition = {
   system: { name: "Mac OS X" },
   metrics: {
@@ -44,6 +49,11 @@ export const macOsX: ThemeDefinition = {
     "--button-height": "22px",
     "--button-min-width": "72px",
     "--field-height": "23px",
+    "--version-tab-height": "25px",
+    "--version-tab-padding": "0 14px",
+    "--version-tab-gap": "0px",
+    "--version-list-margin": "0 auto",
+    "--version-page-padding": "8px",
   },
   desktop: {
     background:
@@ -114,6 +124,13 @@ export const macOsX: ThemeDefinition = {
     link: button,
     description: `${field} text-[13px]`,
     duration: "rounded-full border border-[#b4b4b4] bg-[#f7f7f7] text-black",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[linear-gradient(180deg,#ffffff,#f0f0f0_45%,#dcdcdc_50%,#f8f8f8)] shadow-[inset_0_1px_#8a8a8a,inset_1px_0_#8a8a8a,inset_-1px_0_#8a8a8a] hover:brightness-95`,
+    tabChosen: `${tab} bg-[linear-gradient(180deg,#d9ebfc,#9fcbf5_45%,#69aef0_50%,#b5e4ff)] shadow-[inset_0_1px_#2d5f9e,inset_1px_0_#2d5f9e,inset_-1px_0_#2d5f9e]`,
+    page: "rounded-[4px] border border-[#a8a8a8] bg-[#f9f9f9] text-black",
+    arrow: `${gel} ${focus} border-[#8a8a8a] bg-[linear-gradient(180deg,#ffffff,#f0f0f0_45%,#dcdcdc_50%,#ffffff)]`,
   },
   taskbar: {
     edge: "top",

@@ -49,28 +49,40 @@ export default function ProjectListItem({
 
   if (isDeleted) return null;
 
-  const cover = localProject.pictures[0]?.url ?? "";
-  const hasGithub = Boolean(localProject.githubLink);
+  // The list shows what visitors see first.
+  const [newest] = localProject.versions;
+  const cover = newest.pictures[0]?.url ?? "";
+  const hasGithub = Boolean(newest.githubLink);
 
-  const VisibilityPill = (
-    <span
-      data-cy="visibility-pill"
-      className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full border ${
-        localProject.isVisible
-          ? "border-green-700/60 text-green-400 bg-green-900/20"
-          : "border-red-700/60 text-red-400 bg-red-900/20"
-      }`}
-    >
-      {localProject.isVisible ? <Eye size={12} /> : <EyeOff size={12} />}
-      {localProject.isVisible ? text.visible : text.hidden}
-    </span>
+  const Pills = (
+    <div className="flex shrink-0 items-center gap-2">
+      {localProject.versions.length > 1 && (
+        <span
+          data-cy="version-count"
+          className="px-2 py-0.5 text-xs rounded-full border border-neutral-700 text-neutral-300 bg-neutral-800/60"
+        >
+          {text.versionCount(localProject.versions.length)}
+        </span>
+      )}
+      <span
+        data-cy="visibility-pill"
+        className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full border ${
+          localProject.isVisible
+            ? "border-green-700/60 text-green-400 bg-green-900/20"
+            : "border-red-700/60 text-red-400 bg-red-900/20"
+        }`}
+      >
+        {localProject.isVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+        {localProject.isVisible ? text.visible : text.hidden}
+      </span>
+    </div>
   );
 
   const ActionButtons = (
     <div className="flex items-center gap-2">
       {hasGithub && (
         <a
-          href={localProject.githubLink}
+          href={newest.githubLink}
           target="_blank"
           rel="noopener noreferrer"
           title={text.openGithub}
@@ -132,16 +144,14 @@ export default function ProjectListItem({
         <div className="flex flex-col gap-2 p-4 flex-1">
           <div className="flex items-start justify-between gap-2">
             <h2 className="text-xl font-semibold text-white truncate">{localProject.title}</h2>
-            {VisibilityPill}
+            {Pills}
           </div>
 
-          <p className="text-neutral-400 text-base line-clamp-2 min-h-10">
-            {localProject.description}
-          </p>
+          <p className="text-neutral-400 text-base line-clamp-2 min-h-10">{newest.description}</p>
 
-          {localProject.tags && localProject.tags.length > 0 && (
+          {newest.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-1">
-              {localProject.tags.map((t) => (
+              {newest.tags.map((t) => (
                 <span
                   key={t}
                   className="px-2.5 py-1 text-sm rounded-md bg-neutral-800/80 text-neutral-300 border border-neutral-800"
@@ -175,12 +185,12 @@ export default function ProjectListItem({
       <div className="flex flex-col gap-1 min-w-0 flex-1">
         <div className="flex items-center gap-2 min-w-0">
           <h2 className="text-xl font-semibold text-white truncate">{localProject.title}</h2>
-          {VisibilityPill}
+          {Pills}
         </div>
-        <p className="text-neutral-400 text-base truncate">{localProject.description}</p>
-        {localProject.tags && localProject.tags.length > 0 && (
+        <p className="text-neutral-400 text-base truncate">{newest.description}</p>
+        {newest.tags.length > 0 && (
           <div className="text-neutral-500 text-sm truncate">
-            <span className="text-neutral-400">{localProject.tags.join(", ")}</span>
+            <span className="text-neutral-400">{newest.tags.join(", ")}</span>
           </div>
         )}
       </div>

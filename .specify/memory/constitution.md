@@ -1,9 +1,10 @@
 <!--
 Sync Impact Report
-- Version change: 1.2.0 → 1.3.0 (MINOR: specs are built on `Development`, maintainer decision)
-- Modified principles: IX. Automated Testing and the CI Pipeline Are Part of the Product (title
-  unchanged) — the pipeline gates the merge into `master`; on `Development` it runs after the push
-- Modified workflow: no feature branch per spec; `Development` is the working branch
+- Version change: 1.3.0 → 1.4.0 (MINOR: maintainer decisions of 2026-12-24)
+- Modified principles: VIII. Accessibility and SEO Are Requirements (title unchanged) — the admin
+  panel no longer has keyboard requirements; IX. Automated Testing and the CI Pipeline Are Part of
+  the Product (title unchanged) — SonarQube is not in the pipeline until F-14 (#52) brings it back
+- Modified workflow: a finished spec is committed and pushed as a whole, not step by step
 - Added sections: none
 - Removed sections: none
 - Follow-up TODOs: none
@@ -93,16 +94,21 @@ Rationale: an English portfolio reaches the widest audience while keeping a Dutc
   names. Interactive elements MUST be real buttons or links.
 - The page MUST keep meaningful server-rendered content (headings, descriptions) for screen
   readers and search engines alongside the interactive desktop.
-- Lighthouse accessibility, SEO and best-practices scores MUST NOT regress.
+- The admin panel is used by the maintainer only. Specs, plans, tasks and tests MUST NOT add
+  keyboard requirements, focus management or keyboard tests for it. What already works there stays,
+  as long as it costs nothing extra. Putting the cursor in a field that has a mistake is allowed: it
+  shows the maintainer where the mistake is.
+- Lighthouse accessibility, SEO and best-practices scores MUST NOT regress, on every measured page.
 
-Rationale: a portfolio must be findable and usable by everyone, including recruiters' tooling.
+Rationale: a portfolio must be findable and usable by everyone, including recruiters' tooling. The
+admin panel has one user, who does not need it.
 
 ### IX. Automated Testing and the CI Pipeline Are Part of the Product
 
 - The GitHub Actions pipeline (`.github/workflows/main.yml`) is the definition of "done". It runs
   ESLint, TypeScript (`tsc --noEmit`), Vitest component tests in a real browser
-  (Playwright/Chromium) with coverage, `next build`, Cypress end-to-end tests with coverage,
-  Lighthouse CI and a SonarQube (SonarCloud) quality gate fed by Vitest and Cypress coverage.
+  (Playwright/Chromium) with coverage, `next build`, Cypress end-to-end tests with coverage and
+  Lighthouse CI.
 - Test layers:
   - Vitest (browser mode): components, hooks (window manager, selection, theme) and pure logic
     such as mappers. Test files live next to the code as `*.test.ts(x)`.
@@ -111,7 +117,8 @@ Rationale: a portfolio must be findable and usable by everyone, including recrui
     edit, toggle visibility, delete project).
   - Lighthouse CI: accessibility is a hard gate (>= 0.90); performance, best practices and SEO
     MUST NOT fall below their configured thresholds.
-  - SonarQube: the quality gate MUST pass; coverage on new code MUST NOT drop.
+  - SonarQube (SonarCloud) is not part of the pipeline: the maintainer removed it on 2026-12-24. It
+    has no requirements until backlog item F-14 (#52) brings it back.
 - Every spec MUST state which test layers it adds or changes, and its tasks MUST include writing
   those tests. New or changed logic MUST get tests; a bug fix MUST get a test that fails without
   the fix.
@@ -163,8 +170,7 @@ Rationale: a small, clean codebase is easier to evolve and reflects well on the 
 - Desktop only: the desktop front end MUST NOT be designed, adapted or tested for mobile. Mobile gets
   a completely separate front end that imitates a mobile OS (#30). Specs, plans, tasks and reviews
   of the desktop front end MUST NOT add mobile requirements, mobile layouts or mobile tests.
-- Testing: Vitest browser mode with Playwright, Cypress with code coverage, Lighthouse CI,
-  SonarCloud.
+- Testing: Vitest browser mode with Playwright, Cypress with code coverage, Lighthouse CI.
 - Hosting: Vercel. Node.js 22 in CI.
 - Database schema changes MUST be committed as SQL migration files, and the manual step to apply
   them in Supabase MUST be documented in the spec and the pull request.
@@ -180,8 +186,10 @@ Rationale: a small, clean codebase is easier to evolve and reflects well on the 
   only when the full CI pipeline passes.
 - Every plan MUST pass the Constitution Check; any deviation MUST be listed with a justification
   in the plan's complexity tracking.
-- Commits are small and focused; mechanical changes (formatting, renames) are committed separately
-  from behavioural changes.
+- A spec is committed as a whole: its documents, code and tests together, once it is finished and
+  all local checks pass. That commit is then pushed to `Development`. There MUST NOT be a commit per
+  step or per document. Only a spec that is too big for one commit is split into a few complete
+  parts. Merging into `master` stays a decision of the maintainer.
 
 ## Governance
 
@@ -192,4 +200,4 @@ Rationale: a small, clean codebase is easier to evolve and reflects well on the 
   materially expanding guidance, PATCH for clarifications and wording.
 - Every pull request and code review MUST check compliance with these principles.
 
-**Version**: 1.3.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-24
+**Version**: 1.4.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-24

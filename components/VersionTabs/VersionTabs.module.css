@@ -1,0 +1,67 @@
+.versions {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Lies over the top line of the page, so the chosen tab can cover that line. */
+.bar {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  height: var(--version-tab-height);
+  margin-bottom: -1px;
+}
+
+.row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+/* The margin puts the tabs on the left or in the middle. Unlike justify-content it never hides the
+   first tab when they do not fit. */
+.list {
+  flex: none;
+  display: flex;
+  gap: var(--version-tab-gap);
+  margin: var(--version-list-margin);
+}
+
+/* All tabs have the same box, chosen or not, so nothing moves when another one is chosen. */
+.tab {
+  flex: none;
+  padding: var(--version-tab-padding);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.arrows {
+  flex: none;
+  display: flex;
+  margin: 0 0 3px 4px;
+}
+
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 100%;
+}
+
+.arrow:enabled {
+  cursor: pointer;
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  padding: var(--version-page-padding);
+}

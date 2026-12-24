@@ -135,6 +135,21 @@ style appears by itself.
 | `project.description` | The box with the description. It may use a larger letter than the system, like a document | –                    |
 | `project.duration`    | The time that was spent                                                                   | –                    |
 
+### Versions of a project
+
+A row of tabs at the top of a project window, only for a project with two or more versions, and the page they
+belong to. Give `tab` and `tabChosen` the same width: no bold, and no other padding or border at the sides.
+Otherwise the tabs move when one is chosen. A tab lies over the top line of the page; the chosen one covers that
+line, and the others leave it free with a clear border at the bottom.
+
+| Part                 | What it is                                                                         | States                  |
+| -------------------- | ---------------------------------------------------------------------------------- | ----------------------- |
+| `versions.row`       | The strip behind the tabs                                                          | –                       |
+| `versions.tab`       | The tab of a version that is not chosen                                            | hover, focus            |
+| `versions.tabChosen` | The tab of the version that is shown. Not by colour alone. Replaces `versions.tab` | chosen, focus           |
+| `versions.page`      | The page below the tabs, with the version                                          | –                       |
+| `versions.arrow`     | The two small buttons at the end of the row. Only when the names do not fit        | hover, active, disabled |
+
 ### Glyphs
 
 The symbols on buttons. Not classes: draw them with `pixelGlyph("##..", "..##")` (one text per row, `#` is a
@@ -148,8 +163,8 @@ pixel art an even size in an even button and an odd size in an odd one; otherwis
 | `glyphs.maximize`     | Title bar                                 |
 | `glyphs.close`        | Title bar. May be empty, as in Mac OS 8   |
 | `glyphs.taskbarClose` | Close button of a window entry in the bar |
-| `glyphs.previous`     | Picture controls, previous picture        |
-| `glyphs.next`         | Picture controls, next picture            |
+| `glyphs.previous`     | Picture controls, and the row of versions |
+| `glyphs.next`         | Picture controls, and the row of versions |
 | `glyphs.play`         | Picture controls, play a GIF              |
 | `glyphs.stop`         | Picture controls, stop a GIF              |
 
@@ -203,6 +218,11 @@ Sizes as CSS values. They are CSS variables on the desktop, so every component c
 | `metrics.--button-height`           | Smallest height of a normal button                                      |
 | `metrics.--button-min-width`        | Smallest width of a normal button                                       |
 | `metrics.--field-height`            | Height of a text field with one line                                    |
+| `metrics.--version-tab-height`      | Height of the row of tabs, at most 27 px                                |
+| `metrics.--version-tab-padding`     | Space inside a tab                                                      |
+| `metrics.--version-tab-gap`         | Space between two tabs                                                  |
+| `metrics.--version-list-margin`     | `0` at the sides puts the tabs on the left, `auto` in the middle        |
+| `metrics.--version-page-padding`    | Space inside the page, at most 8 px, with a border of at most 1 px      |
 
 ## Adding a style
 
@@ -226,6 +246,9 @@ here and fill it in for every style.
 
 Sizes are the pixels of the original at 100%.
 
+Different on purpose in every style: the arrow keys only move over the tabs of the versions, and Enter or Space
+chooses. In Windows the arrow keys choose right away, which would load the pictures of every version passed.
+
 ### Windows 98
 
 - **Version**: Windows 98, standard colours.
@@ -237,7 +260,9 @@ Sizes are the pixels of the original at 100%.
   `#ffffff` inside; sunken is the other way around; a status field has one line.
 - **Letter**: MS Sans Serif 11 px, as the lookalike font in `public/fonts/ms-sans-serif/`. It is only sharp
   at 11 px and 22 px; descriptions use Arial, like a document.
-- **Sources**: [98.css](https://github.com/jdan/98.css) for the bevels and sizes.
+- **Versions of a project**: tabs with the bevel of a button and 3 px round corners. The chosen one is 2 px higher
+  and wider and joins the page.
+- **Sources**: [98.css](https://github.com/jdan/98.css) for the bevels, sizes and tabs.
 - **Different on purpose**: the bar is 40 px instead of 28, with letters of 14 px; inactive title bars are
   darker for contrast; the menu shows no banner text of Microsoft; all icons except the start logo were drawn
   for this project.
@@ -251,7 +276,9 @@ Sizes are the pixels of the original at 100%.
   a blue header and an orange line; buttons with an orange edge on hover and a blue edge for the default one;
   a see-through window while dragging.
 - **Letter**: Tahoma 11 px; titles in Trebuchet MS 13 px bold; Start in Franklin Gothic.
-- **Sources**: [XP.css](https://github.com/botoxparty/XP.css) for windows, buttons, fields and scrollbars.
+- **Versions of a project**: tabs from white to `#ecebe5` with a border of `#91a7b4`. The chosen one is `#fcfcfe`
+  with an orange top from `#e68b2c` to `#ffc73c`; a tab under the pointer gets that top too.
+- **Sources**: [XP.css](https://github.com/botoxparty/XP.css) for windows, buttons, fields, scrollbars and tabs.
   The bar, the Start button and the menu header were matched by eye.
 - **Different on purpose**: the bar is 40 px instead of 30, with letters of 13 px; inactive title bars and
   window entries are darker for contrast; descriptions are 13 px; the menu has one column, because there are
@@ -265,7 +292,9 @@ Sizes are the pixels of the original at 100%.
   glass bar with large icons and a round start button without text; buttons in two shades of grey that turn
   light blue on hover; a white content area with dark blue headings; a menu with a glass edge.
 - **Letter**: Segoe UI 12 px, or Tahoma when it is not installed.
-- **Sources**: [7.css](https://github.com/khang-nd/7.css) for buttons, fields and scrollbars. Glass, bar and
+- **Versions of a project**: square tabs that look like the buttons. The chosen one is white, 2 px higher, and
+  joins the white page.
+- **Sources**: [7.css](https://github.com/khang-nd/7.css) for buttons, fields, scrollbars and tabs. Glass, bar and
   menu were matched by eye.
 - **Different on purpose**: the glass is not transparent, so titles stay readable on every wallpaper; the
   bar shows the names of the windows, as in the setting "Never combine"; the wallpaper and all icons were
@@ -282,12 +311,16 @@ Sizes are the pixels of the original at 100%.
   while dragging.
 - **Letter**: Chicago 12 px, as ChicagoFLF in `public/fonts/chicago/`; content and icon names in Geneva, or
   Verdana when it is not installed.
+- **Versions of a project**: slanted folder tabs on the left. The chosen one is light like the page, the others
+  are darker.
 - **Sources**: [new-dawn](https://github.com/npjg/new-dawn) for the frame, boxes and buttons, and Apple's
-  Mac OS 8 Human Interface Guidelines for the arrangement.
+  Mac OS 8 Human Interface Guidelines for the arrangement and the
+  [tabs](https://dev.os9.ca/techpubs/mac/HIGOS8Guide/thig-29.html) (figure 2-30).
 - **Different on purpose**: open windows are listed in the menu bar, because the site needs a place for
   them; the bar is 36 px instead of 20, with letters of 15 px; all icons except the start logo were drawn for
   this project; desktop icons are on the left, because the Contact window would
-  cover them on the right; a window has no zoom box, because its size is fixed.
+  cover them on the right; a window has no zoom box, because its size is fixed; a row of tabs that is too
+  long gets two arrow buttons, which Mac OS 8 did not have.
 
 ### Mac OS X
 
@@ -297,8 +330,10 @@ Sizes are the pixels of the original at 100%.
   in the middle; no frame around the window, but a deep soft shadow; round gel buttons, blue for the default
   one; blue gel scrollbars; a white menu bar at the top with blue for the chosen item.
 - **Letter**: Lucida Grande 12 and 13 px, or Lucida Sans Unicode when it is not installed.
-- **Sources**: Apple's Aqua Human Interface Guidelines for the arrangement. Colours were matched by eye.
+- **Versions of a project**: gel tabs in the middle of the top edge, the chosen one blue.
+- **Sources**: Apple's Aqua Human Interface Guidelines for the arrangement. Colours and tabs were matched by
+  eye: no source for the tabs of 10.2 was found.
 - **Different on purpose**: open windows are in the menu bar instead of a Dock, because every style shows
   them in the bar; that bar is 36 px instead of 22, with letters of 15 px; the zoom button is grey, because windows have a fixed size; the start button has the G of
   GuusOS instead of the apple; desktop icons are on the left, as in the classic Mac style; icon names have a
-  dark see-through background for contrast.
+  dark see-through background for contrast; a row of tabs that is too long gets two arrow buttons.

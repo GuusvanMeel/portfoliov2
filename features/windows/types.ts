@@ -16,6 +16,8 @@ export type WindowState = {
   /** Undefined until the window has been shown for the first time. */
   position?: Position;
   project?: DisplayProject;
+  /** The chosen version of a project window, 0 for the newest. Not used by other windows. */
+  versionIndex: number;
   /** The current picture of a project window; other windows have no pictures. */
   pictureIndex: number;
 };
@@ -30,6 +32,7 @@ export type WindowAction =
   | { type: "open"; id: string; appType: AppType; project?: DisplayProject }
   | { type: "focus"; id: string }
   | { type: "move"; id: string; position: Position }
+  | { type: "show-version"; id: string; index: number }
   | { type: "show-picture"; id: string; index: number }
   | { type: "minimize"; id: string }
   | { type: "close"; id: string };

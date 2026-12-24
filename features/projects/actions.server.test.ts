@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { testVersion } from "@/features/projects/projectTestHelpers";
 import type { ProjectInputData } from "@/features/projects/types";
 
 const from = vi.fn();
@@ -14,16 +15,9 @@ vi.mock("@/features/auth/requireAdmin", () => ({
 
 const actions = await import("@/features/projects/actions");
 
-const input: ProjectInputData = {
-  title: "Title",
-  description: "Description",
-  tags: [],
-  isVisible: true,
-  duration: "1 week",
-  layout: "landscape",
-  pictures: [],
-  githubLink: "",
-};
+const version = testVersion({ name: "v2" });
+const older = testVersion({ name: "v1", layout: "block" });
+const input: ProjectInputData = { title: "Title", isVisible: true, versions: [version, older] };
 
 const mutations = {
   createProject: () => actions.createProject(input),
@@ -58,24 +52,34 @@ describe("project mutations refuse anyone who is not a signed-in admin", () => {
   });
 });
 
-describe("saving a project checks the layout and the pictures on the server", () => {
+describe("saving a project checks every version on the server", () => {
   const picture = { url: "https://res.cloudinary.com/demo/image/upload/a.png", description: "A" };
   const saves = {
     createProject: (data: ProjectInputData) => actions.createProject(data),
     updateProject: (data: ProjectInputData) => actions.updateProject(1, data),
   };
-  const refusals = {
-    "an unknown layout": { layout: "poster" },
-    "a wrong address": {
-      pictures: [picture, { url: "http://example.com/a.png", description: "" }],
-    },
-    "an address that is not allowed": {
-      pictures: [{ url: "https://example.com/a.png", description: "" }],
-    },
-    "pictures that are not a list": { pictures: "https://res.cloudinary.com/a.png" },
+  const wrongAddress = { url: "http://example.com/a.png", description: "" };
+  const refusals: Record<string, unknown> = {
+    "no versions": [],
+    "versions that are not a list": version,
+    "something that is not a version": [version, "v1"],
+    "an unknown layout": [{ ...version, layout: "poster" }, older],
+    "an unknown layout in an older version": [version, { ...older, layout: "poster" }],
+    "a wrong address": [{ ...version, pictures: [picture, wrongAddress] }, older],
+    "a wrong address in an older version": [version, { ...older, pictures: [wrongAddress] }],
+    "an address that is not allowed": [
+      { ...version, pictures: [{ ...picture, url: "https://example.com/a.png" }] },
+      older,
+    ],
+    "pictures that are not a list": [{ ...version, pictures: picture.url }, older],
+    "a text that is not a text": [version, { ...older, description: 1 }],
+    "tags that are not a list": [version, { ...older, tags: "a" }],
+    "a version without a name": [version, { ...older, name: " " }],
+    "two versions with the same name": [version, { ...older, name: "V2" }],
+    "a name that is too long": [version, { ...older, name: "a".repeat(31) }],
   };
   const cases = Object.entries(saves).flatMap(([name, save]) =>
-    Object.entries(refusals).map(([reason, change]) => ({ name, save, reason, change })),
+    Object.entries(refusals).map(([reason, versions]) => ({ name, save, reason, versions })),
   );
 
   beforeEach(() => {
@@ -83,22 +87,22 @@ describe("saving a project checks the layout and the pictures on the server", ()
     requireAdmin.mockReset();
   });
 
-  test.each(cases)("$name refuses $reason and touches no data", async ({ save, change }) => {
-    const wrongInput = { ...input, ...change } as unknown as ProjectInputData;
+  test.each(cases)("$name refuses $reason and touches no data", async ({ save, versions }) => {
+    const wrongInput = { ...input, versions } as unknown as ProjectInputData;
 
-    await expect(save(wrongInput)).rejects.toThrow(/layout|picture/i);
+    await expect(save(wrongInput)).rejects.toThrow(/version/i);
     expect(requireAdmin).toHaveBeenCalledTimes(1);
     expect(from).not.toHaveBeenCalled();
   });
 
   test.each(Object.entries(saves))("%s checks the admin before the input", async (_, save) => {
     requireAdmin.mockRejectedValue(new Error("Not authorised"));
-    const wrongInput = { ...input, layout: "poster" } as unknown as ProjectInputData;
+    const wrongInput = { ...input, versions: [] } as unknown as ProjectInputData;
 
     await expect(save(wrongInput)).rejects.toThrow("Not authorised");
   });
 
-  test.each(Object.entries(saves))("%s writes clean pictures and the cover", async (_, save) => {
+  test.each(Object.entries(saves))("%s writes the whole project at once", async (_, save) => {
     const write = vi.fn();
     const query = {
       insert: (row: unknown) => (write(row), query),
@@ -109,16 +113,44 @@ describe("saving a project checks the layout and the pictures on the server", ()
     };
     from.mockReturnValue(query);
 
+    const messy = { url: ` ${picture.url} `, description: " A " };
     const saved = await save({
       ...input,
-      layout: "mobile",
-      pictures: [{ url: ` ${picture.url} `, description: " A " }],
+      versions: [
+        { ...version, name: " v2 ", layout: "mobile", pictures: [messy] },
+        { ...older, pictures: [messy] },
+      ],
     });
 
-    expect(write).toHaveBeenCalledTimes(1);
-    expect(write).toHaveBeenCalledWith(
-      expect.objectContaining({ layout: "mobile", pictures: [picture], imagesrc: picture.url }),
+    const cleanOlder = { ...older, pictures: [picture] };
+    expect(from.mock.calls).toEqual([["projects"]]);
+    expect(write).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        title: "Title",
+        version_name: "v2",
+        layout: "mobile",
+        pictures: [picture],
+        imagesrc: picture.url,
+        older_versions: [cleanOlder],
+      }),
     );
-    expect(saved).toMatchObject({ layout: "mobile", pictures: [picture] });
+    expect(saved.versions).toEqual([
+      { ...version, layout: "mobile", pictures: [picture] },
+      cleanOlder,
+    ]);
+  });
+
+  test.each(Object.entries(saves))("%s reports a refusal by the database", async (_, save) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const query = {
+      insert: () => query,
+      update: () => query,
+      eq: () => query,
+      select: () => query,
+      single: async () => ({ data: null, error: { message: "no connection" } }),
+    };
+    from.mockReturnValue(query);
+
+    await expect(save(input)).rejects.toThrow("no connection");
   });
 });

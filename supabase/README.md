@@ -4,7 +4,7 @@ Database schema and test seed for GuusOS.
 
 - `migrations/` — the schema as SQL, applied **manually** in the Supabase SQL editor, in file-name order.
   - `0001` is only for new projects. The live project had this schema before the file existed.
-  - `0002` is for the test **and** the live project. It only adds columns and is safe to run again.
+  - `0002` and `0003` are for the test **and** the live project. They only add columns and are safe to run again.
 - `seed/projects.ts` — the projects the **test** database is reset to before every end-to-end run.
 
 The live database is never changed by tests. Tests only use the separate test project (see
@@ -26,52 +26,57 @@ drop table if exists public.projects cascade;
 
 Then run every file in `migrations/` again, oldest first, and `npm run test:db:reset`.
 
-## Change the live database (0002)
+## Change the live database (0003)
 
 By hand, by the maintainer. The order is fixed, and each step starts only when the one before it has succeeded.
-The live site keeps working during all of it.
+The live site keeps working during all of it. `0002` was done in the same way in December 2026.
 
-1. **Test database**: run `0002` in the test project, then the check below: no rows. Do this before the new code is
-   pushed to `Development`, because the pipeline needs it.
+1. **Test database**: run check 1, `0003`, and both checks. Then `0003` and the checks a second time. Do this before
+   the new code is pushed to `Development`, because the pipeline needs it.
 2. **Pipeline**: the full pipeline on `Development` passes.
-3. **Pause**: change no projects in the live admin panel until step 7. The old version does not know the picture list.
-4. **Copy**: run the comparison below in the live project. `projects` must have `imagesrc`, and no `layout` or
-   `pictures` yet. Then export the table as CSV (Table editor → projects → Export) and keep the file outside the
-   repository. Never make a copy as a new table: that table would have no access rules.
-5. **Live database**: run `0002` in the live project, then the check: no rows. Open the live site: the projects are
+3. **Pause**: change no projects in the live admin panel until step 7, so the copy of step 4 stays complete.
+4. **Copy**: run the comparison below in the live project. `projects` must have `layout` and `pictures`, and no
+   `version_name` or `older_versions` yet. Then export the table as CSV (Table editor → projects → Export) and keep the
+   file outside the repository. Never make a copy as a new table: that table would have no access rules.
+5. **Live database**: run check 1, `0003`, and both checks in the live project. Open the live site: the projects are
    there and open as before.
-6. **Release**: merge `Development` into `master`.
+6. **Release**: check that "Allow new users to sign up" is off (Authentication → Sign In / Providers), because any
+   signed-in user can read hidden projects. Then merge `Development` into `master`.
 7. **Check**: open every project on the live site and save one in the admin panel. The pause is over.
 
 When something goes wrong after step 6, put the previous version live again in Vercel. The database stays as it is.
+The previous version shows and edits the newest version of every project, and nothing needs repair afterwards.
 
-### The check
+### Check 1: the content is the same
 
-```sql
-select id, title, layout, imagesrc, pictures -> 0 ->> 'url' as first_picture
-from public.projects
-where layout <> 'landscape'
-   or coalesce(pictures -> 0 ->> 'url', '') <> btrim(coalesce(imagesrc, ''));
-```
-
-It must return **no rows** right after the change. Later on, projects may have another layout, also in the seed of
-the test database. Then use the check without its layout line:
+Run it before and after the change. Both results must be equal.
 
 ```sql
-select id, title, layout, imagesrc, pictures -> 0 ->> 'url' as first_picture
-from public.projects
-where coalesce(pictures -> 0 ->> 'url', '') <> btrim(coalesce(imagesrc, ''));
+select count(*) as projects,
+       md5(string_agg(md5(row(id, title, description, desktop_icon_src, tags, is_visible, duration, layout,
+                              pictures, imagesrc, "Github_Link")::text), '' order by id)) as content
+from public.projects;
 ```
 
-A row means that a project was changed by the old version after the database change. A project with an empty list is
-repaired by running `0002` again. For one with another picture, first look which of the two is right, then set the
-list by hand.
+### Check 2: every project has one version
+
+Right after the change this must return **no rows**:
+
+```sql
+select id, title, version_name, jsonb_array_length(older_versions) as older
+from public.projects
+where version_name <> '' or older_versions <> '[]'::jsonb;
+```
+
+Later on it lists the projects that have a named version or more versions, also those of the test seed. That is not a
+mistake.
 
 ## Compare with the live schema
 
 Run this in the **live** project's SQL editor (read-only) and compare the result with the
-migrations. Fix differences in a migration file, never in the live database. After `0002`, `layout` (`text`, not
-null, default `'landscape'`) and `pictures` (`jsonb`, not null, default `'[]'`) are part of it.
+migrations. Fix differences in a migration file, never in the live database. Since `0002`, `layout` (`text`, not
+null, default `'landscape'`) and `pictures` (`jsonb`, not null, default `'[]'`) are part of it. After `0003` so are
+`version_name` (`text`, not null, default `''`) and `older_versions` (`jsonb`, not null, default `'[]'`).
 
 ```sql
 select column_name, data_type, is_nullable, column_default

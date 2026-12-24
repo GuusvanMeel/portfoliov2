@@ -82,6 +82,7 @@ export const messages = {
       playGif: "Play GIF",
       stopGif: "Stop GIF",
       // For screen readers.
+      versionsOf: (title: string) => `Versions of ${title}`,
       picturesOf: (title: string) => `Pictures of ${title}`,
       pictureName: (title: string, position: number, total: number) =>
         `${title}, picture ${position} of ${total}`,
@@ -113,6 +114,7 @@ export const messages = {
       edit: "Edit",
       delete: "Delete",
       imageAlt: "Project preview",
+      versionCount: (total: number) => `${total} versions`,
       confirmDelete: "Are you sure you want to delete this project?",
       visibilityFailed: "Could not update project visibility.",
       deleteFailed: "Could not delete project. Please try again.",
@@ -122,6 +124,31 @@ export const messages = {
       editTitle: "Edit Project",
       createTitle: "Create Project",
       title: "Title",
+      versions: "Versions",
+      versionsHint: "Visitors see them in this order, from the newest to the oldest.",
+      addVersion: "Add empty version",
+      versionWithoutName: "Version without a name",
+      versionAt: (position: number) => `version ${position}`,
+      versionOpen: "Open below",
+      newestVersion: "Newest: visitors see this first",
+      versionProblems: (total: number) => (total === 1 ? "1 mistake" : `${total} mistakes`),
+      moveVersionUp: (name: string) => `Move ${name} up`,
+      moveVersionDown: (name: string) => `Move ${name} down`,
+      copyVersion: (name: string) => `Make a copy of ${name}`,
+      removeVersion: (name: string) => `Remove ${name}`,
+      confirmRemoveVersion: (name: string) =>
+        `Remove ${name}? Its text and pictures are gone after saving.`,
+      versionFields: (name: string) => `Content of ${name}`,
+      versionName: "Version name",
+      versionNameHint: (longest: number) =>
+        `Visitors see it when there are more versions. At most ${longest} characters.`,
+      versionNameProblems: {
+        empty: () => "Give this version a name. It is needed when there are more versions.",
+        tooLong: (longest: number) => `This name is too long. Use at most ${longest} characters.`,
+        taken: () => "Another version has this name too.",
+      },
+      confirmEmptyVersions: (names: string[]) =>
+        `${names.join(", ")} ${names.length === 1 ? "has" : "have"} no description and no pictures. Visitors of a visible project will see ${names.length === 1 ? "it" : "them"}. Save anyway?`,
       description: "Description",
       tags: "Tags (comma-separated)",
       duration: "Duration",
