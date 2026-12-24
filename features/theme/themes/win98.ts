@@ -25,6 +25,8 @@ export const win98: ThemeDefinition = {
   project: {
     image:
       "bg-[#c0c0c0] border border-black shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#707070]",
+    pictureBar:
+      "bg-[#d4d0c8] text-black border border-[#808080] shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#808080]",
     tag: "bg-[#e0e0e0] text-black border border-black shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#707070]",
     link: "bg-[#c0c0c0] text-black border border-black shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#808080] active:shadow-[inset_1px_1px_0_#808080,inset_-1px_-1px_0_#ffffff]",
     description:

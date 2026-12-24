@@ -1,7 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import { projectImage } from "@/features/images/imageUrls";
+import PictureCarousel from "@/components/PictureCarousel/PictureCarousel";
 import type { DisplayProject } from "@/features/projects/types";
 import { messages } from "@/content/en";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
@@ -9,39 +8,25 @@ import styles from "./ProjectApp.module.css";
 
 const text = messages.apps.project;
 
-export default function ProjectApp({
-  title,
-  description,
-  tags,
-  layout,
-  pictures,
-  duration,
-  githubLink,
-}: Readonly<DisplayProject>) {
+type ProjectAppProps = Readonly<{
+  project: DisplayProject;
+  pictureIndex: number;
+  onPictureChange: (index: number) => void;
+}>;
+
+export default function ProjectApp({ project, pictureIndex, onPictureChange }: ProjectAppProps) {
+  const { title, description, tags, layout, pictures, duration, githubLink } = project;
   const { definition } = useThemeDefinition();
+  const hasPictures = pictures.length > 0;
 
-  const imageClass = {
-    landscape: styles.landscapeImage,
-    block: styles.blockImage,
-    mobile: styles.mobileImage,
-  }[layout];
-
-  const cover = pictures[0];
-  const image = cover && (
-    <section>
-      <div
-        data-cy="picture-area"
-        className={`${styles.imageWrapper} ${imageClass} ${definition.project.image}`}
-      >
-        <Image
-          src={projectImage.window(cover.url)}
-          alt={cover.description || title}
-          fill
-          sizes="(max-width: 1200px) 100vw, 900px"
-          className={styles.image}
-        />
-      </div>
-    </section>
+  const carousel = hasPictures && (
+    <PictureCarousel
+      title={title}
+      pictures={pictures}
+      layout={layout}
+      index={pictureIndex}
+      onIndexChange={onPictureChange}
+    />
   );
 
   const meta = (
@@ -91,12 +76,22 @@ export default function ProjectApp({
 
   return (
     <article data-cy="project" data-layout={layout} className={styles.project}>
-      {layout === "landscape" && (
+      {!hasPictures && (
+        <section className={styles.textLayout}>
+          <h2 className={styles.title}>{title}</h2>
+          {meta}
+
+          <span className={styles.sectionTitle}>{text.description}</span>
+          {descriptionBlock}
+        </section>
+      )}
+
+      {hasPictures && layout === "landscape" && (
         <section className={styles.landscapeLayout}>
           <h2 className={styles.title}>{title}</h2>
 
           <div className={styles.landscapeGrid}>
-            {image}
+            {carousel}
 
             <div className={styles.sideInfo}>
               {meta}
@@ -108,10 +103,10 @@ export default function ProjectApp({
         </section>
       )}
 
-      {layout === "block" && (
+      {hasPictures && layout === "block" && (
         <section className={styles.blockLayout}>
           <div className={styles.mediaColumn}>
-            {image}
+            {carousel}
             {meta}
           </div>
 
@@ -123,9 +118,9 @@ export default function ProjectApp({
         </section>
       )}
 
-      {layout === "mobile" && (
+      {hasPictures && layout === "mobile" && (
         <section className={styles.mobileLayout}>
-          <div className={styles.mobileMediaColumn}>{image}</div>
+          <div className={styles.mobileMediaColumn}>{carousel}</div>
 
           <div className={styles.contentColumn}>
             <h2 className={styles.title}>{title}</h2>

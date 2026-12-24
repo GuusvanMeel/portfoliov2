@@ -23,6 +23,7 @@ export const classicMac: ThemeDefinition = {
   project: {
     image:
       "bg-white border border-black shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#777777]",
+    pictureBar: "bg-[#dddddd] text-black border border-black",
     tag: "bg-[#f2f2f2] text-black border border-black rounded-sm shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#777777]",
     link: "bg-[#eeeeee] text-black border border-black rounded-sm shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#999999] active:shadow-[inset_1px_1px_0_#999999,inset_-1px_-1px_0_#ffffff]",
     description:

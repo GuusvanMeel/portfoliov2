@@ -23,6 +23,8 @@ export const winXp: ThemeDefinition = {
   project: {
     image:
       "bg-[#ffffff] border border-[#7f9db9] rounded-[3px] shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#aca899]",
+    pictureBar:
+      "bg-linear-to-b from-[#ffffff] to-[#ece9d8] text-black border border-[#7f9db9] rounded-[3px]",
     tag: "bg-linear-to-b from-[#ffffff] to-[#dbe9ff] text-black border border-[#7f9db9] rounded-[3px] shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#9db9d6]",
     link: "bg-linear-to-b from-[#ffffff] via-[#ece9d8] to-[#d6d1bd] text-black border border-[#003c74] rounded-[3px] shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#aca899] hover:bg-[#dbe9ff] active:shadow-[inset_1px_1px_0_#aca899,inset_-1px_-1px_0_#ffffff]",
     description:

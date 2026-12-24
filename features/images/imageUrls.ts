@@ -34,5 +34,8 @@ export const projectImage = {
 
   window: (url: string) => cloudinaryImage(url, "f_auto,q_auto,w_1000,c_limit"),
 
+  /** A moving WebP file, much smaller than the GIF. The format is named because `fetch` does not ask for it. */
+  windowGif: (url: string) => cloudinaryImage(url, "f_webp,fl_awebp,q_auto,w_1000,c_limit"),
+
   desktopIcon: (pathOrUrl: string) => supabasePublicImage("DesktopIcons", pathOrUrl),
 };

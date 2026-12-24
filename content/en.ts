@@ -76,6 +76,17 @@ export const messages = {
       techUsed: "Tech used",
       timeSpent: "Time spent",
       viewSource: "◈ View source on GitHub",
+      pictureFailed: "This picture could not be loaded.",
+      previousPicture: "Previous picture",
+      nextPicture: "Next picture",
+      playGif: "Play GIF",
+      stopGif: "Stop GIF",
+      // For screen readers.
+      picturesOf: (title: string) => `Pictures of ${title}`,
+      pictureName: (title: string, position: number, total: number) =>
+        `${title}, picture ${position} of ${total}`,
+      pictureShown: (description: string, position: number, total: number) =>
+        `Picture ${position} of ${total}: ${description}`,
       description: "Description",
     },
   },

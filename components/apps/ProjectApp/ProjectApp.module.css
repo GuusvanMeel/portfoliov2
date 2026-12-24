@@ -15,37 +15,8 @@
   font-weight: 700;
 }
 
-.imageWrapper {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-}
-
-.image {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-.landscapeImage {
-  aspect-ratio: 16 / 9;
-}
-
-.blockImage {
-  aspect-ratio: 1 / 1;
-}
-
-.mobileImage {
-  aspect-ratio: 9 / 16;
-  max-height: 520px;
-}
-
-.mobileImage .image {
-  object-fit: contain;
-}
-
-.landscapeLayout {
+.landscapeLayout,
+.textLayout {
   display: flex;
   flex-direction: column;
   gap: 10px;

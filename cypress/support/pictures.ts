@@ -18,14 +18,18 @@ function fixtureFor(url: string): `${string}.${keyof typeof contentTypes}` {
   return "wide.png"; // 1600 × 900
 }
 
-/** Call before `cy.visit`. Requests from project windows get the alias `projectPictures`. */
+let windowRequests: string[] = [];
+
+/** Call before `cy.visit`. Starts counting the pictures that project windows ask for. */
 export function servePictureFixtures() {
+  windowRequests = [];
+
   cy.intercept(pictureRequest, (request) => {
     const url = decodeURIComponent(request.url);
     const fixture = fixtureFor(url);
     const extension = fixture.split(".")[1] as keyof typeof contentTypes;
 
-    if (windowPicture.test(url)) request.alias = "projectPictures";
+    if (windowPicture.test(url)) windowRequests.push(url);
     request.reply({
       fixture: `pictures/${fixture},null`,
       headers: {
@@ -44,21 +48,23 @@ export function failPictures(part: string) {
   });
 }
 
-/** How many pictures the project windows have asked for since the test started. */
-export const projectPictureCount = () =>
-  cy.get("@projectPictures.all").then((requests) => (requests as unknown as unknown[]).length);
+/** Checks how many pictures the project windows have asked for since the test started. */
+export const expectPictureRequests = (count: number) =>
+  cy
+    .wrap(null, { log: false })
+    .should(() => expect(windowRequests, "pictures asked for").to.have.length(count));
 
-/** Visits a page as someone whose system asks for less motion. */
-export function visitWithLessMotion(path = "/") {
-  cy.visit(path, {
+/** Visits the desktop with a chosen system setting, whatever the setting of this computer is. */
+export function visitWithMotion(motion: "normal" | "less") {
+  cy.visit("/", {
     onBeforeLoad(win) {
       const matchMedia = win.matchMedia.bind(win);
-      const lessMotion = "(prefers-reduced-motion: reduce)";
+      const lessMotionQuery = "(prefers-reduced-motion: reduce)";
 
       win.matchMedia = (query) =>
-        query === lessMotion
+        query === lessMotionQuery
           ? Object.assign(new win.EventTarget(), {
-              matches: true,
+              matches: motion === "less",
               media: query,
               onchange: null,
               addListener: () => {},
@@ -82,5 +88,6 @@ export const currentPicture = '[data-cy="picture"][data-active="true"]';
 export const pictureLoadedAhead = '[data-cy="picture"][data-active="false"]';
 export const previousButton = '[data-cy="picture-previous"]';
 export const nextButton = '[data-cy="picture-next"]';
+export const pictureBar = '[data-cy="picture-bar"]';
 export const picturePosition = '[data-cy="picture-position"]';
 export const gifToggle = '[data-cy="gif-toggle"]';

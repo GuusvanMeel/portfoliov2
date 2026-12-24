@@ -28,6 +28,14 @@ User story 1, layout per project (2026-12-24):
 - Vitest: 27 files / 283 tests pass. Types, lint and formatting pass.
 - Cypress on port 3100: 65/65 pass, three of them new.
 
+User stories 2, 5 and 6, the project window (2026-12-24, built together because they share the same components):
+
+- Vitest: 344 tests pass. Types, lint and formatting pass.
+- Cypress on port 3100: 78/78 pass, thirteen of them new.
+- WebKit 26.5, Firefox 151 and Chromium, by a script with real pictures from Cloudinary: a GIF moves while playing
+  (two screenshots differ), stands still when stopped (two screenshots are equal) and moves again after play. A
+  tall and a small picture are complete and at most their real size (T043).
+
 Found while testing:
 
 - Every Cypress file resets the database, not only the admin tests. On a database without the new columns that
@@ -42,14 +50,38 @@ Found while testing:
 - For anonymous visitors the database itself hides hidden projects, so a missing filter in the app went unnoticed.
   The test for hidden projects therefore also asks for the desktop as a signed-in user.
 
+- With exactly two pictures the carousel forgot that the picture before was already loaded, so a GIF lost its
+  button after going away and back. Fixed, with a component test.
+- `next/image` loads a picture again whenever its `onError` function changes, which was at every redraw. The test
+  that counts requests found it: four requests instead of two. Fixed, with a component test.
+- The computer the tests run on can itself ask for less motion. The GIF tests therefore choose the setting.
+
 ## Sabotage log
 
-| Test                                                            | Sabotage                                 | Result                                                       |
-| --------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------ |
-| opens each project in its own layout                            | the window always uses landscape         | fails: `block` expected, `landscape` found                   |
-| opens each project in its own layout                            | a layout button is back in the window    | fails: button "Landscape" found                              |
-| does not send the pictures of hidden projects with the desktop  | the desktop loads all projects           | fails in the signed-in half: hidden description found        |
-| keeps a chosen layout after a reload and uses it on the desktop | the form does not send the chosen layout | fails after the reload: `mobile` expected, `landscape` found |
+| Test                                                                | Sabotage                                         | Result                                                       |
+| ------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------ |
+| opens each project in its own layout                                | the window always uses landscape                 | fails: `block` expected, `landscape` found                   |
+| opens each project in its own layout                                | a layout button is back in the window            | fails: button "Landscape" found                              |
+| does not send the pictures of hidden projects with the desktop      | the desktop loads all projects                   | fails in the signed-in half: hidden description found        |
+| goes through all pictures with the mouse                            | next stops at the last picture                   | fails: position stays `4 / 4`                                |
+| goes through all pictures with only the keyboard                    | the arrow keys do nothing                        | fails: position stays `1 / 4`                                |
+| goes through all pictures with only the keyboard                    | a click takes the focus off the button           | fails: button not focused                                    |
+| keeps everything in place for pictures of different shapes          | the picture decides the height of the area       | fails: the places differ                                     |
+| shows one picture without controls                                  | the bar is always there                          | fails: bar found                                             |
+| keeps the picture of each of two windows                            | the project content remembers the picture itself | fails: `2 / 4` expected, `1 / 4` found                       |
+| loads pictures only when they are needed                            | all pictures are loaded when a project opens     | fails: 4 requests instead of 2                               |
+| loads pictures only when they are needed                            | the desktop loads all project pictures           | fails: 4 requests instead of 0                               |
+| drags a window by its title bar, and not by its picture or controls | the bar counts as a title bar                    | fails: the window moved 80 px                                |
+| has readable controls in every theme                                | light grey position in WinXP                     | fails: contrast 1.82                                         |
+| plays, stops and restarts a GIF                                     | the button does nothing                          | fails: still playing                                         |
+| plays, stops and restarts a GIF                                     | the still is not drawn                           | fails: empty pixels instead of red                           |
+| keeps a GIF still with less motion until play is chosen             | the system setting is ignored                    | fails: plays at the start                                    |
+| keeps a GIF still with less motion until play is chosen             | going away and back does not reset it            | fails: still playing                                         |
+| shows a message for a broken picture and keeps the others reachable | no message                                       | fails: text not found                                        |
+| shows a message for a broken picture and keeps the others reachable | next is disabled at a failed picture             | fails: button disabled                                       |
+| shows the message when the only picture is broken                   | no message                                       | fails: nothing visible                                       |
+| shows a project without pictures as text only                       | the picture area is always there                 | fails: area found                                            |
+| keeps a chosen layout after a reload and uses it on the desktop     | the form does not send the chosen layout         | fails after the reload: `mobile` expected, `landscape` found |
 
 ## Old version on the changed database
 

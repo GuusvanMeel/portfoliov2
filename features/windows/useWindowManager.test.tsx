@@ -88,6 +88,20 @@ describe("useWindowManager", () => {
     expect(contactWindow(result.current.windows)?.position).toEqual({ x: 120, y: 80 });
   });
 
+  test("remembers the current picture of a project window", async () => {
+    const { result, act } = await renderHook(() => useWindowManager());
+
+    await act(() => result.current.openWindow("projects", project));
+    const { id, pictureIndex } = result.current.windows.at(-1)!;
+    expect(pictureIndex).toBe(0);
+
+    await act(() => result.current.showPicture(id, 3));
+    await act(() => result.current.minimizeWindow(id));
+    await act(() => result.current.focusWindow(id));
+
+    expect(result.current.windows.at(-1)).toMatchObject({ id, pictureIndex: 3 });
+  });
+
   test("minimizes, focuses and closes windows", async () => {
     const { result, act } = await renderHook(() => useWindowManager());
 

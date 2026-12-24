@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { cleanup, render } from "vitest-browser-react";
 import ProjectApp from "@/components/apps/ProjectApp/ProjectApp";
+import { testPictures } from "@/features/images/pictureTestHelpers";
 import { ThemeProvider } from "@/features/theme/ThemeProvider";
 import { projectLayouts, type DisplayProject } from "@/features/projects/types";
 
@@ -11,6 +12,12 @@ vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
 }));
 
+// The test picture comes from the test server, which is not a place the site may use.
+vi.mock("@/features/images/pictureAddress", async (original) => ({
+  ...(await original<typeof import("@/features/images/pictureAddress")>()),
+  findPictureProblem: () => null,
+}));
+
 const project: DisplayProject = {
   id: 1,
   title: "Portfolio",
@@ -18,15 +25,21 @@ const project: DisplayProject = {
   tags: ["Next.js", "TypeScript"],
   duration: "3 months",
   layout: "landscape",
-  pictures: [{ url: "/wallpapers/WinXP.jpg", description: "" }],
+  pictures: [{ url: testPictures.wide, description: "" }],
   githubLink: "https://github.com/example/portfolio",
   desktopIconSrc: "icon.png",
 };
 
+const onPictureChange = vi.fn();
+
 function renderProject(overrides: Partial<DisplayProject> = {}) {
   return render(
     <ThemeProvider initialTheme="WinXP" hasThemeCookie>
-      <ProjectApp {...project} {...overrides} />
+      <ProjectApp
+        project={{ ...project, ...overrides }}
+        pictureIndex={0}
+        onPictureChange={onPictureChange}
+      />
     </ThemeProvider>,
   );
 }
@@ -72,6 +85,28 @@ describe("ProjectApp", () => {
       .querySelector('[data-cy="picture-area"]')!
       .getBoundingClientRect();
     expect(width / height).toBeCloseTo(shape, 1);
+  });
+
+  test("asks for another picture and leaves the choice to its window", async () => {
+    const [cover] = project.pictures;
+    await renderProject({ pictures: [cover, cover, cover] });
+
+    await page.getByRole("button", { name: "Next picture" }).click();
+
+    expect(onPictureChange.mock.calls).toEqual([[1]]);
+    await expect.element(page.getByText("1 / 3")).toBeVisible();
+  });
+
+  test.each(projectLayouts)("shows only the text without pictures in %s", async (layout) => {
+    const { container } = await renderProject({ layout, pictures: [] });
+
+    for (const text of ["A retro desktop portfolio", "Next.js", "3 months"]) {
+      await expect.element(page.getByText(text)).toBeVisible();
+    }
+    await expect.element(page.getByRole("heading", { name: "Portfolio" })).toBeVisible();
+    await expect.element(page.getByRole("link")).toBeVisible();
+    expect(container.querySelector('[data-cy="project"]')).toHaveAttribute("data-layout", layout);
+    expect(container.querySelectorAll('[data-cy^="picture"], img, button')).toHaveLength(0);
   });
 
   test("hides the GitHub link when there is none", async () => {

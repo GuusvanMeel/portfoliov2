@@ -31,8 +31,14 @@ describe("initial state", () => {
   test("has the theme switcher in front and active, with the contact window behind it", () => {
     expect(initialWindowManagerState).toEqual({
       windows: [
-        { id: "theme-switcher-startup", type: "theme-switcher", minimized: false, zIndex: 1 },
-        { id: "Contact-startup", type: "contact", minimized: false, zIndex: 0 },
+        {
+          id: "theme-switcher-startup",
+          type: "theme-switcher",
+          minimized: false,
+          zIndex: 1,
+          pictureIndex: 0,
+        },
+        { id: "Contact-startup", type: "contact", minimized: false, zIndex: 0, pictureIndex: 0 },
       ],
       activeWindowId: themeSwitcherStartupId,
       highestZIndex: 1,
@@ -49,6 +55,7 @@ describe("open", () => {
       type: "about",
       minimized: false,
       project: undefined,
+      pictureIndex: 0,
       zIndex: 2,
     });
     expect(state.activeWindowId).toBe("about-1");
@@ -190,6 +197,42 @@ describe("move", () => {
     state = windowReducer(state, { type: "close", id: contactStartupId });
     state = windowReducer(state, { type: "open", id: "contact-2", appType: "contact" });
     expect(find(state, "contact-2").position).toBeUndefined();
+  });
+});
+
+describe("show-picture", () => {
+  const show = (state: WindowManagerState, id: string, index: number) =>
+    windowReducer(state, { type: "show-picture", id, index });
+
+  const openTwice = () =>
+    ["projects-1", "projects-2"].reduce(
+      (state, id) => windowReducer(state, { type: "open", id, appType: "projects", project }),
+      initialWindowManagerState,
+    );
+
+  test("changes only the picture of that window, not the order or the active window", () => {
+    const before = openTwice();
+    const after = show(before, "projects-1", 2);
+
+    expect(after).toEqual({
+      ...before,
+      windows: before.windows.map((window) =>
+        window.id === "projects-1" ? { ...window, pictureIndex: 2 } : window,
+      ),
+    });
+    expect(find(after, "projects-2").pictureIndex).toBe(0);
+  });
+
+  test("the picture survives minimize, focus and move, and goes away with the window", () => {
+    let state = show(openTwice(), "projects-1", 2);
+    state = windowReducer(state, { type: "minimize", id: "projects-1" });
+    state = windowReducer(state, { type: "focus", id: "projects-1" });
+    state = windowReducer(state, { type: "move", id: "projects-1", position: { x: 1, y: 2 } });
+    expect(find(state, "projects-1").pictureIndex).toBe(2);
+
+    state = windowReducer(state, { type: "close", id: "projects-1" });
+    state = windowReducer(state, { type: "open", id: "projects-3", appType: "projects", project });
+    expect(find(state, "projects-3").pictureIndex).toBe(0);
   });
 });
 

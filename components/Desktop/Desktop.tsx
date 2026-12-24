@@ -33,6 +33,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
     openWindow,
     focusWindow,
     moveWindow,
+    showPicture,
     minimizeWindow,
     closeWindow,
   } = useWindowManager();
@@ -99,7 +100,9 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
                   onClose={() => closeWindow(window.id)}
                   onMinimize={() => minimizeWindow(window.id)}
                 >
-                  {app.render(window)}
+                  {app.render(window, {
+                    showPicture: (index) => showPicture(window.id, index),
+                  })}
                 </WindowFrame>
               </DraggableWindow>
             );

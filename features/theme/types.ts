@@ -25,6 +25,8 @@ export type ThemeDefinition = {
   };
   project: {
     image: string;
+    /** The bar with the controls under the pictures. */
+    pictureBar: string;
     tag: string;
     link: string;
     description: string;
