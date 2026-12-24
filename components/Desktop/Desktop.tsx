@@ -41,6 +41,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
     openWindow,
     focusWindow,
     moveWindow,
+    showVersion,
     showPicture,
     minimizeWindow,
     closeWindow,
@@ -115,6 +116,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
                   onMinimize={() => minimizeWindow(window.id)}
                 >
                   {app.render(window, {
+                    showVersion: (index) => showVersion(window.id, index),
                     showPicture: (index) => showPicture(window.id, index),
                   })}
                 </WindowFrame>

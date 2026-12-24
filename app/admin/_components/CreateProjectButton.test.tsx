@@ -3,6 +3,7 @@ import { page } from "vitest/browser";
 import { cleanup, render } from "vitest-browser-react";
 
 import CreateProjectButton from "@/app/admin/_components/CreateProjectButton";
+import { testProject } from "@/features/projects/projectTestHelpers";
 import type { Project } from "@/features/projects/types";
 
 vi.mock("@/features/projects/actions", () => ({
@@ -23,24 +24,7 @@ vi.mock("@/app/admin/_components/ProjectFormDialog", () => ({
     <div data-testid="edit-project-form">
       <p>{project ? "Edit project form" : "Create project form"}</p>
 
-      <button
-        type="button"
-        onClick={() =>
-          onSaved({
-            id: 2,
-            title: "Created project",
-            description: "Created description",
-            tags: ["created"],
-            duration: "1 week",
-            layout: "landscape",
-            pictures: [],
-            githubLink: "",
-            isVisible: true,
-            desktopIconSrc: "",
-            updatedAt: "2026-06-17T00:00:00.000Z",
-          })
-        }
-      >
+      <button type="button" onClick={() => onSaved(testProject({ title: "Created project" }))}>
         Mock save
       </button>
 

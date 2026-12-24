@@ -19,6 +19,10 @@ const sunken = "shadow-[inset_1px_1px_#828282,inset_-1px_-1px_#ffffff]";
 const frame =
   "border border-[#404040] bg-[#cfcfcf] shadow-[inset_1px_1px_#ffffff,inset_-1px_-1px_#828282]";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "rounded-t-[4px] text-black shadow-[inset_0_1px_#404040,inset_1px_0_#404040,inset_-1px_0_#404040,inset_2px_2px_#ffffff,inset_-2px_0_#828282] focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-black focus-visible:outline-offset-[-5px]";
+
 export const os2Warp: ThemeDefinition = {
   system: { name: "OS/2 Warp 4", family: "other", year: 1996 },
   metrics: {
@@ -105,6 +109,13 @@ export const os2Warp: ThemeDefinition = {
     link: button,
     description: `bg-white text-[13px] text-black ${sunken}`,
     duration: `bg-[#cfcfcf] text-black ${sunken}`,
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[#b4b4b4] hover:bg-[#c2c2c2]`,
+    tabChosen: `${tab} bg-[#cfcfcf]`,
+    page: "border border-[#404040] bg-[#cfcfcf] text-black shadow-[inset_1px_1px_#ffffff,inset_-1px_-1px_#828282]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     // The WarpCenter.

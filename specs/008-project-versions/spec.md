@@ -1,6 +1,6 @@
 # Feature Specification: Project Versions
 
-**Branch**: none; built directly on `Development` (constitution 1.3.0)
+**Branch**: none; built directly on `Development` (constitution 1.4.0)
 
 **Created**: 2026-12-24
 
@@ -17,8 +17,9 @@
 - Q: What should happen when a project has so many or such long version names that they do not fit in one row? → A: The names stay complete and the row stays one line high. Small arrows at the end of the row bring the other versions into view.
 - Q: Where does the space for the version row come from, now that the Block layout already fills the window? → A: The content of a project window never scrolls. The window may become a bit bigger, or its parts may be arranged differently. The layout of the project window will change in the future anyway.
 - Q: May a project be saved while one of its versions has no description and no pictures? → A: Yes, but the form asks first.
-- Q: How do edits made in the old version of the site, after going back to it, get into the versions? → A: By running the same database change again. It puts the edits into the newest version and leaves the older versions alone.
+- Q: How do edits made in the old version of the site, after going back to it, get into the versions? → A: By running the same database change again. It puts the edits into the newest version and leaves the older versions alone. (Made simpler during planning: the newest version stays in the old fields, so such an edit is in the newest version at once and nothing has to be run. See research R1.)
 - Q: What do the left and right arrow keys do on the version buttons? → A: They only move to the next or previous button. Enter or Space chooses the version.
+- Q: Does the admin panel have to work with only the keyboard? → A: No. Only the maintainer uses it, so it gets no keyboard requirements and no keyboard tests.
 
 ## Terms
 
@@ -31,7 +32,7 @@
 - **Empty version**: a version without a description and without pictures, in a project with two or more versions.
 - **Chosen version**: the version a project window shows at this moment.
 - **Old version of the site**: the site that is live now, with specs 006 and 007. "Version" alone always means a version of a project.
-- **Old fields**: the places in the database where the old version of the site reads and writes the content of a project.
+- **Old fields**: the places in the database where the old version of the site reads and writes the content of a project. They keep the content of the newest version.
 - **Database change**: the step, done by hand by the maintainer, that prepares a database for this spec.
 - Layout, picture list, cover, carousel, picture area, GIF and less motion mean the same as in [spec 006](../006-project-pictures/spec.md#terms).
 
@@ -87,7 +88,6 @@ The admin opens a project, adds a new version, often as a copy of an existing on
 6. **Given** one version, **When** the admin looks at the form, **Then** that version cannot be removed.
 7. **Given** text typed in one version, **When** the admin opens another version and comes back, **Then** everything typed is still there.
 8. **Given** a project with three versions, **When** the admin looks at the admin list or grid, **Then** it says that there are three versions and shows the cover of the newest. **Given** a project with one version, **Then** no number is shown.
-9. **Given** an admin who only uses the keyboard, **When** they add, copy, rename, reorder, open and remove versions, **Then** every step works, and the focus never gets lost.
 
 ---
 
@@ -103,9 +103,9 @@ The maintainer prepares the live database, releases the new version of the site,
 
 1. **Given** the live site in its old version, **When** the database change is done, **Then** visitors and the admin can use the old version as before.
 2. **Given** the changed database, **When** the new version of the site is released, **Then** every project has one version with exactly the content it had, without a name, and its window shows the same content as before.
-3. **Given** a database that was already changed, **When** the maintainer runs the same change again, **Then** nothing is lost or doubled, and a project that was not edited in the old version of the site does not change at all, also not when it has several versions.
+3. **Given** a database that was already changed, **When** the maintainer runs the same change again, **Then** no project changes at all, also not when it has several versions.
 4. **Given** a project with three versions saved in the new version of the site, **When** the maintainer goes back to the old version, **Then** the old version works without undoing the database change and shows the newest version of that project.
-5. **Given** the old version of the site is live again, **When** the admin adds, changes or deletes a project there, **Then** that works, and the check of the database change lists every added and changed project. **When** the maintainer runs the database change again, **Then** the edits are in the newest version of those projects, older versions and all version names are unchanged, and the check lists nothing.
+5. **Given** the old version of the site is live again, **When** the admin adds, changes or deletes a project there, **Then** that works. **When** the new version is released again, **Then** an added project has one version, an edit is in the newest version of its project, and older versions and all version names are unchanged, without any extra step.
 
 ---
 
@@ -192,7 +192,7 @@ A project has more versions than fit next to each other. The visitor can still r
 **Release**
 
 - **Admin form open during the release**: saving may fail once with the general message. After reloading it works.
-- **Project created by the old version of the site after the database change**: it has no versions yet. The new version of the site shows it as a project with one version, with its own content.
+- **Project created by the old version of the site after the database change**: it has one version without a name, with its own content.
 
 ## Requirements *(mandatory)*
 
@@ -208,7 +208,7 @@ A project has more versions than fit next to each other. The visitor can still r
 - **FR-003**: A project window with two or more versions MUST have a version row with one button per version, with the full version name on it, newest on the left. The newest MUST be chosen when the window opens. With one version there MUST NOT be a version row or an empty space for it.
 - **FR-004**: Choosing a version MUST replace the content in the same window by the content of that version. The window MUST NOT move or change size when a version is chosen, no other window may open, and the title in the title bar and on the bar MUST stay the same.
 - **FR-005**: The version row MUST be at the top of the window content, above everything that depends on the layout. It MUST have the same place and size for every layout, also without pictures.
-- **FR-005a**: The content of a project window MUST NOT scroll as a whole, in any layout, any style, and with or without a version row. The title, version row, picture, picture controls, tags, time spent and source link MUST all be in view. Only the description MAY scroll, inside its own box. This MUST hold for a description of any length and for up to 12 tags. To make this fit, project windows MAY become a bit bigger and their parts MAY be arranged differently. All project windows MUST have the same size, and MUST fit between the free spaces at the top and bottom of a screen of 1280 × 720.
+- **FR-005a**: The content of a project window MUST NOT scroll as a whole, in any layout, any style, and with or without a version row. The title, version row, picture, picture controls, tags, time spent and source link MUST all be in view. Only the description MAY scroll, inside its own box. This MUST hold for a description of any length, for up to 12 tags of at most 15 characters, and for a project title of at most 40 characters. The box of a description that scrolls MUST be reachable with Tab, so it can be scrolled with only the keyboard in every browser. To make this fit, project windows MAY become a bit bigger and their parts MAY be arranged differently. All project windows MUST have the same size, and MUST fit between the free spaces at the top and bottom of a screen of 1280 × 720.
 - **FR-006**: When the visitor chooses another version, it MUST start at its first picture and at the top of its description, also when it was shown before.
 - **FR-007**: Each project window MUST keep its own chosen version until it is closed, also when it is minimized, moved, or the style changes. A project that is opened again MUST start with its newest version.
 - **FR-008**: The version row MUST be one line high. When the names do not fit, there MUST be row arrows. Using one MUST bring other versions into view without choosing one, and it MUST be unavailable when there is nothing more in its direction. The chosen version MUST be in view when the window opens, after it is chosen, and after a change of style.
@@ -226,14 +226,14 @@ A project has more versions than fit next to each other. The visitor can still r
 **Project form**
 
 - **FR-016**: The form MUST have the shared fields title and visibility once, and a list of all versions, newest on top. One version at a time MUST be open for editing, at first the newest. The list MUST show which version is open and that the top one is the newest and the one visitors see first. A version without a name MUST still be recognisable in the list.
-- **FR-017**: The admin MUST be able to add an empty version and a copy of any version in the list. A new version MUST be placed on top and opened, with an empty name and the focus in its name field. An empty version MUST start with the layout landscape. A copy MUST have the content as it is in the form at that moment, and the two MUST be independent after that.
+- **FR-017**: The admin MUST be able to add an empty version and a copy of any version in the list. A new version MUST be placed on top and opened, with an empty name. An empty version MUST start with the layout landscape. A copy MUST have the content as it is in the form at that moment, and the two MUST be independent after that.
 - **FR-018**: Each version MUST have a move up, a move down and a remove button. The first MUST NOT be able to move up and the last MUST NOT be able to move down. Removing MUST ask for confirmation and name the version. The only version MUST NOT be removable.
-- **FR-019**: All of this MUST work with mouse and keyboard, with names that say which version a button belongs to. After moving a version, the focus MUST stay with it. After removing one, it MUST go to the version that takes its place in the list, or to the one above it when the removed one was the last.
+- **FR-019**: Every button of a version MUST say which version it belongs to. Moving a version MUST NOT change which version is open. After removing the open version, the version that takes its place in the list MUST be opened, or the one above it when the removed one was the last. The admin panel has no keyboard requirements (constitution 1.4.0).
 - **FR-020**: A version name MUST be at most 30 characters, without counting spaces at the start and end, which are removed when saving. With two or more versions, every version MUST have a name, and names MUST differ in more than capitals. With one version the name MAY be empty.
 - **FR-021**: One save button MUST save the shared fields and all versions. Adding, changing, moving and removing versions MUST only take effect with that button. A save MUST store the whole project or nothing.
 - **FR-022**: Opening another version, a refused save and a failed save MUST NOT lose anything the admin typed or did in any version.
 - **FR-023**: When a save is refused, every mistake MUST have its message at its own field, the list MUST mark every version with a mistake, and the form MUST open the topmost version with a mistake and put the focus in its first wrong field. A mistake in a shared field goes first. A mark and a message MUST disappear when the admin corrects the field or saves again.
-- **FR-023a**: Saving a project with one or more empty versions MUST ask for confirmation once, with the names of those versions and the warning that visitors of a visible project see them. Without confirmation nothing MUST be saved, and the form MUST open the topmost empty version with the focus in its description. A project with one version MUST be saved without this question, as today.
+- **FR-023a**: Saving a project with one or more empty versions MUST ask for confirmation once, with the names of those versions and the warning that visitors of a visible project see them. Without confirmation nothing MUST be saved, and the form MUST open the topmost empty version. A project with one version MUST be saved without this question, as today.
 - **FR-024**: The question about unsaved changes MUST also appear when only the versions, their order or their content differ from when the form was opened.
 - **FR-025**: The admin list and grid MUST show the number of versions of a project with two or more. The picture, description, tags and source link there MUST be those of the newest version.
 - **FR-026**: The server MUST check the admin and every rule for versions, layouts and picture addresses itself for each save, and MUST NOT trust the form.
@@ -241,16 +241,16 @@ A project has more versions than fit next to each other. The visitor can still r
 **Data and release**
 
 - **FR-027**: The database change MUST give every existing project one version without a name and with exactly the content it has now.
-- **FR-028**: The database change MUST only add to the database. Everything the old version of the site uses MUST stay and keep working. It MUST be safe to run more than once. A repeat MUST give a version to each project that has none, and MUST put the content of the old fields into the newest version where the two differ. It MUST keep the name of that version, MUST NOT change other versions or other projects, and MUST NOT double or remove a version.
-- **FR-029**: The new version of the site MUST keep the old fields equal to the content of the newest version with every save, in the same step. A difference can then only come from the old version of the site, and going back to the old version works without a database change. A project without versions, made by the old version of the site after the database change, MUST be shown and edited as a project with one version with its own content.
+- **FR-028**: The database change MUST only add to the database. It MUST NOT change any existing value. Everything the old version of the site uses MUST stay and keep working. Running it again MUST change nothing.
+- **FR-029**: The content of the newest version MUST be stored in the old fields and nowhere else, so nothing is stored twice. Going back to the old version of the site MUST work without a database change and show the newest version. Whatever is added, edited or deleted there MUST be right in the new version of the site without an extra step, and MUST NOT change older versions or version names.
 - **FR-030**: Versions of a hidden project MUST NOT reach visitors: not in the page, not with a request to the server and not with a request to the database itself.
-- **FR-031**: The database change MUST be stored in the repository as a migration file, with a check that lists every project without versions and every project whose newest version differs from its old fields. `supabase/README.md` and the pull request MUST describe the steps of "Release Order" below, and that a project the check lists is repaired by running the change again.
+- **FR-031**: The database change MUST be stored in the repository as a migration file, with a check that shows that no existing content changed and that every project has exactly one version without a name right after the change. `supabase/README.md` and the pull request MUST describe the steps of "Release Order" below.
 - **FR-032**: Nobody except the maintainer may change the live database. All work and all tests of this spec MUST use the test database.
 - **FR-033**: The test database MUST get the same change. Its fixed set of projects MUST have at least one visible project with three or more versions that differ in layout, pictures and text, of which one has no pictures, and a hidden project with two or more versions. The existing projects with one version MUST stay.
 
 **Quality**
 
-- **FR-034**: Component tests MUST cover: the version row with one, two and many versions; choosing with mouse and keyboard; the start of a newly chosen version; the chosen version per window, after minimizing, a change of style and opening again; loading no pictures of other versions; the row arrows; the names for screen readers; adding, copying, renaming, moving and removing versions in the form; every message; opening the version with a mistake; the question about empty versions; and unsaved changes in versions. Tests of the server logic MUST cover the refusal of non-admins and of every broken rule, a save that is complete or not done at all, the old fields, and the conversion to and from the database.
+- **FR-034**: Component tests MUST cover: the version row with one, two and many versions; choosing with mouse and keyboard; the start of a newly chosen version; the chosen version per window, after minimizing, a change of style and opening again; loading no pictures of other versions; the row arrows; the names for screen readers; adding, copying, renaming, moving and removing versions in the form; every message; opening the version with a mistake; the question about empty versions; and unsaved changes in versions. Tests of the server logic MUST cover the refusal of non-admins and of every broken rule, a save that is complete or not done at all, the newest version in the old fields, and the conversion to and from the database.
 - **FR-035**: End-to-end tests for visitors MUST cover: choosing each version with the mouse and with only the keyboard; content that belongs to the chosen version; no scrolling of the content as a whole, in every layout and style; the place of the window and the version row in every layout; the start at the first picture; keeping and resetting the choice; no pictures of other versions before they are chosen; a project with one version; many and long names; the version row in all five styles, with its contrast; and hidden projects.
 - **FR-036**: End-to-end tests for the admin MUST cover: adding an empty version and a copy; renaming, moving and removing; saving, reloading and seeing the result on the desktop; the confirmation with both answers; a mistake in a version that is not open; saving an empty version with both answers; a failed save that keeps everything; unsaved changes; and the number and cover in the admin list.
 - **FR-037**: Every new or changed end-to-end test MUST be sabotaged locally to prove that it fails for the intended reason, and each sabotage MUST be logged in this spec's verification notes. No existing test may be dropped without a replacement for what it protected.
@@ -264,13 +264,13 @@ The order is fixed. Each step starts only when the one before it has succeeded.
 
 1. **Test database**: the maintainer does the database change on the test database, before the new code is pushed to `Development`. The pipeline on `Development` needs it.
 2. **Pipeline**: the full pipeline on `Development` passes against the changed test database.
-3. **Pause**: from here until step 7 the maintainer changes no projects in the live admin panel, because the old version of the site does not know about versions.
+3. **Pause**: from here until step 7 the maintainer changes no projects in the live admin panel, so the copy of step 4 stays complete.
 4. **Copy**: the maintainer saves a copy of the live projects outside the repository.
-5. **Live database**: the maintainer does the same database change on the live database and runs the check from FR-031. It lists nothing. The live site still runs the old version and keeps working.
-6. **Release**: `Development` is merged into `master`, which puts the new version of the site live.
+5. **Live database**: the maintainer does the same database change on the live database and runs the check from FR-031. The content is the same as before, and no project is listed. The live site still runs the old version and keeps working.
+6. **Release**: the maintainer confirms that "Allow new users to sign up" is off in the live Supabase project, because any signed-in user can read hidden projects in the database. Then `Development` is merged into `master`, which puts the new version of the site live.
 7. **Check**: the maintainer opens every project on the live site and saves one in the admin panel. After that the admin panel can be used normally.
 
-**When something goes wrong**: before step 6 nothing changes for visitors, so the release waits. After step 6 the maintainer goes back to the old version of the site; the database stays as it is (FR-028 and FR-029). When projects were changed in the old version, the maintainer runs the database change and the check again before the next release. The check then lists nothing.
+**When something goes wrong**: before step 6 nothing changes for visitors, so the release waits. After step 6 the maintainer goes back to the old version of the site; the database stays as it is (FR-028 and FR-029). Projects that are changed in the old version need no repair.
 
 ### Key Entities
 
@@ -298,16 +298,16 @@ The order is fixed. Each step starts only when the one before it has succeeded.
 
 - All five original systems had tabs for choosing one of several views, so tabs are the expected control. The plan may choose another original control for a style when it can show a better source.
 - In the original systems the arrow keys chose at once. This site differs on purpose, so going along the row loads no pictures of versions that are only passed.
-- The project window cannot become higher without losing its fit on a screen of 720 px high. The space for the version row therefore has to come from a wider window, another arrangement or a somewhat smaller picture area. The plan chooses. Because all project windows change together, projects with one version may look slightly different too. A larger redesign of the project window is separate work.
-- 12 tags is more than a project has in practice. The number makes the rule about scrolling testable.
+- The project window cannot become higher without losing its fit on a screen of 720 px high. Measured during planning: the window can keep its size when the tags, time spent and source link of the block layout move next to the picture (research R4). Because all project windows change together, projects with one version may look slightly different too. A larger redesign of the project window is separate work.
+- 12 tags of 15 characters and a title of 40 characters are more than a project has in practice. The numbers make the rule about scrolling testable. They are not limits in the form.
 - The version of an existing project gets no name, because the site cannot know the right one. The admin fills it in when they add a second version.
 - 30 characters is enough for names such as "2024 redesign". There is no maximum number of versions.
 - Which fields of a version are required stays as it is for a project today: apart from the name, only picture addresses are checked. An empty version is a question in the form, not a rule of the server.
 - The texts of all versions of visible projects may be sent together with the desktop, as the text of a project is today. Pictures may not.
 - Versions get the same access rules as projects. The database today also lets a signed-in user who is not an admin read and write projects directly; the server of the site refuses them. Making that stricter for projects and versions together is separate work.
-- Touch means a touch screen on a computer. The desktop front end is not designed or tested for mobile (constitution 1.3.0).
+- Touch means a touch screen on a computer. The desktop front end is not designed or tested for mobile (constitution 1.4.0).
 - The desktop icon cannot be changed in the project form today, and that stays so.
-- The old fields stay in the database. Removing or renaming them is part of #42.
+- The old fields stay in use for the newest version. Renaming them is part of #42.
 - The site has one maintainer, who is also the only admin, so the pause in the release order is acceptable, and two admins changing the same project at the same moment is not covered.
 - SonarQube was removed from the pipeline on 2026-12-24, so this spec has no requirement for it.
 - Test layers, sabotage, Lighthouse, the migration file and the style core are named because the constitution and the maintainer ask for them.
@@ -325,5 +325,6 @@ The order is fixed. Each step starts only when the one before it has succeeded.
 - A live demo link.
 - Dragging versions in the admin panel to reorder them.
 - Dates of versions, and ordering by date.
+- Using the admin panel with only the keyboard. The form still points at a wrong field by putting the cursor in it.
 - A redesign of the project window beyond what is needed for the version row.
 - Resizing or maximizing windows (#11, #32), mobile devices (#30) and new styles.

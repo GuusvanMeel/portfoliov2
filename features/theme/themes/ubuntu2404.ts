@@ -10,6 +10,9 @@ const button = `rounded-[6px] border border-[#cdcdcd] bg-white text-[#3d3d3d] en
 const titleButton = `rounded-full bg-[#dedede] text-[#3d3d3d] hover:bg-[#d0d0d0] active:bg-[#bfbfbf] ${focus}`;
 const card = "rounded-[6px] border border-[#d9d9d9] bg-white text-[#3d3d3d]";
 
+const tab =
+  "text-[#3d3d3d] focus-visible:outline-2 focus-visible:outline-[#e95420] focus-visible:outline-offset-[-4px]";
+
 export const ubuntu2404: ThemeDefinition = {
   ...fedora,
   system: { name: "Ubuntu 24.04", family: "linux", year: 2024 },
@@ -57,6 +60,13 @@ export const ubuntu2404: ThemeDefinition = {
     link: button,
     description: card,
     duration: "rounded-[5px] border border-[#d9d9d9] bg-[#f2f2f2] text-[#3d3d3d]",
+  },
+  versions: {
+    row: "rounded-t-[6px] bg-[#ebebeb]",
+    tab: `${tab} hover:shadow-[inset_0_-4px_#b8b8b8]`,
+    tabChosen: `${tab} shadow-[inset_0_-4px_#e95420]`,
+    page: "rounded-b-[6px] border border-[#d5d5d5] bg-white text-[#3d3d3d]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     ...fedora.taskbar,

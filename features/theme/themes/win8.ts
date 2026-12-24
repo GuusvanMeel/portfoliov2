@@ -17,6 +17,10 @@ const titleButton =
   "self-start focus-visible:outline-1 focus-visible:outline-black focus-visible:outline-offset-[-3px]";
 const field = "border border-[#ababab] bg-white text-black";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "text-black focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-black focus-visible:outline-offset-[-4px]";
+
 export const win8: ThemeDefinition = {
   system: { name: "Windows 8", family: "windows", year: 2012 },
   metrics: {
@@ -94,6 +98,13 @@ export const win8: ThemeDefinition = {
     link: button,
     description: `${field} text-[13px]`,
     duration: "border border-[#dadbdc] bg-[#f5f6f7] text-black",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[linear-gradient(180deg,#f0f0f0,#e5e5e5)] shadow-[inset_0_1px_#acacac,inset_1px_0_#acacac,inset_-1px_0_#acacac] hover:bg-[linear-gradient(180deg,#ecf4fc,#dcecfc)] hover:shadow-[inset_0_1px_#7eb4ea,inset_1px_0_#7eb4ea,inset_-1px_0_#7eb4ea]`,
+    tabChosen: `${tab} bg-white shadow-[inset_0_1px_#acacac,inset_1px_0_#acacac,inset_-1px_0_#acacac]`,
+    page: "border border-[#acacac] bg-white text-black",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "bottom",

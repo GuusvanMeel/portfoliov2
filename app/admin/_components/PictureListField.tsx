@@ -3,9 +3,11 @@
 import { Plus } from "lucide-react";
 import { useRef } from "react";
 import { flushSync } from "react-dom";
+import { addButtonLook } from "@/app/admin/_components/looks";
 import PictureField, { pictureId } from "@/app/admin/_components/PictureField";
 import { messages } from "@/content/en";
-import type { PictureKey, useProjectForm } from "@/features/projects/useProjectForm";
+import type { PictureKey } from "@/features/projects/projectDraft";
+import type { useProjectForm } from "@/features/projects/useProjectForm";
 import styles from "./PictureListField.module.css";
 
 const text = messages.admin.form;
@@ -13,20 +15,21 @@ const text = messages.admin.form;
 type PictureListFieldProps = Readonly<{
   form: Pick<
     ReturnType<typeof useProjectForm>,
-    "draft" | "problems" | "addPicture" | "changePicture" | "movePicture" | "removePicture"
+    "openVersion" | "problems" | "addPicture" | "changePicture" | "movePicture" | "removePicture"
   >;
 }>;
 
 const focusOn = (id: string) => document.getElementById(id)?.focus();
 
 /**
- * The pictures of a project in the project form. Buttons can move or disappear when they are used,
+ * The pictures of the open version in the project form. Buttons can move or disappear when they are used,
  * so after every change this list decides where the focus goes. `flushSync` puts the change on the
  * page first.
  */
 export default function PictureListField({ form }: PictureListFieldProps) {
   const addButtonRef = useRef<HTMLButtonElement>(null);
-  const { pictures } = form.draft;
+  const { key: versionKey, pictures } = form.openVersion;
+  const problems = form.problems.get(versionKey)?.pictures;
 
   function add() {
     const key = flushSync(() => form.addPicture());
@@ -63,7 +66,7 @@ export default function PictureListField({ form }: PictureListFieldProps) {
               picture={picture}
               position={index + 1}
               isLast={index === pictures.length - 1}
-              problem={form.problems[picture.key]}
+              problem={problems?.[picture.key]}
               onChange={(change) => form.changePicture(picture.key, change)}
               onMove={(direction) => move(picture.key, direction)}
               onRemove={() => remove(picture.key, index)}
@@ -77,7 +80,7 @@ export default function PictureListField({ form }: PictureListFieldProps) {
         type="button"
         data-cy="add-picture"
         onClick={add}
-        className={`${styles.add} text-sm text-white bg-neutral-800 border border-neutral-700 rounded-md hover:bg-neutral-700 transition`}
+        className={`${styles.add} ${addButtonLook}`}
       >
         <Plus size={16} aria-hidden />
         {text.addPicture}

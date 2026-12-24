@@ -20,6 +20,10 @@ const sunken =
 const shallow = "shadow-[inset_-1px_-1px_#ffffff,inset_1px_1px_#808080]";
 const button = `${raised} ${pressedWhileActive} ${focus}`;
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "rounded-t-[3px] bg-[#d4d0c8] text-black shadow-[inset_-1px_0_#404040,inset_1px_1px_#ffffff,inset_-2px_0_#808080] focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-black focus-visible:outline-offset-[-4px]";
+
 export const win2000: ThemeDefinition = {
   ...win98,
   system: { name: "Windows 2000", family: "windows", year: 2000 },
@@ -63,6 +67,13 @@ export const win2000: ThemeDefinition = {
     link: button,
     description: `bg-white text-[13px] text-black ${sunken}`,
     duration: `bg-[#d4d0c8] text-black ${shallow}`,
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} hover:text-[#0a246a]`,
+    tabChosen: tab,
+    page: "bg-[#d4d0c8] text-black shadow-[inset_-1px_-1px_#404040,inset_1px_1px_#ffffff,inset_-2px_-2px_#808080]",
+    arrow: `${button} disabled:text-[#808080]`,
   },
   taskbar: {
     ...win98.taskbar,

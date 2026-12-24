@@ -1,100 +1,135 @@
 import { describe, expect, test } from "vitest";
 import {
+  completeVersion,
   mapProjectRowToProject,
   mapProjectToDisplayProject,
   mapUpdateProjectInputToRow,
 } from "@/features/projects/mappers";
-import type { Project, ProjectInputData, ProjectRow } from "@/features/projects/types";
+import { testVersion } from "@/features/projects/projectTestHelpers";
+import type { ProjectInputData, ProjectRow, ProjectVersion } from "@/features/projects/types";
+
+const pictures = [
+  { url: "https://res.cloudinary.com/demo/image/upload/v1/portfolio.png", description: "Desktop" },
+  { url: "https://res.cloudinary.com/demo/image/upload/v1/menu.gif", description: "" },
+];
+
+const older = testVersion({ name: "v1", description: "The first one", layout: "block" });
 
 const row: ProjectRow = {
   id: 7,
   title: "Portfolio",
-  description: "A retro desktop portfolio",
   desktop_icon_src: "icons/portfolio.png",
-  tags: ["Next.js", "TypeScript"],
   is_visible: true,
   created_at: "2026-01-01T00:00:00.000Z",
   updated_at: "2026-02-01T00:00:00.000Z",
+  version_name: "v2",
+  description: "A retro desktop portfolio",
+  tags: ["Next.js", "TypeScript"],
   duration: "3 months",
   layout: "mobile",
-  pictures: [
-    {
-      url: "https://res.cloudinary.com/demo/image/upload/v1/portfolio.png",
-      description: "The desktop",
-    },
-    { url: "https://res.cloudinary.com/demo/image/upload/v1/menu.gif", description: "" },
-  ],
-  imagesrc: "https://res.cloudinary.com/demo/image/upload/v1/portfolio.png",
+  pictures,
+  imagesrc: pictures[0].url,
   Github_Link: "https://github.com/example/portfolio",
+  older_versions: [older],
+};
+
+const newest: ProjectVersion = {
+  name: "v2",
+  description: "A retro desktop portfolio",
+  tags: ["Next.js", "TypeScript"],
+  duration: "3 months",
+  layout: "mobile",
+  pictures,
+  githubLink: "https://github.com/example/portfolio",
 };
 
 describe("mapProjectRowToProject", () => {
-  test("maps every database column to the app field", () => {
+  test("reads the newest version from the old columns and puts the older ones after it", () => {
     expect(mapProjectRowToProject(row)).toEqual({
       id: 7,
       title: "Portfolio",
-      description: "A retro desktop portfolio",
-      layout: "mobile",
-      pictures: row.pictures,
-      githubLink: "https://github.com/example/portfolio",
-      duration: "3 months",
-      tags: ["Next.js", "TypeScript"],
+      desktopIconSrc: "icons/portfolio.png",
       isVisible: true,
       updatedAt: "2026-02-01T00:00:00.000Z",
-      desktopIconSrc: "icons/portfolio.png",
+      versions: [newest, older],
     });
   });
 
-  test("starts in landscape without pictures when the database has no values for them", () => {
-    const { layout, pictures, ...oldRow } = row;
-    expect([layout, pictures.length]).toEqual(["mobile", 2]);
+  test("gives one version without a name when the database does not know versions yet", () => {
+    const { version_name, older_versions, ...oldRow } = row;
+    expect([version_name, older_versions.length]).toEqual(["v2", 1]);
 
-    expect(mapProjectRowToProject(oldRow as ProjectRow)).toMatchObject({
+    const expected = [{ ...newest, name: "" }];
+    expect(mapProjectRowToProject(oldRow as ProjectRow).versions).toEqual(expected);
+    const emptyRow = { ...row, version_name: null, older_versions: null } as unknown as ProjectRow;
+    expect(mapProjectRowToProject(emptyRow).versions).toEqual(expected);
+  });
+
+  test("turns everything that is empty in the database into an empty value of its type", () => {
+    const emptyRow = {
+      ...row,
+      version_name: "",
+      description: null,
+      tags: null,
+      duration: null,
+      layout: null,
+      pictures: null,
+      Github_Link: null,
+      older_versions: [{ name: "v1" }],
+    } as unknown as ProjectRow;
+    const empty = {
+      name: "",
+      description: "",
+      tags: [],
+      duration: "",
       layout: "landscape",
       pictures: [],
-    });
-    const emptyRow = { ...row, layout: null, pictures: null } as unknown as ProjectRow;
-    expect(mapProjectRowToProject(emptyRow)).toMatchObject({ layout: "landscape", pictures: [] });
-  });
+      githubLink: "",
+    };
 
-  test("turns missing tags into an empty list", () => {
-    const withoutTags = { ...row, tags: null } as unknown as ProjectRow;
-    expect(mapProjectRowToProject(withoutTags).tags).toEqual([]);
+    expect(mapProjectRowToProject(emptyRow).versions).toEqual([empty, { ...empty, name: "v1" }]);
+    expect(completeVersion({})).toEqual(empty);
   });
 });
 
 describe("mapUpdateProjectInputToRow", () => {
   const input: ProjectInputData = {
     title: "Portfolio",
-    description: "A retro desktop portfolio",
-    tags: ["Next.js"],
     isVisible: false,
-    duration: "3 months",
-    layout: "block",
-    pictures: [
-      { url: "https://example.com/first.png", description: "First" },
-      { url: "https://example.com/second.png", description: "" },
-    ],
-    githubLink: "https://github.com/example/portfolio",
+    versions: [newest, older],
   };
 
-  test("uses the database column names", () => {
-    const result = mapUpdateProjectInputToRow(input);
-    expect(result).toMatchObject({
+  test("puts the newest version in the old columns and the others in the list", () => {
+    expect(mapUpdateProjectInputToRow(input)).toEqual({
       title: "Portfolio",
-      description: "A retro desktop portfolio",
-      tags: ["Next.js"],
-      duration: "3 months",
-      layout: "block",
-      pictures: input.pictures,
-      Github_Link: "https://github.com/example/portfolio",
       is_visible: false,
+      updated_at: expect.any(String),
+      version_name: "v2",
+      description: "A retro desktop portfolio",
+      tags: ["Next.js", "TypeScript"],
+      duration: "3 months",
+      layout: "mobile",
+      pictures,
+      imagesrc: pictures[0].url,
+      Github_Link: "https://github.com/example/portfolio",
+      older_versions: [older],
     });
   });
 
-  test("keeps the old picture field equal to the cover, and empty without pictures", () => {
-    expect(mapUpdateProjectInputToRow(input).imagesrc).toBe("https://example.com/first.png");
-    expect(mapUpdateProjectInputToRow({ ...input, pictures: [] }).imagesrc).toBe("");
+  test("keeps the old picture field equal to the cover of the newest version", () => {
+    const withoutPictures = { ...newest, pictures: [] };
+    const withPictures = { ...older, pictures };
+
+    const { imagesrc } = mapUpdateProjectInputToRow({
+      ...input,
+      versions: [withoutPictures, withPictures],
+    });
+    expect(imagesrc).toBe("");
+  });
+
+  test("gives the same versions after writing and reading", () => {
+    const written = { ...row, ...mapUpdateProjectInputToRow(input) };
+    expect(mapProjectRowToProject(written).versions).toEqual([newest, older]);
   });
 
   test("sets updated_at to an ISO timestamp", () => {
@@ -105,21 +140,11 @@ describe("mapUpdateProjectInputToRow", () => {
 
 describe("mapProjectToDisplayProject", () => {
   test("keeps only the public fields", () => {
-    const project: Project = mapProjectRowToProject(row);
-    const display = mapProjectToDisplayProject(project);
-
-    expect(display).not.toHaveProperty("isVisible");
-    expect(display).not.toHaveProperty("updatedAt");
-    expect(display).toEqual({
+    expect(mapProjectToDisplayProject(mapProjectRowToProject(row))).toEqual({
       id: 7,
       title: "Portfolio",
-      description: "A retro desktop portfolio",
-      tags: ["Next.js", "TypeScript"],
-      duration: "3 months",
-      layout: "mobile",
-      pictures: row.pictures,
-      githubLink: "https://github.com/example/portfolio",
       desktopIconSrc: "icons/portfolio.png",
+      versions: [newest, older],
     });
   });
 });

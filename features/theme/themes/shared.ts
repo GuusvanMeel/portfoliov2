@@ -44,6 +44,11 @@ export const usualMetrics: Record<MetricName, string> = {
   "--button-height": "24px",
   "--button-min-width": "75px",
   "--field-height": "24px",
+  "--version-tab-height": "24px",
+  "--version-tab-padding": "0 10px",
+  "--version-tab-gap": "0px",
+  "--version-list-margin": "0 2px",
+  "--version-page-padding": "8px",
 };
 
 type PictureGlyphs = Pick<

@@ -22,6 +22,10 @@ const field = "border border-black bg-white text-black";
 const frame =
   "border border-black bg-[#c0c0c0] shadow-[inset_0_0_0_3px_#c0c0c0,inset_0_0_0_4px_#000000]";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "rounded-t-[3px] bg-[#c0c0c0] text-black shadow-[inset_0_1px_#000000,inset_1px_0_#000000,inset_-1px_0_#000000,inset_2px_2px_#ffffff,inset_-2px_0_#808080] focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-black focus-visible:outline-offset-[-5px]";
+
 export const win31: ThemeDefinition = {
   system: { name: "Windows 3.1", family: "windows", year: 1992 },
   metrics: {
@@ -87,6 +91,13 @@ export const win31: ThemeDefinition = {
     link: button,
     description: `${field} text-[13px] [font-family:Arial,sans-serif]`,
     duration: "border border-[#808080] bg-[#c0c0c0] text-black",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} hover:text-[#000080]`,
+    tabChosen: tab,
+    page: "border border-black bg-[#c0c0c0] text-black",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "bottom",

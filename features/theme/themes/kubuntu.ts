@@ -14,6 +14,10 @@ const button = `rounded-[3px] border border-[#bcbebf] bg-[linear-gradient(180deg
 const titleButton = `rounded-full text-[#232629] ${focus}`;
 const view = "rounded-[3px] border border-[#bcbebf] bg-white text-[#232629]";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "rounded-t-[3px] text-[#232629] focus-visible:outline-2 focus-visible:outline-[#3daee9] focus-visible:outline-offset-[-4px]";
+
 export const kubuntu: ThemeDefinition = {
   system: { name: "Kubuntu 24.04", family: "linux", year: 2024 },
   metrics: {
@@ -90,6 +94,13 @@ export const kubuntu: ThemeDefinition = {
     link: button,
     description: view,
     duration: "rounded-[3px] border border-[#c5c7c8] bg-[#fcfcfc] text-[#232629]",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[#dfe1e2] shadow-[inset_0_1px_#bcbebf,inset_1px_0_#bcbebf,inset_-1px_0_#bcbebf] hover:bg-[#d2e8f4]`,
+    tabChosen: `${tab} bg-[#fcfcfc] shadow-[inset_0_3px_#3daee9,inset_1px_0_#bcbebf,inset_-1px_0_#bcbebf]`,
+    page: "border border-[#bcbebf] bg-[#fcfcfc] text-[#232629]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "bottom",

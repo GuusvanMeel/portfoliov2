@@ -16,6 +16,9 @@ const titleButton =
   "text-[#1a1a1a] focus-visible:outline-2 focus-visible:outline-[#1a1a1a] focus-visible:outline-offset-[-4px]";
 const card = "rounded-[4px] border border-[#e5e5e5] bg-[#fbfbfb] text-[#1a1a1a]";
 
+const tab =
+  "rounded-t-[7px] border-b border-transparent bg-clip-padding text-[#1a1a1a] focus-visible:outline-2 focus-visible:outline-[#1a1a1a] focus-visible:outline-offset-[-3px]";
+
 export const win11: ThemeDefinition = {
   system: { name: "Windows 11", family: "windows", year: 2021 },
   metrics: {
@@ -37,6 +40,10 @@ export const win11: ThemeDefinition = {
     "--button-height": "30px",
     "--button-min-width": "90px",
     "--field-height": "30px",
+    "--version-tab-height": "26px",
+    "--version-tab-padding": "0 12px",
+    "--version-tab-gap": "2px",
+    "--version-list-margin": "0 6px",
   },
   desktop: {
     background: "bg-[#a9c8ea] bg-[url('/wallpapers/Win11.svg')] bg-cover bg-center",
@@ -93,6 +100,13 @@ export const win11: ThemeDefinition = {
     link: button,
     description: `${card} text-[13px]`,
     duration: card,
+  },
+  versions: {
+    row: "rounded-t-[7px] bg-[#e8e8e8]",
+    tab: `${tab} hover:bg-[#f0f0f0]`,
+    tabChosen: `${tab} border-b-[#fdfdfd] bg-[#fdfdfd] shadow-[inset_0_1px_#d6d6d6,inset_1px_0_#d6d6d6,inset_-1px_0_#d6d6d6]`,
+    page: "rounded-b-[7px] border border-[#d6d6d6] bg-[#fdfdfd] text-[#1a1a1a]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "bottom",

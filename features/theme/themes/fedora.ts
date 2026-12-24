@@ -15,6 +15,9 @@ const titleButton = `rounded-full bg-[#dcdcdc] text-[#2e2e2e] ${focus}`;
 const card =
   "rounded-[10px] bg-white text-[#2e2e2e] shadow-[0_0_0_1px_#0000001c,0_1px_3px_#00000014]";
 
+const tab =
+  "text-[#2e2e2e] focus-visible:outline-2 focus-visible:outline-[#1c71d8] focus-visible:outline-offset-[-4px]";
+
 export const fedora: ThemeDefinition = {
   system: { name: "Fedora 40", family: "linux", year: 2024 },
   metrics: {
@@ -37,6 +40,10 @@ export const fedora: ThemeDefinition = {
     "--button-height": "32px",
     "--button-min-width": "90px",
     "--field-height": "32px",
+    "--version-tab-height": "27px",
+    "--version-tab-padding": "0 13px",
+    "--version-tab-gap": "2px",
+    "--version-list-margin": "0 6px",
   },
   desktop: {
     background: "bg-[#2a4a8f] bg-[url('/wallpapers/fedora.svg')] bg-cover bg-center",
@@ -94,6 +101,13 @@ export const fedora: ThemeDefinition = {
     link: button,
     description: card,
     duration: "rounded-full bg-[#e8e8e8] text-[#2e2e2e]",
+  },
+  versions: {
+    row: "rounded-t-[8px] bg-[#ebebeb]",
+    tab: `${tab} hover:shadow-[inset_0_-4px_#b0b0b0]`,
+    tabChosen: `${tab} shadow-[inset_0_-4px_#1c71d8]`,
+    page: "rounded-b-[8px] border border-[#d5d5d5] bg-white text-[#2e2e2e]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "top",

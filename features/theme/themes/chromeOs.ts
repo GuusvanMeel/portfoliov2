@@ -14,6 +14,9 @@ const button = `rounded-full border border-[#747775] bg-white font-medium text-[
 const titleButton = `rounded-full text-[#1f1f1f] hover:bg-[#0000001a] active:bg-[#0000002b] ${focus}`;
 const card = "rounded-[12px] bg-[#f0f4f9] text-[#1f1f1f]";
 
+const tab =
+  "rounded-t-[10px] text-[#1f1f1f] focus-visible:outline-2 focus-visible:outline-[#0b57d0] focus-visible:outline-offset-[-4px]";
+
 export const chromeOs: ThemeDefinition = {
   system: { name: "ChromeOS 117", family: "other", year: 2023 },
   metrics: {
@@ -37,6 +40,10 @@ export const chromeOs: ThemeDefinition = {
     "--button-height": "32px",
     "--button-min-width": "90px",
     "--field-height": "34px",
+    "--version-tab-height": "27px",
+    "--version-tab-padding": "0 14px",
+    "--version-tab-gap": "2px",
+    "--version-list-margin": "0 8px",
   },
   desktop: {
     background: "bg-[#7ba6c9] bg-[url('/wallpapers/chromeOs.svg')] bg-cover bg-center",
@@ -98,6 +105,13 @@ export const chromeOs: ThemeDefinition = {
     link: button,
     description: card,
     duration: "rounded-[8px] bg-[#e9eef6] text-[#1f1f1f]",
+  },
+  versions: {
+    row: "rounded-t-[10px] bg-[#d3e3fd]",
+    tab: `${tab} border-b border-transparent bg-clip-padding hover:bg-[#e6effe]`,
+    tabChosen: `${tab} bg-white`,
+    page: "rounded-b-[10px] border border-[#d3e3fd] border-t-white bg-white text-[#1f1f1f]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     // The shelf, with the launcher at its start.

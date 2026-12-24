@@ -66,7 +66,7 @@ jobs:
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
             echo "code=false" >> "$GITHUB_OUTPUT"
-            echo "Documentation-only change: tests, build, E2E, Lighthouse and SonarQube are skipped." >> "$GITHUB_STEP_SUMMARY"
+            echo "Documentation-only change: tests, build, E2E and Lighthouse are skipped." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Setup Node.js
@@ -107,7 +107,6 @@ jobs:
       - name: Build project
         if: steps.changes.outputs.code == 'true'
         run: npm run build
-
 
   lighthouse:
     name: Lighthouse
@@ -234,6 +233,8 @@ jobs:
           echo "Tested flows (against the test database):" >> $GITHUB_STEP_SUMMARY
           echo "- Desktop: startup, open window, bring to front, minimize and restore, close (window and taskbar), switch themes, theme after reload, taskbar entries, open project" >> $GITHUB_STEP_SUMMARY
           echo "- Project windows: layouts, carousel with mouse and keyboard, GIFs, less motion, broken and missing pictures, loading only what is needed" >> $GITHUB_STEP_SUMMARY
+          echo "- Project versions: choosing with mouse and keyboard, layouts without scrolling, tabs in every style, ten long names, two windows" >> $GITHUB_STEP_SUMMARY
+          echo "- Versions in the admin panel: add, copy, rename, move, remove, mistakes, failed save, unsaved changes" >> $GITHUB_STEP_SUMMARY
           echo "- Start menu: open, bring forward and restore apps, keyboard, startup windows, icons per theme, saved debug theme" >> $GITHUB_STEP_SUMMARY
           echo "- Contact form: send succeeds, send fails (requests intercepted)" >> $GITHUB_STEP_SUMMARY
           echo "- Sign in, sign out, failed sign-in, non-admin refused" >> $GITHUB_STEP_SUMMARY

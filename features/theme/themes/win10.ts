@@ -18,6 +18,10 @@ const titleButton =
   "hover:bg-[#e5e5e5] active:bg-[#cacacb] focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-[-4px]";
 const field = "border border-[#7a7a7a] bg-white text-black";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "text-black focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-[-3px]";
+
 export const win10: ThemeDefinition = {
   system: { name: "Windows 10", family: "windows", year: 2015 },
   metrics: {
@@ -86,6 +90,13 @@ export const win10: ThemeDefinition = {
     link: button,
     description: `${field} text-[13px]`,
     duration: "bg-[#e6e6e6] text-black",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[#f0f0f0] shadow-[inset_0_1px_#d9d9d9,inset_1px_0_#d9d9d9,inset_-1px_0_#d9d9d9] hover:bg-[#d8eaf9] hover:shadow-[inset_0_1px_#7ab8e8,inset_1px_0_#7ab8e8,inset_-1px_0_#7ab8e8]`,
+    tabChosen: `${tab} bg-white shadow-[inset_0_1px_#d9d9d9,inset_1px_0_#d9d9d9,inset_-1px_0_#d9d9d9]`,
+    page: "border border-[#d9d9d9] bg-white text-black",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "bottom",

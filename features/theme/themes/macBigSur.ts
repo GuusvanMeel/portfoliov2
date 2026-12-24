@@ -13,6 +13,9 @@ const field = "rounded-[6px] border border-[#d4d4d4] bg-white text-[#262626]";
 const item =
   "rounded-[5px] text-[13px] text-[#262626] hover:bg-[#0a64d8] hover:text-white focus-visible:bg-[#0a64d8] focus-visible:text-white focus-visible:outline-none";
 
+const tab =
+  "border-b border-transparent bg-clip-padding text-[#262626] first:rounded-l-[6px] last:rounded-r-[6px] focus-visible:outline-3 focus-visible:outline-[#7fb0ee] focus-visible:outline-offset-[-3px]";
+
 export const macBigSur: ThemeDefinition = {
   ...macYosemite,
   system: { name: "macOS Big Sur", family: "macintosh", year: 2020 },
@@ -66,6 +69,13 @@ export const macBigSur: ThemeDefinition = {
     link: button,
     description: `${card} text-[13px]`,
     duration: card,
+  },
+  versions: {
+    row: "",
+    tab: `${tab} bg-[#dedede] hover:bg-[#d2d2d2]`,
+    tabChosen: `${tab} bg-white shadow-[inset_0_0_0_2px_#dedede,inset_0_-3px_#c8c8c8]`,
+    page: "rounded-[8px] border border-[#e2e2e2] bg-[#efefef] text-[#262626]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     ...macYosemite.taskbar,

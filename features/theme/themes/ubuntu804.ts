@@ -18,6 +18,10 @@ const titleButton =
 const field = "border border-[#9c8d7b] bg-white text-[#1a1a1a]";
 const panelGrey = "bg-[linear-gradient(180deg,#f6f3ef,#e6e0d9_60%,#d9d2c9)]";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "rounded-t-[4px] text-[#1a1a1a] focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-[#4a3520] focus-visible:outline-offset-[-4px]";
+
 export const ubuntu804: ThemeDefinition = {
   system: { name: "Ubuntu 8.04", family: "linux", year: 2008 },
   metrics: {
@@ -93,6 +97,13 @@ export const ubuntu804: ThemeDefinition = {
     link: button,
     description: `${field} text-[13px]`,
     duration: "rounded-[3px] border border-[#b5a898] bg-[#f8f5f1] text-[#1a1a1a]",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[linear-gradient(180deg,#e9e3dc,#d9d1c7)] shadow-[inset_0_1px_#9c8d7b,inset_1px_0_#9c8d7b,inset_-1px_0_#9c8d7b] hover:bg-[linear-gradient(180deg,#f6f2ed,#e6dfd6)]`,
+    tabChosen: `${tab} bg-[#f7f4f1] shadow-[inset_0_1px_#b5651d,inset_0_3px_#f0a860,inset_1px_0_#9c8d7b,inset_-1px_0_#9c8d7b]`,
+    page: "border border-[#9c8d7b] bg-[#f7f4f1] text-[#1a1a1a]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "top",

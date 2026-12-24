@@ -20,6 +20,10 @@ const box = "border-2 border-[#f0f0f0] bg-[#0050a0] text-[#f0f0f0]";
 const paper = "border-2 border-[#000020] bg-[#f0f0f0] text-[#000020]";
 const frame = "bg-[#0050a0] shadow-[inset_0_0_0_2px_#f0f0f0,0_0_0_1px_#0050a0]";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "bg-[#0050a0] text-[#f0f0f0] focus-visible:outline-2 focus-visible:outline-[#f08000] focus-visible:outline-offset-[-4px]";
+
 export const amiga: ThemeDefinition = {
   system: { name: "Amiga Workbench 1.0", family: "other", year: 1985 },
   metrics: {
@@ -104,10 +108,17 @@ export const amiga: ThemeDefinition = {
     label: "",
     image: "border-2 border-[#f0f0f0] bg-[#000020]",
     pictureBar: paper,
-    tag: "bg-[#f08000] text-[#000020]",
+    tag: "bg-[#f08000] text-[11px] text-[#000020]",
     link: button,
     description: `${paper} font-normal`,
     duration: box,
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} shadow-[inset_0_1px_#f0f0f0,inset_1px_0_#f0f0f0,inset_-1px_0_#f0f0f0] hover:shadow-[inset_0_2px_#f08000,inset_2px_0_#f08000,inset_-2px_0_#f08000]`,
+    tabChosen: `${tab} shadow-[inset_0_1px_#f0f0f0,inset_1px_0_#f0f0f0,inset_-1px_0_#f0f0f0]`,
+    page: "border border-[#f0f0f0] bg-[#0050a0] text-[#f0f0f0]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "top",

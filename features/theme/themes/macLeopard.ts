@@ -8,6 +8,9 @@ import type { ThemeDefinition } from "@/features/theme/types";
 const field = "border border-[#a0a0a0] border-t-[#6e6e6e] bg-white text-black";
 const blue = "bg-[linear-gradient(180deg,#3f6fe0,#1c49c8)]";
 
+const tab =
+  "border-b border-transparent bg-clip-padding text-black first:rounded-l-[4px] last:rounded-r-[4px] focus-visible:outline-3 focus-visible:outline-[#5a9ae0] focus-visible:outline-offset-[-3px]";
+
 export const macLeopard: ThemeDefinition = {
   ...macOsX,
   system: { name: "Mac OS X Leopard", family: "macintosh", year: 2007 },
@@ -40,6 +43,13 @@ export const macLeopard: ThemeDefinition = {
       "rounded-[4px] border border-[#8f8f8f] bg-[linear-gradient(180deg,#fdfdfd,#cfcfcf)] text-black",
     description: `${field} text-[13px]`,
     duration: "rounded-full border border-[#a0a0a0] bg-[#f7f7f7] text-black",
+  },
+  versions: {
+    ...macOsX.versions,
+    row: "",
+    tab: `${tab} bg-[linear-gradient(180deg,#ffffff,#f1f1f1_50%,#e4e4e4_50%,#f4f4f4)] shadow-[inset_0_0_0_1px_#8a8a8a] hover:brightness-95`,
+    tabChosen: `${tab} bg-[linear-gradient(180deg,#a9a9a9,#c2c2c2)] shadow-[inset_0_0_0_1px_#6e6e6e,inset_0_2px_3px_#00000050]`,
+    page: "rounded-[4px] border border-[#b4b4b4] bg-[#e3e3e3] text-black",
   },
   taskbar: {
     ...macOsX.taskbar,

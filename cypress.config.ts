@@ -49,6 +49,9 @@ export default defineConfig({
         },
       });
 
+      // What every visitor of the site gets as well: to check what the database gives away.
+      config.env.TEST_DATABASE_URL = testEnvironment.supabaseUrl;
+      config.env.TEST_DATABASE_KEY = testEnvironment.anonKey;
       config.env.TEST_ADMIN_EMAIL = testEnvironment.adminEmail;
       config.env.TEST_ADMIN_PASSWORD = testEnvironment.adminPassword;
       config.env.TEST_USER_EMAIL = testEnvironment.userEmail;

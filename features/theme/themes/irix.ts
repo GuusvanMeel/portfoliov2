@@ -19,6 +19,10 @@ const sunken = "shadow-[inset_1px_1px_#424242,inset_2px_2px_#808080,inset_-1px_-
 const shallow = "shadow-[inset_1px_1px_#808080,inset_-1px_-1px_#f2f2f2]";
 const slanted = "font-bold italic";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "rounded-t-[4px] text-black shadow-[inset_1px_1px_#f2f2f2,inset_2px_2px_#dddddd,inset_-1px_0_#424242,inset_-2px_0_#808080] focus-visible:outline-2 focus-visible:outline-[#00003f] focus-visible:outline-offset-[-5px]";
+
 export const irix: ThemeDefinition = {
   system: { name: "IRIX 5.3", family: "other", year: 1994 },
   metrics: {
@@ -87,6 +91,13 @@ export const irix: ThemeDefinition = {
     link: `${button} ${slanted}`,
     description: `bg-[#dddddd] text-black ${sunken}`,
     duration: `bg-[#c1c1c1] text-black ${shallow}`,
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[#a9a9a9] hover:bg-[#b6b6b6]`,
+    tabChosen: `${tab} bg-[#c1c1c1]`,
+    page: "bg-[#c1c1c1] text-black shadow-[inset_1px_1px_#f2f2f2,inset_-1px_-1px_#424242]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     // The Toolchest is at the top left.

@@ -16,6 +16,10 @@ const button = `rounded-[5px] ${box} ${focus} enabled:active:bg-black enabled:ac
 const titleButton =
   "border-black bg-white text-black hover:bg-[#ffff55] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#5555ff]";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "rounded-t-[5px] bg-white text-black shadow-[inset_0_1px_#000000,inset_1px_0_#000000,inset_-1px_0_#000000] focus-visible:outline-2 focus-visible:outline-dotted focus-visible:outline-[#5555ff] focus-visible:outline-offset-[-4px]";
+
 export const win1: ThemeDefinition = {
   system: { name: "Windows 1.0", family: "windows", year: 1985 },
   metrics: {
@@ -96,10 +100,17 @@ export const win1: ThemeDefinition = {
     label: "",
     image: "border border-black bg-white",
     pictureBar: "border border-black bg-[#ffff55] text-black",
-    tag: box,
+    tag: `${box} text-[11px] tracking-[-0.2px]`,
     link: button,
     description: `${box} font-normal`,
     duration: box,
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} hover:bg-[#ffff55]`,
+    tabChosen: tab,
+    page: "border border-black bg-white text-black",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "bottom",

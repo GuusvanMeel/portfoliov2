@@ -62,3 +62,45 @@ export const saveProject = () => {
   projectForm().find('[data-cy="save-project"]').click();
   projectForm().should("not.exist");
 };
+
+// Versions in the open form, counted from 1: the first is the newest.
+
+const versionItem = (position: number) =>
+  projectForm()
+    .find('[data-cy="version-item"]')
+    .eq(position - 1);
+
+export const versionButton = (position: number, part: "up" | "down" | "copy" | "remove") =>
+  versionItem(position).find(`[data-cy="version-${part}"]`);
+
+/** Shows the fields of a version. */
+export const openVersion = (position: number) => {
+  versionItem(position).find('[data-cy="version-open"]').click();
+  expectOpenVersion(position);
+};
+
+export const expectOpenVersion = (position: number) =>
+  projectForm()
+    .find('[data-cy="version-item"][data-open="true"]')
+    .should("have.length", 1)
+    .and(($open) => expect($open.index() + 1, "open version").to.eq(position));
+
+export const versionProblem = (position: number) =>
+  versionItem(position).find('[data-cy="version-problems"]');
+
+/** Replaces the text of a field of the open version. */
+export const typeInVersion = (field: string, text: string) => {
+  projectForm().find(field).clear();
+  if (text) projectForm().find(field).type(text, { delay: 0 });
+};
+
+export const versionNameField = '[data-cy="version-name"]';
+
+/** Checks the names in the open form, from the newest to the oldest. */
+export const expectVersionNames = (names: string[]) =>
+  projectForm()
+    .find('[data-cy="version-open"]')
+    .should(($buttons) => {
+      const shown = $buttons.toArray().map((button) => button.querySelector("span")!.textContent);
+      expect(shown, "versions").to.deep.eq(names);
+    });

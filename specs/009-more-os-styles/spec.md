@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Built on `009-more-os-styles`; the part `versions` of spec 008 is still to be filled in
+**Status**: Built, with the version tabs of spec 008, and merged into `Development`
 
 **Input**: User description: "Go to a new branch and make multiple new styles. Think of more Windows OS's, maybe a Linux OS, everything you can think of. No own creations, only based on real OS's."
 

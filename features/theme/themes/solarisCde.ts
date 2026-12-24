@@ -19,6 +19,10 @@ const sunken =
   "shadow-[inset_1px_1px_#5d6069,inset_2px_2px_#5d6069,inset_-1px_-1px_#dcdee5,inset_-2px_-2px_#dcdee5]";
 const shallow = "shadow-[inset_1px_1px_#5d6069,inset_-1px_-1px_#dcdee5]";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "text-black shadow-[inset_1px_1px_#dcdee5,inset_2px_2px_#dcdee5,inset_-1px_0_#5d6069,inset_-2px_0_#5d6069] focus-visible:outline-2 focus-visible:outline-[#b24d7a] focus-visible:outline-offset-[-5px]";
+
 export const solarisCde: ThemeDefinition = {
   system: { name: "Solaris 9", family: "other", year: 2002 },
   metrics: {
@@ -88,6 +92,13 @@ export const solarisCde: ThemeDefinition = {
     link: button,
     description: `bg-[#fffaf0] text-black ${sunken}`,
     duration: `bg-[#aeb2c3] text-black ${shallow}`,
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[#9397a5] hover:bg-[#a0a4b3]`,
+    tabChosen: `${tab} bg-[#aeb2c3]`,
+    page: "bg-[#aeb2c3] text-black shadow-[inset_1px_1px_#dcdee5,inset_-1px_-1px_#5d6069]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     // The Front Panel.

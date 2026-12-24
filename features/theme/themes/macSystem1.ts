@@ -19,6 +19,10 @@ const inverted =
   "text-black hover:bg-black hover:text-white focus-visible:bg-black focus-visible:text-white focus-visible:outline-none";
 const frame = "border border-black bg-white shadow-[1px_1px_#000000]";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "bg-white text-black focus-visible:outline-2 focus-visible:outline-dotted focus-visible:outline-black focus-visible:outline-offset-[-4px]";
+
 export const macSystem1: ThemeDefinition = {
   system: { name: "Macintosh System 1", family: "macintosh", year: 1984 },
   metrics: {
@@ -93,6 +97,13 @@ export const macSystem1: ThemeDefinition = {
     link: button,
     description: box,
     duration: box,
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} shadow-[inset_0_1px_#000000,inset_1px_0_#000000,inset_-1px_0_#000000] hover:shadow-[inset_0_3px_#000000,inset_1px_0_#000000,inset_-1px_0_#000000]`,
+    tabChosen: `${tab} shadow-[inset_0_1px_#000000,inset_1px_0_#000000,inset_-1px_0_#000000]`,
+    page: "border border-black bg-white text-black",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "top",

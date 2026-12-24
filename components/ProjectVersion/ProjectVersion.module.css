@@ -1,0 +1,86 @@
+/* A version fills its place and never scrolls as a whole: the description gives way. */
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+  height: 100%;
+}
+
+.landscape {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  grid-template-columns: minmax(460px, 1.4fr) minmax(240px, 0.6fr);
+}
+
+.block {
+  grid-template-columns: minmax(320px, 420px) 1fr;
+}
+
+.mobile {
+  grid-template-columns: minmax(190px, 260px) 1fr;
+}
+
+.title {
+  margin: 0;
+}
+
+.descriptionBox {
+  min-height: 0;
+  padding: 10px;
+  overflow: auto;
+}
+
+.description {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.meta {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metaGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  width: fit-content;
+  padding: 3px 7px;
+  line-height: 1;
+}
+
+.duration {
+  width: fit-content;
+  display: inline-flex;
+  padding: 3px 7px;
+  line-height: 1;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 8px;
+  text-decoration: none;
+}

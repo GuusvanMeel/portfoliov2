@@ -71,10 +71,32 @@ So the definitions stay in the bundle (decision R4).
 Each of the 27 new styles in Chromium at 1100 × 720: the switcher and Contact after loading, a project window with
 pictures, the open menu with an item under the pointer, an active and an inactive window, and the scrollbar.
 
+## Version tabs, after the merge with spec 008
+
+Every new style has the tabs of its own system, or the lines and bevels of its buttons when the system had no tabs.
+Looked at in Chromium in all 32 styles: a row of three, a row of ten with the arrows, and a tab under the pointer.
+
+| Check                                              | Result                          |
+| -------------------------------------------------- | ------------------------------- |
+| Types, ESLint, Prettier (all files)                | pass                            |
+| Vitest, complete                                   | 869 of 869 pass                 |
+| Cypress, all 11 files, on production builds        | 117 of 117 pass                 |
+| Room for the description, every layout and style   | at least 180 px, nothing scrolls |
+
+The last change was in `hooks/useRowScroll.ts`. After it, everything of Vitest and the two Cypress files with tabs ran
+again (`projectVersions`, `adminVersions`); the other nine ran on the builds just before it.
+
+Faults that the tests of spec 008 found:
+
+- Windows 1.0, Amiga, Atari TOS and RISC OS left 34 to 51 px for the description in one layout. The names of the
+  techniques have letters of 11 px there now, as in the styles with bitmap letters.
+- In every style with its own font: when that font loaded late, the row of tabs jumped back to the chosen version
+  while the visitor was scrolling. The row stays in place now. Two component tests guard this. Each was seen to fail:
+  one without the check for the place of the visitor (0 instead of 290 px), one when a version that was chosen after
+  scrolling did not count as in view.
+
 ## Still open
 
-- T017: spec 008 is not on `Development` yet. It adds the part `versions` and five sizes to the contract, so the styles
-  of this spec that do not start from an older one do not compile with it until those are filled in.
 - The mark "matched by eye" in a reference sheet means that no picture was measured. Compare those styles with your
   own memory of the systems.
 - No letters were added. Ubuntu, Noto Sans, Cantarell and Topaz only show when the visitor has them.

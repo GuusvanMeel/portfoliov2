@@ -17,6 +17,10 @@ const titleButton =
   "border-2 border-[#575753] bg-[#efe9e7] text-[#575753] hover:bg-[#575753] hover:text-[#efe9e7] focus-visible:outline-2 focus-visible:outline-[#4f44d8]";
 const frame = "border-2 border-[#575753] bg-[#efe9e7] shadow-[0_2px_0_0_#efe9e7,0_4px_0_0_#575753]";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "shadow-[inset_0_2px_#575753,inset_2px_0_#575753,inset_-2px_0_#575753] focus-visible:outline-2 focus-visible:outline-dotted focus-visible:outline-[#4f44d8] focus-visible:outline-offset-[-5px]";
+
 export const geos: ThemeDefinition = {
   system: { name: "GEOS 2.0", family: "other", year: 1988 },
   metrics: {
@@ -93,6 +97,13 @@ export const geos: ThemeDefinition = {
     link: button,
     description: `${box} text-[13px] [font-family:Verdana,Geneva,sans-serif]`,
     duration: "border border-[#575753] text-[#4a4a46]",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[#efe9e7] text-[#4a4a46] hover:bg-[#4a4a46] hover:text-[#efe9e7]`,
+    tabChosen: `${tab} bg-[#efe9e7] text-[#4a4a46]`,
+    page: "border border-[#575753] bg-[#efe9e7] text-[#4a4a46]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "top",

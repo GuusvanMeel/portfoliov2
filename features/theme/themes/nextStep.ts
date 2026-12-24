@@ -20,6 +20,9 @@ const sunken = "shadow-[inset_1px_1px_#555555,inset_2px_2px_#000000,inset_-1px_-
 const etched = "shadow-[inset_1px_1px_#555555,inset_-1px_-1px_#ffffff]";
 const frame = "border border-black bg-[#aaaaaa]";
 
+const tab =
+  "relative isolate text-black shadow-[inset_0_1px_#ffffff] before:absolute before:inset-y-0 before:left-[-9px] before:-z-1 before:w-[14px] before:origin-bottom before:skew-x-[-20deg] before:border-t before:border-l before:border-white before:bg-inherit after:absolute after:inset-y-0 after:right-[-9px] after:-z-1 after:w-[14px] after:origin-bottom after:skew-x-[20deg] after:border-t after:border-r after:border-t-white after:border-r-black after:bg-inherit focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-[-3px]";
+
 export const nextStep: ThemeDefinition = {
   system: { name: "NeXTSTEP 3.3", family: "other", year: 1995 },
   metrics: {
@@ -41,6 +44,10 @@ export const nextStep: ThemeDefinition = {
     "--title-button-width": "15px",
     "--title-button-height": "15px",
     "--field-height": "22px",
+    "--version-tab-height": "23px",
+    "--version-tab-padding": "0 5px",
+    "--version-tab-gap": "15px",
+    "--version-list-margin": "0 11px",
   },
   desktop: {
     background: "bg-[#555577]",
@@ -96,6 +103,13 @@ export const nextStep: ThemeDefinition = {
     link: button,
     description: `bg-white text-[13px] text-black ${sunken}`,
     duration: `bg-[#aaaaaa] text-black ${etched}`,
+  },
+  versions: {
+    row: "",
+    tab: `${tab} border-b border-transparent bg-[#8e8e8e] bg-clip-padding hover:bg-[#9b9b9b]`,
+    tabChosen: `${tab} z-1 bg-[#aaaaaa]`,
+    page: "bg-[#aaaaaa] text-black shadow-[inset_1px_1px_#ffffff,inset_-1px_-1px_#000000]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     // Small windows stood in a row at the bottom.

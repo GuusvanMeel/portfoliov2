@@ -14,6 +14,9 @@ const button = `rounded-[5px] border border-[#c4c4c4] bg-[#fafafa] text-[#303030
 const titleButton = `rounded-full text-[#404040] ${focus}`;
 const field = "rounded-[5px] border border-[#c4c4c4] bg-white text-[#303030]";
 
+const tab =
+  "text-[#303030] focus-visible:outline-2 focus-visible:outline-[#2a8a45] focus-visible:outline-offset-[-4px]";
+
 export const linuxMint: ThemeDefinition = {
   system: { name: "Linux Mint 22", family: "linux", year: 2024 },
   metrics: {
@@ -34,6 +37,10 @@ export const linuxMint: ThemeDefinition = {
     "--button-height": "28px",
     "--button-min-width": "85px",
     "--field-height": "29px",
+    "--version-tab-height": "26px",
+    "--version-tab-padding": "0 12px",
+    "--version-tab-gap": "0px",
+    "--version-list-margin": "0 5px",
   },
   desktop: {
     background: "bg-[#22303a] bg-[url('/wallpapers/linuxMint.svg')] bg-cover bg-center",
@@ -90,6 +97,13 @@ export const linuxMint: ThemeDefinition = {
     link: button,
     description: field,
     duration: "rounded-[5px] border border-[#c9c9c9] bg-[#fafafa] text-[#303030]",
+  },
+  versions: {
+    row: "rounded-t-[5px] bg-[#e2e2e2] shadow-[inset_0_0_0_1px_#cccccc]",
+    tab: `${tab} hover:shadow-[inset_0_-3px_#a8a8a8]`,
+    tabChosen: `${tab} bg-[#fafafa] shadow-[inset_0_-3px_#2a8a45,inset_1px_0_#cccccc,inset_-1px_0_#cccccc]`,
+    page: "rounded-b-[5px] border border-[#cccccc] bg-[#fafafa] text-[#303030]",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "bottom",

@@ -72,7 +72,8 @@ describe("Project layouts", () => {
 
   it("does not send the pictures of hidden projects with the desktop", () => {
     const start = performance.now();
-    const { visibleB, hidden } = seedProjects;
+    const { visibleB, versions, hidden } = seedProjects;
+    const [olderHidden] = hidden.older_versions;
 
     const checkDesktop = () =>
       cy
@@ -85,7 +86,31 @@ describe("Project layouts", () => {
           expect(sent(visibleB.pictures[1].url), "second picture of project B").to.eq(true);
           expect(sent(hidden.pictures[0].description), "hidden description").to.eq(false);
           expect(sent(hidden.title), "hidden project").to.eq(false);
+
+          // Older versions of a visible project are there, those of a hidden project are not.
+          for (const { description } of versions.older_versions) {
+            expect(sent(description), description).to.eq(true);
+          }
+          expect(sent(olderHidden.name), "name of an older hidden version").to.eq(false);
+          expect(sent(olderHidden.description), "text of an older hidden version").to.eq(false);
+          expect(sent(olderHidden.pictures[0].description), "its picture").to.eq(false);
         });
+
+    // Without signing in, straight to the database, with the key every visitor gets.
+    cy.env(["TEST_DATABASE_URL", "TEST_DATABASE_KEY"]).then(
+      ({ TEST_DATABASE_URL, TEST_DATABASE_KEY }) => {
+        cy.request({
+          url: `${TEST_DATABASE_URL}/rest/v1/projects?select=*`,
+          headers: { apikey: TEST_DATABASE_KEY },
+        })
+          .its("body")
+          .should((rows: { title: string }[]) => {
+            const titles = rows.map(({ title }) => title);
+            expect(titles, "projects for a visitor").to.include(versions.title);
+            expect(titles, "projects for a visitor").not.to.include(hidden.title);
+          });
+      },
+    );
 
     // The database refuses visitors; for a signed-in user only the app leaves hidden projects out.
     checkDesktop();

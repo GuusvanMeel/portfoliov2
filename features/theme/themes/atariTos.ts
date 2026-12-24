@@ -19,6 +19,10 @@ const frame = "border border-black bg-white outline-1 outline-black outline-offs
 const inverted =
   "text-black hover:bg-black hover:text-white focus-visible:bg-black focus-visible:text-white focus-visible:outline-none";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "shadow-[inset_0_1px_#000000,inset_1px_0_#000000,inset_-1px_0_#000000] focus-visible:outline-2 focus-visible:outline-dotted focus-visible:outline-black focus-visible:outline-offset-[-4px]";
+
 export const atariTos: ThemeDefinition = {
   system: { name: "Atari TOS", family: "other", year: 1985 },
   metrics: {
@@ -104,10 +108,17 @@ export const atariTos: ThemeDefinition = {
     label: "underline",
     image: "border border-black bg-[#00e000]",
     pictureBar: box,
-    tag: box,
+    tag: `${box} text-[11px] tracking-[-0.2px]`,
     link: button,
     description: `${box} font-normal`,
     duration: box,
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-white text-black hover:bg-black hover:text-white`,
+    tabChosen: `${tab} bg-white text-black`,
+    page: "border border-black bg-white text-black",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "top",

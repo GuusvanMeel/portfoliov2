@@ -45,7 +45,7 @@ and a reference sheet in `docs/style-core.md`.
 - [x] T014 Look at every style in a real browser with two windows, the menu, a project and the form, and correct it
 - [x] T015 Sabotage every new or changed end-to-end test and record it in `specs/009-more-os-styles/verification.md`
 - [x] T016 Measure the size of the page before and after, and the Lighthouse scores
-- [ ] T017 Bring in spec 008 when it is on `Development`, and fill in `versions` and its sizes for the new styles
+- [x] T017 Bring in spec 008 when it is on `Development`, and fill in `versions` and its sizes for the new styles
 - [x] T018 Update `README.md`, its credits and `docs/backlog.md`
 - [x] T019 Lint, types, formatting, Vitest, build and the full Cypress suite once; record them in `verification.md`
 - [x] T020 One commit, and push only the branch `009-more-os-styles`

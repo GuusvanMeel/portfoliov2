@@ -1,131 +1,54 @@
 "use client";
 
-import PictureCarousel from "@/components/PictureCarousel/PictureCarousel";
-import type { DisplayProject } from "@/features/projects/types";
+import ProjectVersion from "@/components/ProjectVersion/ProjectVersion";
+import VersionTabs from "@/components/VersionTabs/VersionTabs";
 import { messages } from "@/content/en";
-import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
+import type { DisplayProject } from "@/features/projects/types";
 import styles from "./ProjectApp.module.css";
-
-const text = messages.apps.project;
 
 type ProjectAppProps = Readonly<{
   project: DisplayProject;
+  versionIndex: number;
+  onVersionChange: (index: number) => void;
   pictureIndex: number;
   onPictureChange: (index: number) => void;
 }>;
 
-export default function ProjectApp({ project, pictureIndex, onPictureChange }: ProjectAppProps) {
-  const { title, description, tags, layout, pictures, duration, githubLink } = project;
-  const { definition } = useThemeDefinition();
-  const hasPictures = pictures.length > 0;
+/** A project with its versions. Does not remember what is chosen: that belongs to its window. */
+export default function ProjectApp({
+  project: { title, versions },
+  versionIndex,
+  onVersionChange,
+  pictureIndex,
+  onPictureChange,
+}: ProjectAppProps) {
+  const version = versions[versionIndex];
 
-  const carousel = hasPictures && (
-    <PictureCarousel
+  // The key makes the content new for every choice: the description starts at the top, a GIF starts
+  // as the first time, and only the pictures of this version are on the page.
+  const content = (
+    <ProjectVersion
+      key={versionIndex}
       title={title}
-      pictures={pictures}
-      layout={layout}
-      index={pictureIndex}
-      onIndexChange={onPictureChange}
+      version={version}
+      pictureIndex={pictureIndex}
+      onPictureChange={onPictureChange}
     />
   );
 
-  const meta = (
-    <div className={styles.meta}>
-      <div className={styles.metaGroup}>
-        <span className={definition.project.label}>{text.techUsed}</span>
-
-        <div className={styles.chipList}>
-          {tags.map((tag) => (
-            <span key={tag} className={`${styles.tag} ${definition.project.tag}`}>
-              {tag}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.metaGroup}>
-        <span className={definition.project.label}>{text.timeSpent}</span>
-
-        <span className={`${styles.duration} ${definition.project.duration}`}>{duration}</span>
-      </div>
-
-      {githubLink && (
-        <a
-          href={githubLink}
-          target="_blank"
-          rel="noreferrer"
-          className={`${styles.link} ${definition.project.link}`}
-        >
-          {text.viewSource}
-        </a>
-      )}
-    </div>
-  );
-
-  const descriptionBlock = (
-    <div
-      className={`${styles.descriptionBlock} ${definition.project.description} ${definition.controls.scrollbar}`}
-    >
-      <p className={styles.description}>{description}</p>
-    </div>
-  );
-
   return (
-    <article data-cy="project" data-layout={layout} className={styles.project}>
-      {!hasPictures && (
-        <section className={styles.textLayout}>
-          <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
-          {meta}
-
-          <span className={definition.project.label}>{text.description}</span>
-          {descriptionBlock}
-        </section>
-      )}
-
-      {hasPictures && layout === "landscape" && (
-        <section className={styles.landscapeLayout}>
-          <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
-
-          <div className={styles.landscapeGrid}>
-            {carousel}
-
-            <div className={styles.sideInfo}>
-              {meta}
-
-              <span className={definition.project.label}>{text.description}</span>
-              {descriptionBlock}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {hasPictures && layout === "block" && (
-        <section className={styles.blockLayout}>
-          <div className={styles.mediaColumn}>
-            {carousel}
-            {meta}
-          </div>
-
-          <div className={styles.contentColumn}>
-            <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
-            <span className={definition.project.label}>{text.description}</span>
-            {descriptionBlock}
-          </div>
-        </section>
-      )}
-
-      {hasPictures && layout === "mobile" && (
-        <section className={styles.mobileLayout}>
-          <div className={styles.mobileMediaColumn}>{carousel}</div>
-
-          <div className={styles.contentColumn}>
-            <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
-            {meta}
-
-            <span className={definition.project.label}>{text.description}</span>
-            {descriptionBlock}
-          </div>
-        </section>
+    <article data-cy="project" data-layout={version.layout} className={styles.project}>
+      {versions.length > 1 ? (
+        <VersionTabs
+          label={messages.apps.project.versionsOf(title)}
+          names={versions.map(({ name }) => name)}
+          chosen={versionIndex}
+          onChoose={onVersionChange}
+        >
+          {content}
+        </VersionTabs>
+      ) : (
+        content
       )}
     </article>
   );

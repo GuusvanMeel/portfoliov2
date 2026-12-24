@@ -20,6 +20,10 @@ const field =
 const page =
   "border border-[#606060] bg-[#d8d8d8] text-black shadow-[inset_1px_1px_#ffffff,inset_-1px_-1px_#989898]";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "rounded-t-[8px] text-black shadow-[inset_0_1px_#606060,inset_1px_0_#606060,inset_-1px_0_#606060,inset_2px_2px_#ffffff,inset_-2px_0_#989898] focus-visible:outline-2 focus-visible:outline-[#0000e5] focus-visible:outline-offset-[-5px]";
+
 export const beOs: ThemeDefinition = {
   system: { name: "BeOS R5", family: "other", year: 2000 },
   metrics: {
@@ -94,6 +98,13 @@ export const beOs: ThemeDefinition = {
     link: button,
     description: `${field} text-[13px]`,
     duration: "bg-[#e8e8e8] text-black shadow-[0_0_0_1px_#989898]",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[#c0c0c0] hover:bg-[#cacaca]`,
+    tabChosen: `${tab} bg-[#d8d8d8]`,
+    page: "border border-[#606060] bg-[#d8d8d8] text-black",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     // The Deskbar is in the corner at the top.

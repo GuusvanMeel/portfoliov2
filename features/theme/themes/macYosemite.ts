@@ -16,6 +16,9 @@ const light =
   "rounded-full border [&>svg]:opacity-0 [&>svg]:hover:opacity-100 focus-visible:[&>svg]:opacity-100";
 const field = "border border-[#c0c0c0] bg-white text-black";
 
+const tab =
+  "border-b border-transparent bg-clip-padding first:rounded-l-[4px] last:rounded-r-[4px] focus-visible:outline-3 focus-visible:outline-[#7fb0ee] focus-visible:outline-offset-[-3px]";
+
 export const macYosemite: ThemeDefinition = {
   system: { name: "OS X Yosemite", family: "macintosh", year: 2014 },
   metrics: {
@@ -40,6 +43,10 @@ export const macYosemite: ThemeDefinition = {
     "--desktop-icon-size": "56px",
     "--button-height": "22px",
     "--field-height": "23px",
+    "--version-tab-height": "24px",
+    "--version-tab-padding": "0 14px",
+    "--version-tab-gap": "0px",
+    "--version-list-margin": "0 auto",
   },
   desktop: {
     background: "bg-[#5c7fae] bg-[url('/wallpapers/macYosemite.svg')] bg-cover bg-center",
@@ -96,6 +103,13 @@ export const macYosemite: ThemeDefinition = {
     link: button,
     description: `${field} text-[13px]`,
     duration: "rounded-[4px] border border-[#cfcfcf] bg-[#f7f7f7] text-black",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} bg-white text-black shadow-[inset_0_1px_#c4c4c4,inset_0_-1px_#a8a8a8,inset_1px_0_#c4c4c4,inset_-1px_0_#c4c4c4] hover:bg-[#f2f2f2]`,
+    tabChosen: `${tab} bg-[#1a68d6] text-white shadow-[inset_0_0_0_1px_#1459bd]`,
+    page: "rounded-[4px] border border-[#cfcfcf] bg-[#e6e6e6] text-black",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "top",

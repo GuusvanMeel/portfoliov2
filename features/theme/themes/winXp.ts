@@ -12,6 +12,11 @@ const option =
   "rounded-[3px] border text-black focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-black focus-visible:outline-offset-[-4px]";
 const field = "border border-[#7f9db9] bg-white text-black";
 
+// A tab that is not chosen ends 2 px lower and leaves the line of the page free.
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "text-black focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-black focus-visible:outline-offset-[-4px]";
+
 export const winXp: ThemeDefinition = {
   system: { name: "Windows XP", family: "windows", year: 2001 },
   metrics: {
@@ -43,6 +48,11 @@ export const winXp: ThemeDefinition = {
     "--button-height": "23px",
     "--button-min-width": "75px",
     "--field-height": "22px",
+    "--version-tab-height": "24px",
+    "--version-tab-padding": "0 10px",
+    "--version-tab-gap": "2px",
+    "--version-list-margin": "0 2px",
+    "--version-page-padding": "8px",
   },
   desktop: {
     background: "bg-[url('/wallpapers/WinXP.jpg')] bg-cover bg-center",
@@ -113,6 +123,14 @@ export const winXp: ThemeDefinition = {
     link: button,
     description: `${field} text-[13px]`,
     duration: "rounded-[2px] border border-[#d0ceba] bg-[#fbfbf8] text-black",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} rounded-t-[5px] bg-[linear-gradient(180deg,#ffffff,#ecebe5_86%,#e1dfd5)] shadow-[inset_0_1px_#91a7b4,inset_1px_0_#91a7b4,inset_-1px_0_#91a7b4] hover:shadow-[inset_0_1px_#e68b2c,inset_0_3px_#ffc73c,inset_1px_0_#91a7b4,inset_-1px_0_#91a7b4]`,
+    tabChosen: `${tab} rounded-t-[3px] bg-[#fcfcfe] shadow-[inset_0_1px_#e68b2c,inset_0_3px_#ffc73c,inset_1px_0_#919b9c,inset_-1px_0_#919b9c]`,
+    page: "border border-[#919b9c] bg-[linear-gradient(180deg,#fcfcfe,#f4f3ee)] text-black",
+    arrow:
+      "rounded-[3px] border border-white bg-[linear-gradient(135deg,#e1eafe,#c3d3fd_50%,#aec8f7)] text-[#3a4b6b] shadow-[0_0_0_1px_#b4c8f6] enabled:hover:brightness-105 enabled:active:brightness-90 disabled:text-[#8f9bb3]",
   },
   taskbar: {
     edge: "bottom",

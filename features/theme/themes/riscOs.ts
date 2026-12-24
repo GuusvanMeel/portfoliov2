@@ -19,6 +19,10 @@ const titleButton =
 const field = "border border-black bg-white text-black";
 const frame = "border border-black bg-[#dddddd]";
 
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab =
+  "text-black shadow-[inset_0_1px_#000000,inset_1px_0_#000000,inset_-1px_0_#000000,inset_3px_3px_#ffffff,inset_-3px_0_#777777] focus-visible:outline-2 focus-visible:outline-[#004499] focus-visible:outline-offset-[-5px]";
+
 export const riscOs: ThemeDefinition = {
   system: { name: "RISC OS 3", family: "other", year: 1992 },
   metrics: {
@@ -102,10 +106,17 @@ export const riscOs: ThemeDefinition = {
     label: "text-[#004499]",
     image: "border border-black bg-[#999999]",
     pictureBar: "border border-black bg-[#bbbbbb] text-black",
-    tag: "border border-black bg-[#eeeebb] text-black",
+    tag: "border border-black bg-[#eeeebb] text-[11px] tracking-[-0.2px] text-black",
     link: button,
     description: `${field} font-normal`,
     duration: "border border-black bg-white text-black",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[#bbbbbb] hover:bg-[#eeeebb]`,
+    tabChosen: `${tab} bg-[#dddddd]`,
+    page: "border border-black bg-[#dddddd] text-black",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "bottom",

@@ -32,9 +32,9 @@
 ## Notes
 
 - Test layers, sabotage, Lighthouse, the migration file, the manual database step and the style core are named
-  because the constitution and the maintainer ask for them. How versions are stored is left to the plan.
+  because the constitution and the maintainer ask for them. FR-029 says where the newest version is
+  stored, because going back to the old version of the site depends on it.
 - Asked: see Clarifications in the spec.
 - Chosen without asking, see Assumptions: tabs as the expected control, 30 characters for a
   name, no name for the version of an existing project, and a copy starts without a name.
-- For the plan: the content of the block layout already nearly fills the window, by adding up the sizes in the
-  style sheets. The content may never scroll as a whole (FR-005a), so measure this in every style.
+- Room in the window (FR-005a) was measured during planning, see research R4.

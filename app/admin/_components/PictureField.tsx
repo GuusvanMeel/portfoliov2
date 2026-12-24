@@ -3,20 +3,16 @@
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
+import { iconButtonLook, inputLook } from "@/app/admin/_components/looks";
 import { pictureHosts } from "@/config/pictureHosts";
 import { messages } from "@/content/en";
 import { projectImage } from "@/features/images/imageUrls";
 import { findPictureProblem, type PictureProblem } from "@/features/images/pictureAddress";
 import type { ProjectPicture } from "@/features/projects/types";
-import type { DraftPicture, PictureKey } from "@/features/projects/useProjectForm";
+import type { DraftPicture, PictureKey } from "@/features/projects/projectDraft";
 import styles from "./PictureField.module.css";
 
 const text = messages.admin.form;
-
-const inputLook =
-  "bg-neutral-900 border border-neutral-700 rounded-md text-white focus:outline-none focus:border-blue-500 aria-invalid:border-red-500";
-const buttonLook =
-  "text-neutral-300 bg-neutral-900 border border-neutral-700 rounded-md hover:bg-neutral-800 hover:text-white transition disabled:opacity-40 disabled:pointer-events-none";
 
 export type PicturePart = "url" | "description" | "up" | "down" | "remove";
 
@@ -57,7 +53,7 @@ export default function PictureField({
       title={label}
       disabled={(part === "up" && position === 1) || (part === "down" && isLast)}
       onClick={onClick}
-      className={`${styles.button} ${buttonLook}`}
+      className={`${styles.button} ${iconButtonLook}`}
     >
       {icon}
     </button>
