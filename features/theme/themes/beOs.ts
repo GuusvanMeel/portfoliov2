@@ -86,8 +86,8 @@ export const beOs: ThemeDefinition = {
     close: { width: 14, height: 14, path: "M0 0h14v14H0zM1 1v12h12V1z", sharp: true },
   },
   themeSwitcher: {
-    option: `${raised} hover:bg-[#e8e8e8] ${focus}`,
-    optionActive: `bg-[#ffcb00] text-black shadow-[inset_1px_1px_#989898,0_0_0_1px_#606060] ${focus}`,
+    kind: `${raised} hover:bg-[#e8e8e8] active:bg-[#c0c0c0] active:shadow-[inset_1px_1px_#989898,0_0_0_1px_#606060] ${focus}`,
+    kindOpen: `bg-[#ffcb00] text-black shadow-[inset_1px_1px_#989898,0_0_0_1px_#606060] ${focus}`,
   },
   project: {
     title: "text-[20px] font-bold",

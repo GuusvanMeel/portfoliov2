@@ -140,6 +140,21 @@ describe("StartMenu", () => {
     await expect.element(outside).toHaveFocus();
   });
 
+  test("closes when Tab goes past the last item", async () => {
+    const { button } = await show();
+    await button.click();
+    for (const item of items()) {
+      await userEvent.tab();
+      expect(document.activeElement).toBe(item);
+    }
+
+    await userEvent.tab({ shift: true });
+    expect(menu()).not.toBeNull();
+    (button.element() as HTMLElement).focus();
+    await userEvent.tab({ shift: true });
+    expect(menu()).toBeNull();
+  });
+
   test("closes on a press outside and leaves the focus there", async () => {
     const { screen, button } = await show();
     const outside = screen.getByLabelText("Outside");

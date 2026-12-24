@@ -86,8 +86,8 @@ export const win8: ThemeDefinition = {
     },
   },
   themeSwitcher: {
-    option: `border border-[#d9d9d9] bg-white text-black hover:border-[#70c0e7] hover:bg-[#e5f3fb] ${focus}`,
-    optionActive: `border border-[#26a0da] bg-[#cbe8f6] text-black ${focus}`,
+    kind: `border border-[#d9d9d9] bg-white text-black hover:border-[#70c0e7] hover:bg-[#e5f3fb] active:bg-[#cbe8f6] ${focus}`,
+    kindOpen: `border border-[#1c7fae] bg-[#cbe8f6] text-black shadow-[inset_0_0_0_1px_#1c7fae] ${focus}`,
   },
   project: {
     title: "text-[21px] text-black [font-family:'Segoe_UI_Light','Segoe_UI',sans-serif]",

@@ -32,11 +32,15 @@ Spec 008 (project versions) is built on `Development`: a project can have severa
 window and managed in the admin panel; see `specs/008-project-versions/`. It does the last part of #15. The release
 needs a change of the live database first.
 
-The numbers in the list below were given before specs 007 and 008.
+The numbers in the list below were given before specs 007 to 010, so 007 to 010 are taken: open items get a new number
+when their spec starts.
 
 Spec 009 (more styles) is built on the branch `009-more-os-styles`: 27 more real systems, from Windows 1.0 to
 ChromeOS, and a theme switcher with groups and years. It does the Windows versions of #11 and takes over item 10
 below; Netscape was a browser and is left out. See `specs/009-more-os-styles/`.
+
+Spec 010 (theme switcher with four buttons) is built on `Development`: buttons for Windows, Mac, Linux and Various, each
+with a menu of its styles; see `specs/010-theme-switcher-families/`. It came from the maintainer and is not on GitHub.
 
 Four requests of the maintainer were added on 2026-12-24: `R-1` … `R-4`, under "Requests of the maintainer". They
 are not on GitHub yet and not in the counts above.
@@ -52,10 +56,10 @@ are not on GitHub yet and not in the counts above.
    menu, each has one window, and every theme has its own icons.
 5. ~~**006 Project layouts and pictures** — F-13 (#51).~~ Built in spec 006: the layout is chosen per project in
    the admin panel, and a project can have several pictures, also GIFs, in a carousel.
-6. **007 About Me and contact content** — #16, F-12. Replaces the visible placeholder.
-7. **008 Mobile OS** — #30. Reuses the chrome-free apps from spec 001.
-8. **009 Window chrome** — #11 (active/inactive title bars, maximize), #32. Depends on 002.
-9. **010 Drag library experiment** — #21 (its own spec, constitution XI). Before or with 009.
+6. **About Me and contact content** — #16, F-12. Replaces the visible placeholder.
+7. **Mobile OS** — #30. Reuses the chrome-free apps from spec 001.
+8. **Window chrome** — #11 (active/inactive title bars, maximize), #32. Depends on 002.
+9. **Drag library experiment** — #21 (its own spec with a new number, constitution XI). Before or with item 8.
 10. ~~**011 More themes** — #11 (Vista, 7, Netscape).~~ Built in spec 009, without Netscape.
 11. **012 Boot screen** — #19.
 12. ~~**013 Project versions** — #15 (v1/v2 windows).~~ Built in spec 008, as tabs in one window.
@@ -86,7 +90,7 @@ are not on GitHub yet and not in the counts above.
   window with a working contact form; content styled through the theme
 - Remaining: real About Me content, social links (in About and Contact)
 - Depends on: –
-- Source: GitHub #16 · Suggested spec: 007
+- Source: GitHub #16 · Suggested spec: its own, with a new number
 
 ### #30 Mobile OS
 
@@ -96,7 +100,7 @@ are not on GitHub yet and not in the counts above.
 - Remaining: mobile launcher, fullscreen/card panels with back/close, device detection that is
   hydration-safe
 - Depends on: –
-- Source: GitHub #30 · Suggested spec: 008
+- Source: GitHub #30 · Suggested spec: its own, with a new number
 
 ### #11 Configurable theme system for Window frames
 
@@ -106,7 +110,7 @@ are not on GitHub yet and not in the counts above.
 - Remaining: Windows Vista, Windows 7 and Netscape-style themes; inactive title bar styling
   (`titleBarInactive` is defined in every theme but never used); maximize button
 - Depends on: #20 (storage moves to cookies)
-- Source: GitHub #11 · Suggested spec: 009 (chrome), 011 (new themes)
+- Source: GitHub #11 · Suggested spec: window chrome; the new themes are done in 009
 
 ### #15 Show project data In windows on the front page
 
@@ -152,7 +156,7 @@ are not on GitHub yet and not in the counts above.
   window content scale. `react-rnd` is kept as the window container for this; the limits in
   `features/windows/windowPlacement.ts` measure the drawn window, so they follow a new size
 - Depends on: #21
-- Source: GitHub #32 · Suggested spec: 009
+- Source: GitHub #32 · Suggested spec: with the window chrome
 
 ### #17 Add Taskbar
 
@@ -170,7 +174,7 @@ are not on GitHub yet and not in the counts above.
   `features/windows/useWindowDrag.ts`
 - Remaining: compare react-rnd, react-moveable and react-draggable on speed and usability
 - Depends on: –
-- Source: GitHub #21 · Suggested spec: 010
+- Source: GitHub #21 · Suggested spec: its own, with a new number
 
 ### #24 Styling mismatch between components
 

@@ -16,7 +16,8 @@ export type AppActions = {
 export type AppDefinition = {
   title: string;
   width: number;
-  height: number;
+  /** "auto": as high as the content. */
+  height: number | "auto";
   startPlace: StartPlace;
   render: (window: WindowState, actions: AppActions) => ReactNode;
 };
@@ -30,7 +31,7 @@ export const appDefinitions: Record<AppType, AppDefinition> = {
   "theme-switcher": {
     title: apps.themeSwitcher.title,
     width: 344,
-    height: 430,
+    height: "auto",
     render: () => <ThemeSwitcher />,
     startPlace: { from: "left", share: 0.18 },
   },

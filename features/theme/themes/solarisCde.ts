@@ -80,8 +80,8 @@ export const solarisCde: ThemeDefinition = {
     close: { width: 11, height: 5, path: "M0 0h11v5H0zM1 1v3h9V1z", sharp: true },
   },
   themeSwitcher: {
-    option: `${raised} hover:bg-[#b9bdcc] ${focus}`,
-    optionActive: `bg-[#b24d7a] text-white ${sunken} ${focus}`,
+    kind: `${raised} hover:bg-[#b9bdcc] active:bg-[#9397a5] active:shadow-[inset_2px_2px_#5d6069,inset_-2px_-2px_#dcdee5] ${focus}`,
+    kindOpen: `bg-[#b24d7a] text-white ${sunken} ${focus}`,
   },
   project: {
     title: "text-[20px] font-bold",

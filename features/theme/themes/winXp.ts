@@ -1,3 +1,4 @@
+import { smoothCheck } from "@/features/theme/themes/shared";
 import type { ThemeDefinition } from "@/features/theme/types";
 
 // Reference sheet: docs/style-core.md, "Windows XP".
@@ -8,7 +9,7 @@ const titleButton =
   "rounded-[3px] border border-white text-white focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-white focus-visible:outline-offset-[-4px]";
 const blueGloss =
   "bg-[radial-gradient(circle_at_90%_90%,#0054e9_0%,#2263d5_55%,#4479e4_70%,#a3bbec_90%,#ffffff_100%)] shadow-[inset_0_-1px_2px_1px_#4646ff]";
-const option =
+const kind =
   "rounded-[3px] border text-black focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-black focus-visible:outline-offset-[-4px]";
 const field = "border border-[#7f9db9] bg-white text-black";
 
@@ -92,6 +93,7 @@ export const winXp: ThemeDefinition = {
       "[&::-webkit-scrollbar]:w-[17px] [&::-webkit-scrollbar-track]:bg-linear-to-r [&::-webkit-scrollbar-track]:from-[#eeede5] [&::-webkit-scrollbar-track]:to-[#fefefb] [&::-webkit-scrollbar-thumb]:rounded-[2px] [&::-webkit-scrollbar-thumb]:border [&::-webkit-scrollbar-thumb]:border-white [&::-webkit-scrollbar-thumb]:bg-[#c8d6fb] [&::-webkit-scrollbar-thumb]:bg-[url('/scrollbars/WinXP/grip.svg')] [&::-webkit-scrollbar-thumb]:bg-center [&::-webkit-scrollbar-thumb]:bg-no-repeat [&::-webkit-scrollbar-thumb]:shadow-[inset_-3px_0_#bad1fc,inset_1px_1px_#b7caf5] [&::-webkit-scrollbar-button:single-button]:block [&::-webkit-scrollbar-button:single-button]:h-[17px] [&::-webkit-scrollbar-button:single-button:vertical:decrement]:bg-[url('/scrollbars/WinXP/up.svg')] [&::-webkit-scrollbar-button:single-button:vertical:increment]:bg-[url('/scrollbars/WinXP/down.svg')] supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-color:#c8d6fb_#f3f2ea]",
   },
   glyphs: {
+    check: smoothCheck,
     minimize: { width: 13, height: 13, path: "M1 9h7v3H1z" },
     maximize: { width: 13, height: 13, path: "M1 1h11v11H1zM2.5 4v6.5h8V4z" },
     close: {
@@ -110,8 +112,8 @@ export const winXp: ThemeDefinition = {
     stop: { width: 9, height: 9, path: "M0 0h9v9H0z" },
   },
   themeSwitcher: {
-    option: `${option} border-[#aca899] bg-[#ffffff] hover:border-[#316ac5] hover:bg-[#e3ebf8]`,
-    optionActive: `${option} border-[#316ac5] bg-[#c1d2ee] font-bold`,
+    kind: `${kind} border-[#aca899] bg-[#ffffff] hover:border-[#316ac5] hover:bg-[#e3ebf8] active:bg-[#c1d2ee]`,
+    kindOpen: `${kind} border-[#316ac5] bg-[#c1d2ee] font-bold shadow-[inset_0_0_0_1px_#316ac5]`,
   },
   project: {
     title: "text-[18px] font-bold text-[#0b3d91] [font-family:'Trebuchet_MS',Tahoma,sans-serif]",

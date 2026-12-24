@@ -98,8 +98,8 @@ export const riscOs: ThemeDefinition = {
     ),
   },
   themeSwitcher: {
-    option: `border border-black bg-[#dddddd] text-black ${slab} hover:bg-[#eeeebb] ${focus}`,
-    optionActive: `border border-black bg-black text-white ${focus}`,
+    kind: `border border-black bg-[#dddddd] text-black ${slab} hover:bg-[#eeeebb] active:shadow-[inset_2px_2px_#777777,inset_-2px_-2px_#ffffff] ${focus}`,
+    kindOpen: `border border-black bg-black text-white ${focus}`,
   },
   project: {
     title: "text-[18px]",

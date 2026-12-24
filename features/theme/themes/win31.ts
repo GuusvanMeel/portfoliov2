@@ -79,8 +79,8 @@ export const win31: ThemeDefinition = {
     close: pixelGlyph("###########", "#.........#", "#.........#", "###########"),
   },
   themeSwitcher: {
-    option: `border border-black ${raised} ${focus} hover:bg-[#d0d0d0]`,
-    optionActive: `border border-black bg-[#000080] text-white ${focus} focus-visible:outline-white`,
+    kind: `border border-black ${raised} ${focus} hover:bg-[#d0d0d0] active:shadow-[inset_1px_1px_#808080,inset_2px_2px_#808080]`,
+    kindOpen: `border border-black bg-[#000080] text-white ${focus} focus-visible:outline-white`,
   },
   project: {
     title: "text-[18px] font-bold [font-family:Arial,sans-serif]",

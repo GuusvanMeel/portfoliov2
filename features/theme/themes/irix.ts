@@ -79,8 +79,8 @@ export const irix: ThemeDefinition = {
     close: { width: 12, height: 4, path: "M0 0h12v4H0zM1 1v2h10V1z", sharp: true },
   },
   themeSwitcher: {
-    option: `bg-[#c1c1c1] text-black ${raised} hover:bg-[#d4d4d4] ${focus}`,
-    optionActive: `bg-[#ffff99] text-black ${sunken} ${focus}`,
+    kind: `bg-[#c1c1c1] text-black ${raised} hover:bg-[#d4d4d4] active:bg-[#a9a9a9] active:shadow-[inset_1px_1px_#424242,inset_2px_2px_#808080,inset_-1px_-1px_#f2f2f2] ${focus}`,
+    kindOpen: `bg-[#ffff99] text-black ${sunken} ${focus}`,
   },
   project: {
     title: `text-[20px] ${slanted}`,

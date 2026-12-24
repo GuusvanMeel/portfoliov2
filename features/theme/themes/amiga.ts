@@ -100,8 +100,8 @@ export const amiga: ThemeDefinition = {
     ),
   },
   themeSwitcher: {
-    option: `${box} hover:border-[#f08000] ${focus}`,
-    optionActive: `border-2 border-[#f0f0f0] bg-[#f08000] text-[#000020] ${focus}`,
+    kind: `${box} hover:border-[#f08000] active:bg-[#f08000] active:text-[#000020] ${focus}`,
+    kindOpen: `border-2 border-[#f0f0f0] bg-[#f08000] text-[#000020] shadow-[inset_0_0_0_2px_#f0f0f0] ${focus}`,
   },
   project: {
     title: "text-[18px]",

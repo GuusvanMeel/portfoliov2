@@ -12,6 +12,7 @@ import {
   picturePosition,
   projectContent,
   servePictureFixtures,
+  slowDown,
 } from "../support/pictures";
 import type { SeedProjectRow } from "../../supabase/seed/projects";
 import { seedProjects } from "../support/testData";
@@ -89,6 +90,9 @@ beforeEach(() => {
   cy.viewport(1280, 720); // a project window fits completely
   servePictureFixtures();
 });
+
+// Also after a test that failed while the browser was slow.
+afterEach(() => slowDown(1));
 
 describe("Project versions", () => {
   it("shows the content of each version, chosen with the mouse", () => {
@@ -265,9 +269,12 @@ describe("Project versions", () => {
   it("loads no pictures of a version before it is chosen", () => {
     const start = performance.now();
 
+    // On a slow computer a picture was once counted twice.
+    slowDown(5);
     cy.visit("/");
     openProject(title);
     inProject('[data-cy="picture"][data-status="ready"]').should("have.length", 2);
+    slowDown(1);
     expectPictureRequests(2);
 
     tabToRow();
@@ -512,7 +519,7 @@ describe("Projects with many versions", () => {
     clickArrowToTheEnd(rowForward);
     tab(last).click({ scrollBehavior: false });
     openApp("theme-switcher");
-    for (const theme of ["classicMac", "macOSX", "Win7", "WinXP"]) {
+    for (const theme of ["classicMac", "macOSX", "Win7", "WinXP"] as const) {
       chooseTheme(theme);
       inMany(chosenTab).should("have.text", last);
       expectTabInView(many, last);

@@ -1,5 +1,5 @@
 import { pixelGlyph } from "@/features/theme/pixelGlyph";
-import type { GlyphName, MetricName, ThemeDefinition } from "@/features/theme/types";
+import type { Glyph, GlyphName, MetricName, ThemeDefinition } from "@/features/theme/types";
 
 // What several styles have in common. A style still decides everything itself: it takes a part from
 // here only when the original looks like that, and replaces what differs.
@@ -51,13 +51,28 @@ export const usualMetrics: Record<MetricName, string> = {
   "--version-page-padding": "8px",
 };
 
-type PictureGlyphs = Pick<
-  Record<GlyphName, ThemeDefinition["glyphs"][GlyphName]>,
-  "taskbarClose" | "previous" | "next" | "play" | "stop"
+type SharedGlyphs = Pick<
+  Record<GlyphName, Glyph>,
+  "taskbarClose" | "previous" | "next" | "play" | "stop" | "check"
 >;
 
+/** The mark of the chosen style in a menu, also for styles that draw all other symbols themselves. */
+export const pixelCheck = pixelGlyph(
+  ".......#",
+  "......##",
+  "#....##.",
+  "##..##..",
+  ".####...",
+  "..##....",
+);
+export const smoothCheck: Glyph = {
+  width: 11,
+  height: 9,
+  path: "M0 4.900L1.400 3.500 4 6.100 9.600 .500 11 1.900 4 8.900z",
+};
+
 /** For systems with bitmap letters. */
-export const pixelGlyphs: PictureGlyphs = {
+export const pixelGlyphs: SharedGlyphs = {
   taskbarClose: pixelGlyph(
     "##....##",
     ".##..##.",
@@ -71,10 +86,11 @@ export const pixelGlyphs: PictureGlyphs = {
   next: pixelGlyph("#...", "##..", "###.", "####", "###.", "##..", "#..."),
   play: pixelGlyph("#....", "##...", "###..", "####.", "#####", "####.", "###..", "##...", "#...."),
   stop: pixelGlyph("#######", "#######", "#######", "#######", "#######", "#######", "#######"),
+  check: pixelCheck,
 };
 
 /** For systems with smooth letters. */
-export const smoothGlyphs: PictureGlyphs = {
+export const smoothGlyphs: SharedGlyphs = {
   taskbarClose: {
     width: 9,
     height: 9,
@@ -84,6 +100,7 @@ export const smoothGlyphs: PictureGlyphs = {
   next: { width: 7, height: 10, path: "M1.300 0L0 1.300 3.700 5 0 8.700 1.300 10l5-5z" },
   play: { width: 9, height: 10, path: "M0 0l9 5-9 5z" },
   stop: { width: 9, height: 9, path: "M0 0h9v9H0z" },
+  check: smoothCheck,
 };
 
 /** Thin lines of 1 px in a box of 10 px, as in every system after 2010. */

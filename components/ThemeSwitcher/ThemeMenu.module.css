@@ -1,0 +1,68 @@
+/*
+ * Only the place of the menu. The browser gives a popover a look of its own, and a class of a style
+ * cannot change what is set here, so the look is on the panel inside it.
+ */
+.menu {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+
+  display: flex;
+  flex-direction: column;
+
+  background: none;
+  color: inherit;
+}
+
+.panel {
+  min-height: 0;
+  padding: var(--start-menu-padding);
+
+  display: flex;
+  flex-direction: column;
+}
+
+.list {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.option {
+  width: 100%;
+  padding: 3px 10px 3px 6px;
+  /* Lines keep their height in a list that scrolls. */
+  flex: none;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Every line has room for the mark, so the logos stay below each other. */
+.mark {
+  flex: none;
+  width: 12px;
+}
+
+/* The size of the smallest logos, so their pixels stay sharp. */
+.logo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.year {
+  margin-left: auto;
+  padding-left: 12px;
+}

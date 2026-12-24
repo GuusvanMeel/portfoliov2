@@ -48,8 +48,8 @@ export const ubuntu2404: ThemeDefinition = {
     maximize: { width: 8, height: 8, path: "M0 0h8v8H0zM1.200 1.200v5.600h5.600V1.200z" },
   },
   themeSwitcher: {
-    option: `${card} hover:bg-[#f2f2f2] ${focus}`,
-    optionActive: `rounded-[6px] border border-[#e95420] bg-[#fbe5dd] text-[#3d3d3d] shadow-[inset_0_0_0_1px_#e95420] ${focus}`,
+    kind: `${card} hover:bg-[#f2f2f2] active:bg-[#dedede] ${focus}`,
+    kindOpen: `rounded-[6px] border border-[#e95420] bg-[#fbe5dd] text-[#3d3d3d] shadow-[inset_0_0_0_1px_#e95420] ${focus}`,
   },
   project: {
     title: "text-[21px] font-bold",

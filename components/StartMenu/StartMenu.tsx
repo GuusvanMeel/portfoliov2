@@ -1,12 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import ThemeIcon from "@/components/ThemeIcon/ThemeIcon";
 import { messages } from "@/content/en";
-import { useStartMenu } from "@/features/desktop/useStartMenu";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
 import { menuApps } from "@/features/windows/appDefinitions";
 import type { MenuApp } from "@/features/windows/types";
+import { useMenu } from "@/hooks/useMenu";
 import styles from "./StartMenu.module.css";
 
 type StartMenuProps = {
@@ -18,10 +19,14 @@ const text = messages.taskbar;
 /** The GuusOS button with its menu. The menu follows the button, so Tab goes from one to the other. */
 export default function StartMenu({ onOpenApp }: Readonly<StartMenuProps>) {
   const { taskbar, startMenu } = useThemeDefinition().definition;
-  const { open, areaRef, buttonRef, toggle, close, closeAndReturn } = useStartMenu();
+  const [open, setOpen] = useState(false);
+  const { areaRef, buttonRef, onBlur, toggle, close, closeAndReturn } = useMenu({
+    open,
+    onOpenChange: setOpen,
+  });
 
   return (
-    <div className={styles.startArea} ref={areaRef}>
+    <div className={styles.startArea} ref={areaRef} onBlur={onBlur}>
       <button
         ref={buttonRef}
         type="button"

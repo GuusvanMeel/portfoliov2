@@ -89,8 +89,8 @@ export const fedora: ThemeDefinition = {
     },
   },
   themeSwitcher: {
-    option: `${card} hover:bg-[#f2f2f2] ${focus}`,
-    optionActive: `rounded-[10px] bg-[#dce9fa] text-[#2e2e2e] shadow-[inset_0_0_0_2px_#1c71d8] ${focus}`,
+    kind: `${card} hover:bg-[#f2f2f2] active:bg-[#dedede] ${focus}`,
+    kindOpen: `rounded-[10px] bg-[#dce9fa] text-[#2e2e2e] shadow-[inset_0_0_0_2px_#1c71d8] ${focus}`,
   },
   project: {
     title: "text-[21px] font-bold",

@@ -91,8 +91,8 @@ export const macYosemite: ThemeDefinition = {
     },
   },
   themeSwitcher: {
-    option: `rounded-[5px] border border-[#cfcfcf] bg-white text-black hover:border-[#7fb0ee] ${focus}`,
-    optionActive: `rounded-[5px] border border-[#1459bd] bg-[#1a68d6] text-white ${focus}`,
+    kind: `rounded-[5px] border border-[#cfcfcf] bg-white text-black hover:border-[#7fb0ee] active:bg-[#d3e2f6] ${focus}`,
+    kindOpen: `rounded-[5px] border border-[#1459bd] bg-[#1a68d6] text-white ${focus}`,
   },
   project: {
     title: "text-[20px] font-light text-black",

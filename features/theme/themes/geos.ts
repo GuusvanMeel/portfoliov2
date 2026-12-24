@@ -85,8 +85,8 @@ export const geos: ThemeDefinition = {
     close: pixelGlyph("########", "########", "########", "########"),
   },
   themeSwitcher: {
-    option: `${box} hover:border-[#4f44d8] ${focus}`,
-    optionActive: `border-2 border-[#575753] bg-[#4a4a46] text-[#efe9e7] ${focus}`,
+    kind: `${box} hover:border-[#4f44d8] active:bg-[#4a4a46] active:text-[#efe9e7] ${focus}`,
+    kindOpen: `border-2 border-[#575753] bg-[#4a4a46] text-[#efe9e7] ${focus}`,
   },
   project: {
     title: "text-[22px]",

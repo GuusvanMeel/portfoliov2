@@ -152,9 +152,11 @@ The schedule only runs from the `master` branch.
 
 ## Credits
 
-The start logos of Windows 98, Windows XP and Mac OS 8 are the originals and belong to their owners. All other
-icons, the scrollbar arrows and all symbols on buttons were drawn for this project. So were the wallpapers, except
-that of Windows XP. Start marks that look like the mark of a system were drawn again to recall it. The names and marks
+The start logos of Windows 98, Windows XP and Mac OS 8 are the originals and belong to their owners. So is the flag on
+the Windows button of the theme switcher: it is the logo of Windows XP with an outline. The apple, the penguin and the
+picture of Various on the other three buttons were drawn for this project; that picture is made of the start marks of
+ChromeOS, Amiga, NeXTSTEP and BeOS, which were drawn for this project too. All other icons, the scrollbar arrows and all
+symbols on buttons were drawn for this project. So were the wallpapers, except that of Windows XP. Start marks that look like the mark of a system were drawn again to recall it. The names and marks
 of the systems are trademarks of their owners, who have nothing to do with this site.
 
 - Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>

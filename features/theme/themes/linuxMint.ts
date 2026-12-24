@@ -85,8 +85,8 @@ export const linuxMint: ThemeDefinition = {
     },
   },
   themeSwitcher: {
-    option: `${field} hover:border-[#2f8f4a] ${focus}`,
-    optionActive: `rounded-[5px] border border-[#1d6632] bg-[#247a3c] text-white ${focus}`,
+    kind: `${field} hover:border-[#2f8f4a] active:bg-[#d3e8d9] ${focus}`,
+    kindOpen: `rounded-[5px] border border-[#1d6632] bg-[#247a3c] text-white ${focus}`,
   },
   project: {
     title: "text-[20px] font-bold",

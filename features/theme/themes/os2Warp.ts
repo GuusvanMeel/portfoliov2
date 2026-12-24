@@ -97,8 +97,8 @@ export const os2Warp: ThemeDefinition = {
     ),
   },
   themeSwitcher: {
-    option: `border border-[#404040] ${raised} hover:bg-[#dadada] ${focus}`,
-    optionActive: `border border-[#404040] bg-[#2800aa] text-white ${focus} focus-visible:outline-white`,
+    kind: `border border-[#404040] ${raised} hover:bg-[#dadada] active:shadow-[inset_1px_1px_#828282,inset_-1px_-1px_#ffffff] ${focus}`,
+    kindOpen: `border border-[#404040] bg-[#2800aa] text-white ${focus} focus-visible:outline-white`,
   },
   project: {
     title: "text-[19px] font-bold",

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
 import { cleanup, render } from "vitest-browser-react";
@@ -23,23 +23,29 @@ function Content() {
   return <p data-testid="content">Content</p>;
 }
 
+const contentOf = (height: number) => <div data-testid="block" style={{ height }} />;
+
 const startPlace: StartPlace = { from: "left", share: 0.25 };
 
 function Harness({
   initial,
   width = 300,
+  height = 200,
   place = startPlace,
+  children = <Content />,
 }: {
   initial?: Position;
   width?: number;
+  height?: number | "auto";
   place?: StartPlace;
+  children?: ReactNode;
 }) {
   const [position, setPosition] = useState(initial);
 
   return (
     <DraggableWindow
       width={width}
-      height={200}
+      height={height}
       zIndex={5}
       position={position}
       startPlace={place}
@@ -50,7 +56,7 @@ function Harness({
       }}
     >
       <WindowFrame title="Test window" onClose={onClose} onMinimize={onMinimize}>
-        <Content />
+        {children}
       </WindowFrame>
     </DraggableWindow>
   );
@@ -59,7 +65,13 @@ function Harness({
 async function show({
   theme = "WinXP",
   initial = start,
-}: { theme?: ThemeName; initial?: Position | null } = {}) {
+  ...options
+}: {
+  theme?: ThemeName;
+  initial?: Position | null;
+  height?: number | "auto";
+  children?: ReactNode;
+} = {}) {
   const screen = await render(
     <ThemeProvider initialTheme={theme} hasThemeCookie>
       <div
@@ -69,7 +81,7 @@ async function show({
           ...{ position: "fixed", top: 0, left: 0, width: 800, height: 600 },
         }}
       >
-        <Harness initial={initial ?? undefined} />
+        <Harness initial={initial ?? undefined} {...options} />
       </div>
     </ThemeProvider>,
   );
@@ -339,6 +351,51 @@ describe("the end of a drag", () => {
     await moveBy(80, 80);
     await release();
     expect(onMove).not.toHaveBeenCalled();
+  });
+});
+
+describe("a window as high as its content", () => {
+  /** The height of everything but the content, measured in a window with a known content. */
+  const block = () => find('[data-testid="block"]')!;
+  const around = () => windowElement().offsetHeight - block().offsetHeight;
+
+  test("is as high as its content, also when that is low", async () => {
+    await show({ height: "auto", children: contentOf(60) });
+
+    const { bottom } = windowElement().getBoundingClientRect();
+    expect(block().offsetHeight).toBe(60);
+    expect(windowElement().offsetHeight).toBeLessThan(150);
+    expect(block().getBoundingClientRect().bottom).toBeLessThanOrEqual(bottom);
+    expect(bottom - block().getBoundingClientRect().bottom).toBeLessThan(20);
+  });
+
+  test("follows content that changes", async () => {
+    await show({ height: "auto", children: contentOf(60) });
+    const extra = around();
+
+    block().style.height = "240px";
+    await nextFrame();
+    expect(windowElement().offsetHeight).toBe(240 + extra);
+  });
+
+  test("has an outline of its real size while it is dragged", async () => {
+    await show({ theme: "Win98", height: "auto", children: contentOf(60) });
+    await press();
+    await moveBy(200, 150);
+
+    expect(ghost()!.offsetWidth).toBe(windowElement().offsetWidth);
+    expect(ghost()!.offsetHeight).toBe(windowElement().offsetHeight);
+  });
+
+  test("keeps the limits at the edges", async () => {
+    await show({ height: "auto", children: contentOf(60) });
+    await press();
+    await moveBy(-600, 900);
+    await release();
+
+    const { x, y } = positionOf(windowElement());
+    expect(x).toBe(-150);
+    expect(y).toBe(600 - windowElement().offsetHeight);
   });
 });
 

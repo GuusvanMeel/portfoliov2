@@ -57,7 +57,7 @@ export const win2000: ThemeDefinition = {
     scrollbar:
       "[&::-webkit-scrollbar]:w-[16px] [&::-webkit-scrollbar-track]:bg-[conic-gradient(#ffffff_25%,#d4d0c8_0_50%,#ffffff_0_75%,#d4d0c8_0)] [&::-webkit-scrollbar-track]:bg-size-[2px_2px] [&::-webkit-scrollbar-thumb]:bg-[#d4d0c8] [&::-webkit-scrollbar-thumb]:shadow-[inset_-1px_-1px_#404040,inset_-2px_-2px_#808080,inset_2px_2px_#ffffff] [&::-webkit-scrollbar-button:single-button]:block [&::-webkit-scrollbar-button:single-button]:h-[16px] [&::-webkit-scrollbar-button:single-button]:bg-[#d4d0c8] [&::-webkit-scrollbar-button:single-button]:shadow-[inset_-1px_-1px_#404040,inset_-2px_-2px_#808080,inset_2px_2px_#ffffff] [&::-webkit-scrollbar-button:single-button:vertical:decrement]:bg-[url('/scrollbars/Win98/up.svg')] [&::-webkit-scrollbar-button:single-button:vertical:increment]:bg-[url('/scrollbars/Win98/down.svg')] supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-color:#808080_#e8e6e0]",
   },
-  themeSwitcher: { option: button, optionActive: `${pressedIn} ${focus}` },
+  themeSwitcher: { kind: `${button} hover:bg-[#dfdcd6]`, kindOpen: `${pressedIn} ${focus}` },
   project: {
     title: "text-[18px] font-bold",
     label: "font-bold",

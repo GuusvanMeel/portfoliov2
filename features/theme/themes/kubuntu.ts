@@ -82,8 +82,8 @@ export const kubuntu: ThemeDefinition = {
     },
   },
   themeSwitcher: {
-    option: `${view} hover:border-[#3daee9] hover:bg-[#e3f3fb] ${focus}`,
-    optionActive: `rounded-[3px] border border-[#3daee9] bg-[#b5dff4] text-[#232629] ${focus}`,
+    kind: `${view} hover:border-[#3daee9] hover:bg-[#e3f3fb] active:bg-[#c3e4f6] ${focus}`,
+    kindOpen: `rounded-[3px] border border-[#1d7fb5] bg-[#b5dff4] text-[#232629] shadow-[inset_0_0_0_1px_#1d7fb5] ${focus}`,
   },
   project: {
     title: "text-[20px] text-[#232629]",

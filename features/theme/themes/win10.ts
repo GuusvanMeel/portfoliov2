@@ -78,8 +78,8 @@ export const win10: ThemeDefinition = {
   },
   glyphs: { ...smoothGlyphs, ...thinWindowGlyphs },
   themeSwitcher: {
-    option: `border-2 border-transparent bg-[#f2f2f2] text-black hover:border-[#a6a6a6] ${focus}`,
-    optionActive: `border-2 border-[#0078d7] bg-[#cce8ff] text-black ${focus}`,
+    kind: `border-2 border-transparent bg-[#f2f2f2] text-black hover:border-[#a6a6a6] active:bg-[#cccccc] ${focus}`,
+    kindOpen: `border-2 border-[#0078d7] bg-[#cce8ff] text-black shadow-[inset_0_0_0_1px_#0078d7] ${focus}`,
   },
   project: {
     title: "text-[21px] font-semibold text-black",

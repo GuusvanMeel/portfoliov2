@@ -93,8 +93,8 @@ export const chromeOs: ThemeDefinition = {
     },
   },
   themeSwitcher: {
-    option: `${card} hover:bg-[#e3eaf4] ${focus}`,
-    optionActive: `rounded-[12px] bg-[#c2dbff] text-[#062e6f] shadow-[inset_0_0_0_2px_#0b57d0] ${focus}`,
+    kind: `${card} hover:bg-[#e3eaf4] active:bg-[#cfdbec] ${focus}`,
+    kindOpen: `rounded-[12px] bg-[#c2dbff] text-[#062e6f] shadow-[inset_0_0_0_2px_#0b57d0] ${focus}`,
   },
   project: {
     title: "text-[21px] text-[#1f1f1f]",

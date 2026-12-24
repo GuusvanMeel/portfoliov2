@@ -92,8 +92,8 @@ export const win1: ThemeDefinition = {
     ),
   },
   themeSwitcher: {
-    option: `${box} ${focus} hover:bg-[#ffff55]`,
-    optionActive: `border border-black bg-[#5555ff] text-white ${focus}`,
+    kind: `${box} ${focus} hover:bg-[#ffff55] active:bg-black active:text-white`,
+    kindOpen: `border border-black bg-[#5555ff] text-white ${focus}`,
   },
   project: {
     title: "text-[17px]",

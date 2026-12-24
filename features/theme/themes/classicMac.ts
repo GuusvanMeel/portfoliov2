@@ -1,4 +1,5 @@
 import { pixelGlyph } from "@/features/theme/pixelGlyph";
+import { pixelCheck } from "@/features/theme/themes/shared";
 import type { ThemeDefinition } from "@/features/theme/types";
 
 // Reference sheet: docs/style-core.md, "Mac OS 8".
@@ -91,6 +92,7 @@ export const classicMac: ThemeDefinition = {
       "[&::-webkit-scrollbar]:w-[16px] [&::-webkit-scrollbar-track]:border-l [&::-webkit-scrollbar-track]:border-l-black [&::-webkit-scrollbar-track]:bg-[#aaaaaa] [&::-webkit-scrollbar-track]:shadow-[inset_2px_2px_#888888] [&::-webkit-scrollbar-thumb]:border [&::-webkit-scrollbar-thumb]:border-black [&::-webkit-scrollbar-thumb]:bg-[#9999ff] [&::-webkit-scrollbar-thumb]:bg-[url('/scrollbars/classicMac/grip.svg')] [&::-webkit-scrollbar-thumb]:bg-center [&::-webkit-scrollbar-thumb]:bg-no-repeat [&::-webkit-scrollbar-thumb]:shadow-[inset_1px_1px_#ccccff,inset_-1px_-1px_#6666cc] [&::-webkit-scrollbar-button:single-button]:block [&::-webkit-scrollbar-button:single-button]:h-[16px] [&::-webkit-scrollbar-button:single-button:vertical:decrement]:bg-[url('/scrollbars/classicMac/up.svg')] [&::-webkit-scrollbar-button:single-button:vertical:increment]:bg-[url('/scrollbars/classicMac/down.svg')] supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-color:#9999ff_#aaaaaa]",
   },
   glyphs: {
+    check: pixelCheck,
     minimize: pixelGlyph("###########", "...........", "###########"),
     maximize: pixelGlyph("#######", "#.....#", "#.....#", "#.....#", "#.....#", "#######"),
     // The close box of Mac OS 8 is empty.
@@ -140,8 +142,8 @@ export const classicMac: ThemeDefinition = {
     stop: pixelGlyph("#######", "#######", "#######", "#######", "#######", "#######", "#######"),
   },
   themeSwitcher: {
-    option: button,
-    optionActive:
+    kind: `${button} hover:bg-[#cccccc]`,
+    kindOpen:
       "rounded-[4px] border border-black bg-[#666666] text-white shadow-[inset_-1px_-1px_#888888,inset_-2px_-2px_#777777,inset_1px_1px_#444444,inset_2px_2px_#555555] focus-visible:outline-2 focus-visible:outline-[#333399] focus-visible:outline-offset-1",
   },
   project: {

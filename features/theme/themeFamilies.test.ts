@@ -6,8 +6,13 @@ import { themeFamilies } from "@/features/theme/types";
 
 describe("themeGroups", () => {
   test("has every family once, each with styles", () => {
+    expect(themeFamilies).toEqual(["windows", "macintosh", "linux", "other"]);
     expect(themeGroups.map(({ family }) => family)).toEqual([...themeFamilies]);
     for (const { family, names } of themeGroups) expect(names, family).not.toEqual([]);
+  });
+
+  test("has a logo of its own for every family", () => {
+    expect(new Set(themeGroups.map(({ logo }) => logo)).size).toBe(themeFamilies.length);
   });
 
   test("has every style in exactly one group", () => {

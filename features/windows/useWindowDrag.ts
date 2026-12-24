@@ -15,9 +15,12 @@ function isGrabArea(target: EventTarget) {
   );
 }
 
-/** Dragging a window by its title bar. `dragPosition` is null when the window is not dragged. */
+/** Where a dragged window would be when it is released, and its size. */
+type DragBox = Position & { width: number; height: number };
+
+/** Dragging a window by its title bar. `dragBox` is null when the window is not dragged. */
 export function useWindowDrag({ position, onDragEnd }: WindowDragOptions) {
-  const [dragPosition, setDragPosition] = useState<Position | null>(null);
+  const [dragBox, setDragBox] = useState<DragBox | null>(null);
   const activeDrag = useRef<AbortController | null>(null);
 
   useEffect(() => () => activeDrag.current?.abort(), []);
@@ -35,13 +38,15 @@ export function useWindowDrag({ position, onDragEnd }: WindowDragOptions) {
     let wanted: Position | null = null;
 
     const showGhost = () => {
-      if (wanted) setDragPosition(clampToLayer(wanted, element));
+      if (!wanted) return;
+      const { offsetWidth: width, offsetHeight: height } = element;
+      setDragBox({ ...clampToLayer(wanted, element), width, height });
     };
 
     const end = () => {
       listeners.abort();
       if (!wanted) return;
-      setDragPosition(null);
+      setDragBox(null);
       onDragEnd(clampToLayer(wanted, element));
     };
 
@@ -70,5 +75,5 @@ export function useWindowDrag({ position, onDragEnd }: WindowDragOptions) {
     window.addEventListener("resize", showGhost, options);
   }
 
-  return { dragPosition, onPointerDown };
+  return { dragBox, onPointerDown };
 }
