@@ -231,6 +231,20 @@ Sizes are the pixels of the original at 100%.
 - **Different on purpose**: inactive title bars and window entries are darker for contrast; descriptions are
   13 px; the menu has one column, because there are four items.
 
+### Windows 7
+
+- **Version**: Windows 7, Aero in the standard blue.
+- **Recognisable by**: glass windows with round corners, a white inner line and a soft shadow; a dark title
+  with a white glow; title buttons that hang from the top edge, with a wide red close button; a 40 px dark
+  glass bar with large icons and a round start button without text; buttons in two shades of grey that turn
+  light blue on hover; a white content area with dark blue headings; a menu with a glass edge.
+- **Letter**: Segoe UI 12 px, or Tahoma when it is not installed.
+- **Sources**: [7.css](https://github.com/khang-nd/7.css) for buttons, fields and scrollbars. Glass, bar and
+  menu were matched by eye.
+- **Different on purpose**: the glass is not transparent, so titles stay readable on every wallpaper; the
+  bar shows the names of the windows, as in the setting "Never combine"; the wallpaper and all icons were
+  drawn for this project, with a G on the start button; the menu has one column, because there are four items.
+
 ### Classic Mac OS
 
 - **Version**: Mac OS 8 with the Platinum look.

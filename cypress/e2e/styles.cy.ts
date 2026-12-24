@@ -15,6 +15,7 @@ type Arrangement = {
 const originals: Record<ThemeName, Arrangement> = {
   Win98: { bar: "bottom", closeButton: "right", title: "left" },
   WinXP: { bar: "bottom", closeButton: "right", title: "left" },
+  Win7: { bar: "bottom", closeButton: "right", title: "left" },
   classicMac: { bar: "top", closeButton: "left", title: "middle" },
 };
 

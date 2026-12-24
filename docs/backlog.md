@@ -24,6 +24,10 @@ Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); 
 Spec 006 (project layouts and pictures) resolves F-13 (#51); see `specs/006-project-pictures/`. It is
 built on `Development`; the release needs a change of the live database first.
 
+Spec 007 (style core) is built on the branch `007-style-core`: `docs/style-core.md` describes every part of a
+theme, and the three themes follow their originals more closely. It does the active and inactive title bars
+of #11; see `specs/007-style-core/`. The numbers in the list below were given before this spec.
+
 ## Recommended spec order
 
 1. ~~**003 Theme and preferences in cookies** — #20, #22.~~ Done in spec 003; later specs that add

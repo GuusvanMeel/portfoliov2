@@ -1,7 +1,7 @@
 # GuusOS
 
 The developer portfolio of Guus van Meel, built as a retro desktop operating system. Visitors switch
-between Windows 98, Windows XP and classic Mac OS; projects appear as `.exe` icons on
+between Windows 98, Windows XP, Windows 7 and classic Mac OS; projects appear as `.exe` icons on
 the desktop and open in draggable windows. A protected admin area manages the projects.
 
 Live: <https://portfoliov2-brown-theta.vercel.app>
@@ -38,12 +38,11 @@ specs/               Spec Kit specifications
 docs/backlog.md      backlog and planned specs
 ```
 
-Adding a theme only needs a name in `features/theme/themeNames.ts`, a definition in
-`features/theme/themes/` and five icons in `public/icons/<theme>/`: `TaskbarLogo.png`,
-`ThemeSwitcher.png`, `About.png`, `Contact.png` and `Login.png`. Each is a PNG of at least 32 × 32
-pixels and at most 30 KB; a test checks this. The definition also styles the picture controls of a
-project (`project.pictureBar`); their text needs a contrast of at least 4.5:1. The rules behind this structure are in
-`.specify/memory/constitution.md`.
+[docs/style-core.md](docs/style-core.md) describes everything a theme provides (every bar, button, field,
+symbol, icon and size), the steps to add one, and a reference sheet of each original system. A test keeps
+it equal to the theme definitions. Adding a theme needs a name in `features/theme/themeNames.ts`, a
+definition in `features/theme/themes/` and its icons; no component changes. The rules behind this
+structure are in `.specify/memory/constitution.md`.
 
 ## Getting started
 
@@ -145,8 +144,16 @@ The schedule only runs from the `master` branch.
 
 ## Credits
 
-The icons are the originals of each operating system and belong to their owners.
+Most icons are the originals of each operating system and belong to their owners. The program icons
+(`Project.png`), all icons of Windows 7, the scrollbar arrows and all symbols on buttons were drawn for this project.
 
 - Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>
 - Classic Mac OS: © Apple, from
   [robbiebyrd/classicy](https://github.com/robbiebyrd/classicy/tree/a8d0744d3d070c8b4a89fa8c5f86c8542e593c0e)
+
+Fonts, with their licences next to the files in `public/fonts/`:
+
+- MS Sans Serif and MS Sans Serif Bold by "lou", [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/),
+  as converted by [98.css](https://github.com/jdan/98.css)
+- ChicagoFLF by Robin Casady, public domain, as converted by
+  [system.css](https://github.com/sakofchit/system.css)
