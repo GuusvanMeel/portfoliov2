@@ -38,6 +38,9 @@ Spec 009 (more styles) is built on the branch `009-more-os-styles`: 27 more real
 ChromeOS, and a theme switcher with groups and years. It does the Windows versions of #11 and takes over item 10
 below; Netscape was a browser and is left out. See `specs/009-more-os-styles/`.
 
+Four requests of the maintainer were added on 2026-12-24: `R-1` … `R-4`, under "Requests of the maintainer". They
+are not on GitHub yet and not in the counts above.
+
 ## Recommended spec order
 
 1. ~~**003 Theme and preferences in cookies** — #20, #22.~~ Done in spec 003; later specs that add
@@ -59,6 +62,10 @@ below; Netscape was a browser and is left out. See `specs/009-more-os-styles/`.
 13. **014 Space marine pinball** — #12.
 14. **Tech debt, any time** — F-2 (#42), F-8 (#48), F-11, F-14 (#52), F-16.
 15. **Needs a decision first** — #24.
+16. **Same size in every style** — R-1. Small, any time.
+17. **Modular admin panel** — R-2. Before R-3 and R-4, so those are built as modules from the start.
+18. **Picture upload and library** — R-3. After R-2.
+19. **Visitor statistics** — R-4. After R-2; needs a decision about privacy first.
 
 ## Items
 
@@ -182,6 +189,68 @@ below; Netscape was a browser and is left out. See `specs/009-more-os-styles/`.
   local scoreboard
 - Depends on: –
 - Source: GitHub #12 · Suggested spec: 014
+
+## Requests of the maintainer (2026-12-24)
+
+The priorities are a proposal. None of these has a GitHub issue yet; see rows 30–33 below.
+
+### R-1 Project `.exe` files have the same size in every style
+
+- Type: bug · Priority: medium · Status: not started
+- Done: –
+- Remaining: the size of a project on the desktop changes a little with the style. `--desktop-icon-size` is 48 px in
+  most styles, 52 px in ChromeOS and 56 px in Fedora, Mac OS X and Mac OS X Yosemite, and the styles that build on
+  those. Use one size for all styles, and check that the name below the icon does not change the size either
+- To decide: whether the opened project window is meant too. Its outside is 818 × 628 px in every style, but the title
+  bar and borders differ, so the space for the project differs. Making that equal goes against rule 9 of
+  `docs/style-core.md` (windows have the sizes of the original)
+- Depends on: –
+- Source: maintainer, 2026-12-24 · Suggested spec: –
+
+### R-2 Modular admin panel that can be used in another portfolio
+
+- Type: enhancement · Priority: high · Status: not started
+- Done: groundwork only — the admin check, the project logic and the picture logic are in their own folders under
+  `features/`, and the admin panel does not use the themes
+- Remaining:
+  - the whole admin panel can be taken to another portfolio without changing its code; what differs per site (name,
+    links, texts, picture places, admin addresses, database) is configuration
+  - every part (projects, pictures, statistics) is a module that can be left out without breaking the others
+  - the admin panel does not depend on the desktop, and the desktop not on the admin panel; a check guards this
+  - a short guide: what to copy, which settings and which database changes are needed
+- To decide: how it is shared — a folder to copy, or a package with its own versions
+- Depends on: –; R-3 and R-4 follow its structure
+- Source: maintainer, 2026-12-24 · Suggested spec: –
+
+### R-3 Upload pictures and GIFs in the admin panel, and choose from all stored pictures
+
+- Type: feature · Priority: high · Status: not started
+- Done: a project version can have several pictures and GIFs, but only by typing their address (spec 006, which left
+  uploading out)
+- Remaining:
+  - upload pictures and GIFs from the project form to a Supabase storage bucket
+  - an overview of all stored pictures, to choose from in the project form instead of typing an address
+  - limits on file type and size, checked on the server; only admins can upload
+- Note: the code only uses a bucket for desktop icons (`DesktopIcons`). The project pictures in the test seed are on
+  Cloudinary, and only Cloudinary pictures are made smaller (`features/images/imageUrls.ts`). Check where the live
+  pictures are, whether they have to move, and how large GIFs in the bucket stay fast
+- To decide: whether pictures can also be deleted there, and what happens when a project still uses one
+- Depends on: R-2
+- Source: maintainer, 2026-12-24 · Suggested spec: –
+
+### R-4 Visitor statistics in the admin panel
+
+- Type: feature · Priority: medium · Status: not started
+- Done: –
+- Remaining:
+  - the number of visitors per day, week and month
+  - how long they stayed
+  - possibly what they did, for example which projects, apps and styles they opened
+  - visits of the admin and of the tests are not counted
+- To decide: an own table in Supabase or an existing analytics service; what is stored about a visitor and for how
+  long, and whether that needs consent (GDPR); whether "what they did" is part of the first version
+- Depends on: R-2
+- Source: maintainer, 2026-12-24 · Suggested spec: –
 
 ## Follow-ups from spec 001
 
@@ -349,6 +418,10 @@ Nothing is applied until each row is approved (FR-023b).
 | 27  | F-13 → #51 | create issue (`enhancement`, `question`, `priority: low`)                                                                                                                                                                                                                                                    | follow-up                               | ✅                                   |
 | 28  | F-14 → #52 | create issue (`enhancement`, `priority: medium`)                                                                                                                                                                                                                                                             | follow-up                               | ✅                                   |
 | 29  | F-15 → #53 | create issue (`enhancement`, `priority: low`)                                                                                                                                                                                                                                                                | follow-up                               | ✅                                   |
+| 30  | R-1        | create issue (`bug`, `priority: medium`)                                                                                                                                                                                                                                                                     | request of the maintainer               | ☐                                    |
+| 31  | R-2        | create issue (`enhancement`, `priority: high`)                                                                                                                                                                                                                                                               | request of the maintainer               | ☐                                    |
+| 32  | R-3        | create issue (`enhancement`, `priority: high`)                                                                                                                                                                                                                                                               | request of the maintainer               | ☐                                    |
+| 33  | R-4        | create issue (`enhancement`, `question`, `priority: medium`)                                                                                                                                                                                                                                                 | request of the maintainer               | ☐                                    |
 
 New issues get a link back to this file.
 

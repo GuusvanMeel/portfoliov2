@@ -128,7 +128,8 @@ The pipeline uses the same test database with its own passwords, so do not run C
 those two branches. A newer push cancels a run that is still going for the same pull request or
 branch.
 
-1. **Lint, typecheck and build**: ESLint, TypeScript, Vitest with coverage, `next build`
+1. **Lint, typecheck and build**: `npm audit` (production dependencies, high and critical), Prettier,
+   ESLint, TypeScript, Vitest with coverage, `next build`
 2. **End-to-End**: coverage build, the full Cypress suite, coverage report, videos and screenshots
 3. **Lighthouse**: Lighthouse CI, at the same time as End-to-End; it only reads from the test
    database. Accessibility must be at least 0.90

@@ -1,6 +1,7 @@
 import Desktop from "@/components/Desktop/Desktop";
 import { getVisibleProjects } from "@/features/projects/actions";
 import { messages } from "@/content/en";
+import { Analytics } from "@vercel/analytics/next";
 
 const intro = messages.site.intro;
 
@@ -18,6 +19,7 @@ export default async function Home() {
       </section>
 
       <Desktop projects={projects} />
+      <Analytics />
     </main>
   );
 }

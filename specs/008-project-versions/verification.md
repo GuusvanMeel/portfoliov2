@@ -108,9 +108,12 @@ the maintainer's computer against the test database, median of three runs, for t
 
 | Page     | Baseline (pipeline)  | Live version, here   | New version, here    | New version, pipeline |
 | -------- | -------------------- | -------------------- | -------------------- | --------------------- |
-| `/`      | 98 / 100 / 100 / 100 | 98 / 100 / 100 / 100 | 98 / 100 / 100 / 100 | after the push        |
-| `/login` | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66 | after the push        |
-| `/admin` | 100 / 96 / 100 / 69  | 100 / 96 / 100 / 69  | 100 / 96 / 100 / 69  | after the push        |
+| `/`      | 98 / 100 / 100 / 100 | 98 / 100 / 100 / 100 | 98 / 100 / 100 / 100 | 98 / 100 / 100 / 100  |
+| `/login` | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66  |
+| `/admin` | 100 / 96 / 100 / 69  | 100 / 96 / 100 / 69  | 100 / 96 / 100 / 69  | 100 / 96 / 100 / 69   |
+
+The pipeline of the push to `Development` (run 51614092841, commit 1903336) is green: 584 component and server tests,
+114/114 Cypress tests, and exactly the baseline on all three pages (SC-008).
 
 ## Manual quickstart scenarios
 
@@ -123,4 +126,5 @@ the maintainer's computer against the test database, median of three runs, for t
 
 ## Release
 
-Nothing done yet. The live database has not been touched.
+Pushed to `Development` as one commit (1903336) on 2026-12-24, with a green pipeline. The live database has not been
+touched, and nothing is merged into `master` yet.
