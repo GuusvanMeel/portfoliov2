@@ -118,7 +118,7 @@ The code for this story comes from the window manager position (T004–T012) and
 - [X] T040 [P] Add dragging to the Cypress row of the test table in `README.md`
 - [X] T041 Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test:components`, then `npm run build:test` with the full Cypress suite; all pass; record the numbers in `specs/004-window-dragging/verification.md`
 - [X] T042 Walk through the ten manual scenarios in `specs/004-window-dragging/quickstart.md` and note each result in `specs/004-window-dragging/verification.md`; leave feel (smoothness, outline visibility per theme) to the maintainer and say which scenarios they still have to try
-- [ ] T043 Commit in small batches, get the maintainer's approval, push once and open a pull request to `Development`; the full pipeline in `.github/workflows/main.yml` is green
+- [X] T043 Commit in small batches, get the maintainer's approval, push once and open a pull request to `Development`; the full pipeline in `.github/workflows/main.yml` is green
 - [X] T044 Compare the Lighthouse scores of that run with the baseline from T002 in `specs/004-window-dragging/verification.md`; no category is lower
 - [ ] T045 After the merge, and with the maintainer's approval of the text, comment on and close issues #23 and #47, and set the status in `specs/004-window-dragging/spec.md` to Implemented
 
