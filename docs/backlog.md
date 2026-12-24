@@ -45,8 +45,8 @@ with a menu of its styles; see `specs/010-theme-switcher-families/`. It came fro
 Spec 011 (search visibility) is built on `Development`: search engines can read the text of every visible project, a shared
 link has a real picture, private pages stay out of the results, and an unknown address shows an error window. The visitor
 counter without cookies stays, and is guarded by tests. The maintainer's own steps are in `docs/search-engines.md`; see
-`specs/011-search-visibility/`. Still open: the LinkedIn address in `publicProfiles` of `config/site.ts`, and whether the unused
-`public/profilepic.jpg` is kept for About Me (#16).
+`specs/011-search-visibility/`. `public/profilepic.jpg` is not used now and
+stays, by decision of the maintainer: it can be used for About Me (#16).
 
 Four requests of the maintainer were added on 2026-12-24: `R-1` … `R-4`, under "Requests of the maintainer". They
 are not on GitHub yet and not in the counts above.

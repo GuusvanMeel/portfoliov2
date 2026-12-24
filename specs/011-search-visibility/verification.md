@@ -11,7 +11,7 @@ Date: 2026-12-24. Local, production build, test database.
 | Production build                           | pass                                                          |
 | Cypress, complete, on the production build | 145 of 145 pass                                               |
 | Lighthouse                                 | no score lower (see below)                                    |
-| CI pipeline | run 51658685294 (fb38472) failed in the typecheck, before the tests: see "Found on the way" |
+| CI pipeline | run 51659151765 (2d6eee3): all green, 946 and 145 tests pass, Lighthouse scores equal to before. The run before it failed in the typecheck: see "Found on the way" |
 
 The files that only read ran side by side after one reset, with a temporary support file without the reset. With the normal
 support file they may not: every run resets the database first, and two resets at the same moment give every project twice.
@@ -92,6 +92,5 @@ Read from the answers of the server and in a real browser, by scripts and with s
 
 ## Still open
 
-- The LinkedIn address (T013): only GitHub is named until the maintainer gives it.
-- `public/profilepic.jpg` (T027) is not used any more, and stays until the maintainer decides.
+- Answered by the maintainer: the LinkedIn address is in `config/site.ts`, and `public/profilepic.jpg` stays (T013, T027).
 - After the release: the last part of `quickstart.md`, by the maintainer.

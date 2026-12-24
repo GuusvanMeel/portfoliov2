@@ -24,7 +24,10 @@ describe("the information about the person", () => {
   });
 
   test("has only complete addresses as profiles", () => {
-    expect(publicProfiles).toContain("https://github.com/GuusvanMeel");
+    expect(publicProfiles).toEqual([
+      "https://github.com/GuusvanMeel",
+      "https://www.linkedin.com/in/guus-van-meel-506492170/",
+    ]);
     for (const profile of publicProfiles) expect(new URL(profile).protocol).toBe("https:");
   });
 
