@@ -199,6 +199,60 @@ describe("Start menu", () => {
     });
   });
 
+  describe("icons", () => {
+    const iconAddress = ($icon: JQuery<HTMLElement>) => $icon.attr("src") ?? "";
+
+    it("shows a loaded icon for every item in every theme", () => {
+      const start = performance.now();
+      const addresses: string[] = [];
+
+      themes.forEach((theme) => {
+        chooseTheme(theme);
+        startButton().click();
+        cy.get('[data-cy="start-menu-item"] [data-cy="theme-icon"]').should("have.length", 4);
+        cy.get('[data-cy="start-button"], [data-cy="start-menu-item"]')
+          .find('[data-cy="theme-icon"]')
+          .should(($icons) => {
+            expect($icons).to.have.length(5);
+            for (const icon of $icons as JQuery<HTMLImageElement>) {
+              expect(icon.naturalWidth, `${theme} ${icon.dataset.icon}`).to.be.greaterThan(0);
+            }
+          })
+          .each(($icon) => {
+            addresses.push(iconAddress($icon));
+          });
+        startButton().click();
+      });
+
+      cy.then(() => {
+        expect(addresses).to.have.length(15);
+        expect(new Set(addresses).size, "different icons").to.eq(15);
+      });
+      logFlowMetric("Desktop: icons of every theme", start);
+    });
+
+    it("shows the same icon in the taskbar as in the menu, also after a theme change", () => {
+      const start = performance.now();
+      openApp("about");
+
+      themes.forEach((theme) => {
+        chooseTheme(theme);
+        startButton().click();
+        apps.forEach((app) => {
+          menuItem(app)
+            .find('[data-cy="theme-icon"]')
+            .then(($icon) => {
+              cy.get(`[data-cy="taskbar-entry"] [data-icon="${app}"]`).should(($entry) => {
+                expect(iconAddress($entry), `${theme} ${app}`).to.eq(iconAddress($icon));
+              });
+            });
+        });
+        startButton().click();
+      });
+      logFlowMetric("Desktop: icons in the taskbar", start);
+    });
+  });
+
   describe("startup", () => {
     it("starts with the theme switcher in front and Contact next to it", () => {
       const start = performance.now();

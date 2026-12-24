@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import StartMenu from "@/components/StartMenu/StartMenu";
+import ThemeIcon from "@/components/ThemeIcon/ThemeIcon";
 import { messages } from "@/content/en";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
-import type { MenuApp } from "@/features/windows/types";
+import type { AppType, MenuApp } from "@/features/windows/types";
 import styles from "./Taskbar.module.css";
 
 export type TaskbarWindow = {
@@ -12,7 +13,8 @@ export type TaskbarWindow = {
   title: string;
   minimized: boolean;
   active: boolean;
-  icon: string;
+  type: AppType;
+  /** The picture of a project. Apps get theirs from the theme. */
   iconSrc?: string;
 };
 
@@ -56,7 +58,9 @@ export default function Taskbar({
               className={styles.windowButton}
             >
               <span className={styles.windowIcon}>
-                {window.iconSrc ? (
+                {window.type !== "projects" ? (
+                  <ThemeIcon name={window.type} />
+                ) : window.iconSrc ? (
                   <Image
                     src={window.iconSrc}
                     alt=""
@@ -66,7 +70,7 @@ export default function Taskbar({
                     height={32}
                   />
                 ) : (
-                  (window.icon ?? "▣")
+                  "▣"
                 )}
               </span>
 

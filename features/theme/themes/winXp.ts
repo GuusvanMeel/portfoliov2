@@ -43,8 +43,14 @@ export const winXp: ThemeDefinition = {
   desktop: {
     background: "bg-[url('/wallpapers/WinXP.jpg')] bg-cover bg-center",
   },
-  assets: {
-    taskbarLogo: "/icons/WinXP/TaskbarLogo.png",
-    loginIcon: "/icons/WinXP/Login.png",
+  icons: {
+    files: {
+      "start-button": "/icons/WinXP/TaskbarLogo.png",
+      "theme-switcher": "/icons/WinXP/ThemeSwitcher.png",
+      about: "/icons/WinXP/About.png",
+      contact: "/icons/WinXP/Contact.png",
+      "admin-login": "/icons/WinXP/Login.png",
+    },
+    className: "",
   },
 };

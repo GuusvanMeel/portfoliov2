@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import ThemeIcon from "@/components/ThemeIcon/ThemeIcon";
 import { messages } from "@/content/en";
 import { useStartMenu } from "@/features/desktop/useStartMenu";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
@@ -30,7 +30,7 @@ export default function StartMenu({ onOpenApp }: Readonly<StartMenuProps>) {
         className={`${styles.startButton} ${definition.taskbar.startButton}`}
         onClick={toggle}
       >
-        <Image src={definition.assets.taskbarLogo} width={16} height={16} alt="" />
+        <ThemeIcon name="start-button" />
         <span>{text.startButton}</span>
       </button>
 
@@ -51,6 +51,7 @@ export default function StartMenu({ onOpenApp }: Readonly<StartMenuProps>) {
                 closeAndReturn();
               }}
             >
+              <ThemeIcon name={app} />
               {text.startMenu.apps[app]}
             </button>
           ))}
@@ -62,7 +63,7 @@ export default function StartMenu({ onOpenApp }: Readonly<StartMenuProps>) {
             className={styles.startMenuItem}
             onClick={close}
           >
-            <Image src={definition.assets.loginIcon} alt="" width={32} height={32} />
+            <ThemeIcon name="admin-login" />
             {text.startMenu.adminLogin}
           </Link>
         </div>

@@ -44,7 +44,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
     title: getWindowTitle(window),
     minimized: window.minimized,
     active: window.id === activeWindowId,
-    icon: appDefinitions[window.type].icon,
+    type: window.type,
     iconSrc:
       window.type === "projects" && window.project?.desktopIconSrc
         ? projectImage.desktopIcon(window.project.desktopIconSrc)

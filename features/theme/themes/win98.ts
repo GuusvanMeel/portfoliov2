@@ -45,8 +45,14 @@ export const win98: ThemeDefinition = {
   desktop: {
     background: "bg-[#008080]",
   },
-  assets: {
-    taskbarLogo: "/icons/Win98/TaskbarLogo.png",
-    loginIcon: "/icons/Win98/Login.png",
+  icons: {
+    files: {
+      "start-button": "/icons/Win98/TaskbarLogo.png",
+      "theme-switcher": "/icons/Win98/ThemeSwitcher.png",
+      about: "/icons/Win98/About.png",
+      contact: "/icons/Win98/Contact.png",
+      "admin-login": "/icons/Win98/Login.png",
+    },
+    className: "[image-rendering:pixelated]",
   },
 };

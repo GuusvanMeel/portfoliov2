@@ -43,8 +43,14 @@ export const classicMac: ThemeDefinition = {
   desktop: {
     background: "bg-[#bfbfbf]",
   },
-  assets: {
-    taskbarLogo: "/icons/classicMac/TaskbarLogo.png",
-    loginIcon: "/icons/classicMac/Login.png",
+  icons: {
+    files: {
+      "start-button": "/icons/classicMac/TaskbarLogo.png",
+      "theme-switcher": "/icons/classicMac/ThemeSwitcher.png",
+      about: "/icons/classicMac/About.png",
+      contact: "/icons/classicMac/Contact.png",
+      "admin-login": "/icons/classicMac/Login.png",
+    },
+    className: "[image-rendering:pixelated]",
   },
 };

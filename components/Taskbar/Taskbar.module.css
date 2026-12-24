@@ -50,8 +50,8 @@
 }
 
 .windowIcon {
-  width: 24px;
-  flex: 0 0 24px;
+  width: 32px;
+  flex: 0 0 32px;
   font-size: 18px;
   text-align: center;
 }
@@ -77,8 +77,8 @@
   white-space: nowrap;
 }
 .windowIconImage {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   display: block;
 }

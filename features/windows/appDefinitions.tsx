@@ -9,7 +9,6 @@ import type { StartPlace } from "@/features/windows/windowPlacement";
 
 export type AppDefinition = {
   title: string;
-  icon: string;
   width: number;
   height: number;
   startPlace: StartPlace;
@@ -27,7 +26,6 @@ export const appDefinitions: Record<AppType, AppDefinition> = {
     width: 150,
     height: 150,
     render: () => <ThemeSwitcher />,
-    icon: "◐",
     startPlace: { from: "left", share: 0.2 },
   },
   projects: {
@@ -35,7 +33,6 @@ export const appDefinitions: Record<AppType, AppDefinition> = {
     width: 818, // content width + 8 px padding
     height: 628, // content height + 8 px padding
     render: (window) => <ProjectApp {...window.project!} />,
-    icon: "▣",
     startPlace: { from: "left", share: 0.25 },
   },
   about: {
@@ -43,7 +40,6 @@ export const appDefinitions: Record<AppType, AppDefinition> = {
     width: 250,
     height: 250,
     render: () => <AboutApp />,
-    icon: "i",
     startPlace: { from: "right", distance: 420 }, // just left of the contact window
   },
   contact: {
@@ -51,7 +47,6 @@ export const appDefinitions: Record<AppType, AppDefinition> = {
     width: 360,
     height: 500,
     render: () => <ContactApp />,
-    icon: "✉",
     startPlace: { from: "right", distance: 40 },
   },
 };

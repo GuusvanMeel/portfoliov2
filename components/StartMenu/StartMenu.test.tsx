@@ -2,15 +2,26 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { cleanup, render } from "vitest-browser-react";
 import StartMenu from "@/components/StartMenu/StartMenu";
-import { ThemeProvider } from "@/features/theme/ThemeProvider";
+import { ThemeProvider, useTheme } from "@/features/theme/ThemeProvider";
+import { themes } from "@/features/theme/themes";
 import type { MenuApp } from "@/features/windows/types";
 
 const onOpenApp = vi.fn<(app: MenuApp) => void>();
+
+function ChooseWin98() {
+  const { setTheme } = useTheme();
+  return (
+    <button type="button" onClick={() => setTheme("Win98")}>
+      Win98
+    </button>
+  );
+}
 
 async function show() {
   const screen = await render(
     <ThemeProvider initialTheme="WinXP" hasThemeCookie>
       <input aria-label="Outside" />
+      <ChooseWin98 />
       <div style={{ position: "fixed", bottom: 0, left: 0 }}>
         <StartMenu onOpenApp={onOpenApp} />
       </div>
@@ -22,6 +33,14 @@ async function show() {
 
 const menu = () => document.querySelector('[data-cy="start-menu"]');
 const items = () => [...document.querySelectorAll<HTMLElement>('[data-cy="start-menu-item"]')];
+
+const iconFiles = () =>
+  Object.fromEntries(
+    [...document.querySelectorAll<HTMLImageElement>('[data-cy="theme-icon"]')].map((icon) => [
+      icon.dataset.icon,
+      icon.getAttribute("src"),
+    ]),
+  );
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -79,6 +98,19 @@ describe("StartMenu", () => {
     expect(onOpenApp).toHaveBeenCalledExactlyOnceWith("about");
     expect(menu()).toBeNull();
     await expect.element(button).toHaveFocus();
+  });
+
+  test("shows the icons of the current theme, without changing the names", async () => {
+    const { screen, button } = await show();
+    await button.click();
+    expect(iconFiles()).toEqual(themes.WinXP.icons.files);
+    for (const name of ["Theme switcher", "About me", "Contact"]) {
+      await expect.element(screen.getByRole("button", { name, exact: true })).toBeVisible();
+    }
+
+    await screen.getByRole("button", { name: "Win98" }).click();
+    await button.click();
+    expect(iconFiles()).toEqual(themes.Win98.icons.files);
   });
 
   test("closes with Escape and returns to the button", async () => {
