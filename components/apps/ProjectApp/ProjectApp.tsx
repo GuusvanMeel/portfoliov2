@@ -1,33 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
 import { projectImage } from "@/features/images/imageUrls";
 import type { DisplayProject } from "@/features/projects/types";
 import { messages } from "@/content/en";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
 import styles from "./ProjectApp.module.css";
 
-type ProjectLayout = "landscape" | "block" | "mobile";
-
 const text = messages.apps.project;
-
-const layoutButtons: { layout: ProjectLayout; label: string }[] = [
-  { layout: "landscape", label: text.layoutLandscape },
-  { layout: "block", label: text.layoutBlock },
-  { layout: "mobile", label: text.layoutMobile },
-];
 
 export default function ProjectApp({
   title,
   description,
   tags,
+  layout,
   pictures,
   duration,
   githubLink,
 }: Readonly<DisplayProject>) {
   const { definition } = useThemeDefinition();
-  const [layout, setLayout] = useState<ProjectLayout>("landscape");
 
   const imageClass = {
     landscape: styles.landscapeImage,
@@ -38,7 +29,10 @@ export default function ProjectApp({
   const cover = pictures[0];
   const image = cover && (
     <section>
-      <div className={`${styles.imageWrapper} ${imageClass} ${definition.project.image}`}>
+      <div
+        data-cy="picture-area"
+        className={`${styles.imageWrapper} ${imageClass} ${definition.project.image}`}
+      >
         <Image
           src={projectImage.window(cover.url)}
           alt={cover.description || title}
@@ -96,20 +90,7 @@ export default function ProjectApp({
   );
 
   return (
-    <article className={styles.project}>
-      <div className={styles.layoutControls}>
-        {layoutButtons.map((button) => (
-          <button
-            key={button.layout}
-            type="button"
-            className={`${styles.layoutButton} ${definition.controls.button}`}
-            onClick={() => setLayout(button.layout)}
-          >
-            {button.label}
-          </button>
-        ))}
-      </div>
-
+    <article data-cy="project" data-layout={layout} className={styles.project}>
       {layout === "landscape" && (
         <section className={styles.landscapeLayout}>
           <h2 className={styles.title}>{title}</h2>

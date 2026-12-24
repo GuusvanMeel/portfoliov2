@@ -1,22 +1,8 @@
+import { adminProject, logIn } from "../support/admin";
 import { logFlowMetric } from "../support/logFlowMetric";
 import { editedProject, seedProjects, testProject } from "../support/testData";
 
 // Admin flows against the TEST database, reset to the seed before every test.
-
-const logIn = () => {
-  cy.visit("/admin");
-  cy.env(["TEST_ADMIN_EMAIL", "TEST_ADMIN_PASSWORD"]).then(
-    ({ TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD }) => {
-      cy.get('[name="email"]').type(TEST_ADMIN_EMAIL);
-      cy.get('[name="password"]').type(TEST_ADMIN_PASSWORD, { log: false });
-    },
-  );
-  cy.get('button[type="submit"]').click();
-  cy.location("pathname").should("eq", "/admin");
-  cy.get('[data-cy="create-project"]').should("be.visible");
-};
-
-const adminProject = (title: string) => cy.contains('[data-cy="admin-project"]', title);
 
 /** Makes the next server action on /admin fail, as if the database refused it. */
 const failNextServerAction = () => {

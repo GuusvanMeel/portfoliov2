@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { cleanup, render } from "vitest-browser-react";
 import ProjectApp from "@/components/apps/ProjectApp/ProjectApp";
 import { ThemeProvider } from "@/features/theme/ThemeProvider";
-import type { DisplayProject } from "@/features/projects/types";
+import { projectLayouts, type DisplayProject } from "@/features/projects/types";
 
 vi.mock("next/image", () => ({
   __esModule: true,
@@ -31,16 +31,21 @@ function renderProject(overrides: Partial<DisplayProject> = {}) {
   );
 }
 
+// Wide enough for a project window.
+beforeEach(() => page.viewport(1000, 700));
+
 afterEach(() => {
   cleanup();
 });
 
 describe("ProjectApp", () => {
-  test("shows the project details in the landscape layout", async () => {
-    await renderProject();
+  test.each(projectLayouts)("opens in the %s layout with all details", async (layout) => {
+    const { container } = await renderProject({ layout });
 
+    expect(container.querySelector('[data-cy="project"]')).toHaveAttribute("data-layout", layout);
     await expect.element(page.getByRole("heading", { name: "Portfolio" })).toBeVisible();
     await expect.element(page.getByText("Next.js")).toBeVisible();
+    await expect.element(page.getByText("TypeScript")).toBeVisible();
     await expect.element(page.getByText("3 months")).toBeVisible();
     await expect.element(page.getByText("A retro desktop portfolio")).toBeVisible();
     await expect
@@ -49,13 +54,24 @@ describe("ProjectApp", () => {
     await expect.element(page.getByRole("img", { name: "Portfolio" })).toBeInTheDocument();
   });
 
-  test.each(["Block", "Mobile", "Landscape"])("switches to the %s layout", async (layout) => {
-    await renderProject();
+  test.each(projectLayouts)("has no buttons to change the %s layout", async (layout) => {
+    await renderProject({ layout });
 
-    await page.getByRole("button", { name: layout }).click();
+    await expect.element(page.getByRole("heading", { name: "Portfolio" })).toBeVisible();
+    expect(page.getByRole("button").elements()).toHaveLength(0);
+  });
 
-    await expect.element(page.getByRole("heading", { name: "Portfolio" })).toBeInTheDocument();
-    await expect.element(page.getByText("TypeScript")).toBeInTheDocument();
+  test.each([
+    ["landscape", 16 / 9],
+    ["block", 1],
+    ["mobile", 9 / 16],
+  ] as const)("gives the picture the shape of the %s layout", async (layout, shape) => {
+    const { container } = await renderProject({ layout });
+
+    const { width, height } = container
+      .querySelector('[data-cy="picture-area"]')!
+      .getBoundingClientRect();
+    expect(width / height).toBeCloseTo(shape, 1);
   });
 
   test("hides the GitHub link when there is none", async () => {

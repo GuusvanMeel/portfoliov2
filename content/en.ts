@@ -73,9 +73,6 @@ export const messages = {
     },
     project: {
       title: "Projects",
-      layoutLandscape: "Landscape",
-      layoutBlock: "Block",
-      layoutMobile: "Mobile",
       techUsed: "Tech used",
       timeSpent: "Time spent",
       viewSource: "◈ View source on GitHub",
@@ -117,6 +114,12 @@ export const messages = {
       description: "Description",
       tags: "Tags (comma-separated)",
       duration: "Duration",
+      layout: "Layout",
+      layouts: {
+        landscape: "Landscape (wide pictures)",
+        block: "Block (square pictures)",
+        mobile: "Mobile (tall phone screenshots)",
+      },
       imageUrl: "Image URL",
       imageFailed: "Image could not be loaded",
       imageAlt: "Project preview",

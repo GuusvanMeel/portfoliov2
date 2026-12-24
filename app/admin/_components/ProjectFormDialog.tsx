@@ -2,11 +2,17 @@
 
 import { X } from "lucide-react";
 import Image from "next/image";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { messages } from "@/content/en";
 import { projectImage } from "@/features/images/imageUrls";
 import { createProject, updateProject } from "@/features/projects/actions";
-import type { Project, ProjectInputData, ProjectPicture } from "@/features/projects/types";
+import {
+  projectLayouts,
+  type Project,
+  type ProjectInputData,
+  type ProjectLayout,
+  type ProjectPicture,
+} from "@/features/projects/types";
 
 const text = messages.admin.form;
 
@@ -26,6 +32,7 @@ export default function ProjectFormDialog({
 }>) {
   const [isPending, startTransition] = useTransition();
   const [isVisible, setIsVisible] = useState(project?.isVisible ?? true);
+  const [layout, setLayout] = useState<ProjectLayout>(project?.layout ?? "landscape");
   const [imagePreview, setImagePreview] = useState(project?.pictures[0]?.url ?? "");
   const [imageError, setImageError] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -36,7 +43,11 @@ export default function ProjectFormDialog({
     return url.trim() ? [{ url, description: first?.description ?? "" }, ...others] : others;
   }
 
-  function handleSubmit(formData: FormData) {
+  // Not the `action` of the form: React would empty the fields after a failed save.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+
     startTransition(async () => {
       const payload: ProjectInputData = {
         title: formData.get("title") as string,
@@ -48,7 +59,7 @@ export default function ProjectFormDialog({
             .filter(Boolean) ?? [],
         isVisible: isVisible,
         duration: formData.get("duration") as string,
-        layout: project?.layout ?? "landscape",
+        layout,
         pictures: readPictures(formData.get("image") as string),
         githubLink: formData.get("git") as string,
       };
@@ -79,7 +90,7 @@ export default function ProjectFormDialog({
 
         <form
           data-cy="edit-project-form"
-          action={handleSubmit}
+          onSubmit={handleSubmit}
           className="flex flex-col gap-4 px-6 py-6"
         >
           <h2 className="text-xl font-semibold text-white pr-8">
@@ -136,6 +147,25 @@ export default function ProjectFormDialog({
               defaultValue={project?.duration ?? ""}
               className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
             />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="project-layout" className="text-sm text-neutral-400">
+              {text.layout}
+            </label>
+            <select
+              id="project-layout"
+              name="layout"
+              value={layout}
+              onChange={(e) => setLayout(e.target.value as ProjectLayout)}
+              className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+            >
+              {projectLayouts.map((option) => (
+                <option key={option} value={option}>
+                  {text.layouts[option]}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
