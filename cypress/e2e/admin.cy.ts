@@ -1,4 +1,4 @@
-import { adminProject, logIn } from "../support/admin";
+import { addPicture, adminProject, logIn, typeInPicture } from "../support/admin";
 import { logFlowMetric } from "../support/logFlowMetric";
 import { editedProject, seedProjects, testProject } from "../support/testData";
 
@@ -31,8 +31,12 @@ describe("Admin project management", () => {
       cy.get("#project-description").type(testProject.description);
       cy.get('[name="tags"]').type(testProject.tags);
       cy.get('[name="duration"]').type(testProject.duration);
-      cy.get('[name="image"]').clear().type(testProject.imageUrl);
       cy.get('[name="git"]').type(testProject.githubUrl);
+    });
+    addPicture();
+    typeInPicture(1, "url", testProject.imageUrl);
+
+    cy.get('[data-cy="edit-project-form"]').within(() => {
       // New projects are visible by default.
       cy.get('[data-cy="form-visibility-checkbox"]').should("be.checked");
       cy.get('[data-cy="save-project"]').click();
@@ -144,7 +148,9 @@ describe("Admin project management", () => {
 
       cy.wait("@failedAction");
       cy.get('[data-cy="save-error"]').should("contain.text", "Could not save the project");
-      cy.get('[data-cy="edit-project-form"]').should("be.visible");
+      // The form is longer than the screen, so look at the button that was used.
+      cy.get('[data-cy="edit-project-form"] [data-cy="save-project"]').should("be.visible");
+      cy.get('[name="title"]').should("have.value", "Title that must not be saved");
 
       cy.reload();
       adminProject(title).should("be.visible");

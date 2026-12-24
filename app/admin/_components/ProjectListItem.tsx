@@ -1,14 +1,13 @@
 "use client";
 
 import { Eye, EyeOff, FolderGit2, Pencil, Trash2 } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import ProjectFormDialog from "@/app/admin/_components/ProjectFormDialog";
 import ProjectThumb from "@/app/admin/_components/ProjectThumb";
 import { messages } from "@/content/en";
 import { projectImage } from "@/features/images/imageUrls";
 import { deleteProject, updateProjectVisibility } from "@/features/projects/actions";
 import type { Project } from "@/features/projects/types";
-import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 type View = "list" | "grid";
 
@@ -24,9 +23,6 @@ export default function ProjectListItem({
   const [localProject, setLocalProject] = useState<Project>(project);
   const [open, setOpen] = useState(false);
   const [isDeleted, setIsDeleted] = useState(false);
-
-  const closeForm = useCallback(() => setOpen(false), []);
-  useEscapeKey(closeForm);
 
   async function handleToggle() {
     const nextIsVisible = !localProject.isVisible;
@@ -117,7 +113,7 @@ export default function ProjectListItem({
         setLocalProject(updated);
         setOpen(false);
       }}
-      onClose={closeForm}
+      onClose={() => setOpen(false)}
     />
   );
 

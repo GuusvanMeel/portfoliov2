@@ -131,9 +131,24 @@ export const messages = {
         block: "Block (square pictures)",
         mobile: "Mobile (tall phone screenshots)",
       },
-      imageUrl: "Image URL",
-      imageFailed: "Image could not be loaded",
-      imageAlt: "Project preview",
+      pictures: "Pictures",
+      picturesHint: "Visitors see them in this order. The first one is the cover.",
+      addPicture: "Add picture",
+      pictureUrl: (position: number) => `Address of picture ${position}`,
+      pictureDescription: (position: number) =>
+        `Description of picture ${position} for screen readers (optional)`,
+      picturePreview: (position: number) => `Preview of picture ${position}`,
+      movePictureUp: (position: number) => `Move picture ${position} up`,
+      movePictureDown: (position: number) => `Move picture ${position} down`,
+      removePicture: (position: number) => `Remove picture ${position}`,
+      pictureNotLoaded:
+        "This picture does not load, so visitors will not see it. You can still save.",
+      pictureProblems: {
+        empty: () => "Fill in an address, or remove this picture.",
+        invalid: () => "This address is not complete. It must start with https://",
+        notAllowed: (hosts: readonly string[]) =>
+          `The site cannot load pictures from this place. It can only use ${hosts.join(" and ")}.`,
+      },
       githubLink: "GitHub Link",
       visibility: "Visibility",
       visibleOnPortfolio: "Visible on portfolio",
@@ -141,6 +156,7 @@ export const messages = {
       save: "Save Changes",
       saving: "Saving...",
       saveFailed: "Could not save the project. Please try again.",
+      confirmDiscard: "Close without saving? Your changes will be lost.",
     },
   },
   login: {

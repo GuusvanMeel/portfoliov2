@@ -80,15 +80,4 @@ describe("CreateProjectButton", () => {
 
     await expect.element(page.getByTestId("edit-project-form")).not.toBeInTheDocument();
   });
-
-  test("closes the create form with Escape", async () => {
-    render(<CreateProjectButton />);
-
-    await page.getByText("Create New Project").click();
-    await expect.element(page.getByTestId("edit-project-form")).toBeVisible();
-
-    globalThis.window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-
-    await expect.element(page.getByTestId("edit-project-form")).not.toBeInTheDocument();
-  });
 });

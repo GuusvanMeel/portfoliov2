@@ -1,25 +1,15 @@
 "use client";
 
 import { X } from "lucide-react";
-import Image from "next/image";
-import { useState, useTransition, type FormEvent } from "react";
+import type { FormEvent } from "react";
+import { pictureId } from "@/app/admin/_components/PictureField";
+import PictureListField from "@/app/admin/_components/PictureListField";
 import { messages } from "@/content/en";
-import { projectImage } from "@/features/images/imageUrls";
-import { createProject, updateProject } from "@/features/projects/actions";
-import {
-  projectLayouts,
-  type Project,
-  type ProjectInputData,
-  type ProjectLayout,
-  type ProjectPicture,
-} from "@/features/projects/types";
+import { projectLayouts, type Project, type ProjectLayout } from "@/features/projects/types";
+import { useProjectForm } from "@/features/projects/useProjectForm";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 const text = messages.admin.form;
-
-/** The preview only renders complete http(s) URLs, so typing a URL never breaks the form. */
-function isAbsoluteUrl(value: string): boolean {
-  return /^https?:\/\/[^/\s]+\.[^/\s]+/.test(value);
-}
 
 export default function ProjectFormDialog({
   project,
@@ -30,59 +20,32 @@ export default function ProjectFormDialog({
   onSaved: (updated: Project) => void;
   onClose: () => void;
 }>) {
-  const [isPending, startTransition] = useTransition();
-  const [isVisible, setIsVisible] = useState(project?.isVisible ?? true);
-  const [layout, setLayout] = useState<ProjectLayout>(project?.layout ?? "landscape");
-  const [imagePreview, setImagePreview] = useState(project?.pictures[0]?.url ?? "");
-  const [imageError, setImageError] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
+  const form = useProjectForm(project, onSaved);
+  const { draft, setField, isSaving } = form;
 
-  /** The form only shows the first picture; the others stay as they are. */
-  function readPictures(url: string): ProjectPicture[] {
-    const [first, ...others] = project?.pictures ?? [];
-    return url.trim() ? [{ url, description: first?.description ?? "" }, ...others] : others;
+  function close() {
+    if (isSaving) return;
+    if (form.isChanged && !globalThis.confirm(text.confirmDiscard)) return;
+    onClose();
   }
+  useEscapeKey(close);
 
   // Not the `action` of the form: React would empty the fields after a failed save.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
 
-    startTransition(async () => {
-      const payload: ProjectInputData = {
-        title: formData.get("title") as string,
-        description: formData.get("description") as string,
-        tags:
-          (formData.get("tags") as string)
-            ?.split(",")
-            .map((t) => t.trim())
-            .filter(Boolean) ?? [],
-        isVisible: isVisible,
-        duration: formData.get("duration") as string,
-        layout,
-        pictures: readPictures(formData.get("image") as string),
-        githubLink: formData.get("git") as string,
-      };
-
-      setSaveFailed(false);
-      try {
-        const saved = project
-          ? await updateProject(project.id, payload)
-          : await createProject(payload);
-        onSaved(saved);
-      } catch (error) {
-        console.error("Failed to save project:", error);
-        setSaveFailed(true);
-      }
-    });
+    const firstWrong = form.submit();
+    if (firstWrong !== null) document.getElementById(pictureId(firstWrong, "url"))?.focus();
   }
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/70 backdrop-blur-sm z-9999 p-4">
       <div className="relative w-full max-w-2xl bg-[#141414] border border-neutral-800 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto">
         <button
-          onClick={onClose}
-          className="absolute top-3 right-3 p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded-md transition"
+          type="button"
+          onClick={close}
+          disabled={isSaving}
+          className="absolute top-3 right-3 p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded-md transition disabled:opacity-50"
           aria-label={text.close}
         >
           <X size={18} />
@@ -106,7 +69,8 @@ export default function ProjectFormDialog({
               type="text"
               required
               name="title"
-              defaultValue={project?.title ?? ""}
+              value={draft.title}
+              onChange={(event) => setField("title", event.target.value)}
               className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
             />
           </div>
@@ -118,7 +82,8 @@ export default function ProjectFormDialog({
             <textarea
               id="project-description"
               name="description"
-              defaultValue={project?.description ?? ""}
+              value={draft.description}
+              onChange={(event) => setField("description", event.target.value)}
               className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500 min-h-80"
             />
           </div>
@@ -131,7 +96,8 @@ export default function ProjectFormDialog({
               id="project-tags"
               type="text"
               name="tags"
-              defaultValue={(project?.tags ?? []).join(", ")}
+              value={draft.tags}
+              onChange={(event) => setField("tags", event.target.value)}
               className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
             />
           </div>
@@ -144,7 +110,8 @@ export default function ProjectFormDialog({
               id="project-duration"
               type="text"
               name="duration"
-              defaultValue={project?.duration ?? ""}
+              value={draft.duration}
+              onChange={(event) => setField("duration", event.target.value)}
               className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
             />
           </div>
@@ -156,8 +123,8 @@ export default function ProjectFormDialog({
             <select
               id="project-layout"
               name="layout"
-              value={layout}
-              onChange={(e) => setLayout(e.target.value as ProjectLayout)}
+              value={draft.layout}
+              onChange={(event) => setField("layout", event.target.value as ProjectLayout)}
               className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
             >
               {projectLayouts.map((option) => (
@@ -168,43 +135,7 @@ export default function ProjectFormDialog({
             </select>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="project-image" className="text-sm text-neutral-400">
-                {text.imageUrl}
-              </label>
-              <input
-                id="project-image"
-                type="text"
-                name="image"
-                value={imagePreview}
-                onChange={(e) => {
-                  setImagePreview(e.target.value);
-                  setImageError(false);
-                }}
-                className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
-              />
-            </div>
-
-            {isAbsoluteUrl(imagePreview) && (
-              <div className="border border-neutral-700 rounded-lg overflow-hidden bg-neutral-900 min-h-32">
-                {imageError ? (
-                  <div className="h-32 flex items-center justify-center text-sm text-neutral-500">
-                    {text.imageFailed}
-                  </div>
-                ) : (
-                  <Image
-                    src={projectImage.formPreview(imagePreview)}
-                    alt={text.imageAlt}
-                    width={600}
-                    height={300}
-                    className="w-full h-32 object-cover"
-                    onError={() => setImageError(true)}
-                  />
-                )}
-              </div>
-            )}
-          </div>
+          <PictureListField form={form} />
 
           <div className="flex flex-col gap-1">
             <label htmlFor="project-git" className="text-sm text-neutral-400">
@@ -214,7 +145,8 @@ export default function ProjectFormDialog({
               id="project-git"
               type="text"
               name="git"
-              defaultValue={project?.githubLink ?? ""}
+              value={draft.githubLink}
+              onChange={(event) => setField("githubLink", event.target.value)}
               className="bg-neutral-900 border border-neutral-700 rounded-md px-3 py-2 text-white focus:outline-none focus:border-blue-500"
             />
           </div>
@@ -234,20 +166,20 @@ export default function ProjectFormDialog({
                 data-cy="form-visibility-checkbox"
                 type="checkbox"
                 name="isVisible"
-                checked={isVisible}
-                onChange={(e) => setIsVisible(e.target.checked)}
+                checked={draft.isVisible}
+                onChange={(event) => setField("isVisible", event.target.checked)}
                 className="sr-only peer"
               />
 
               <div className="relative w-11 h-6 bg-neutral-900 border border-neutral-700 rounded-full transition-colors peer-checked:bg-green-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-5" />
 
               <span data-cy="form-visibility-status" className="text-sm text-neutral-400">
-                {isVisible ? text.visibleOnPortfolio : text.hiddenOnPortfolio}
+                {draft.isVisible ? text.visibleOnPortfolio : text.hiddenOnPortfolio}
               </span>
             </label>
           </div>
 
-          {saveFailed && (
+          {form.saveFailed && (
             <p data-cy="save-error" role="alert" className="text-sm text-red-400">
               {text.saveFailed}
             </p>
@@ -256,10 +188,10 @@ export default function ProjectFormDialog({
           <button
             data-cy="save-project"
             type="submit"
-            disabled={isPending}
+            disabled={isSaving}
             className="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-md text-white text-sm font-medium transition disabled:opacity-50 mt-2"
           >
-            {isPending ? text.saving : text.save}
+            {isSaving ? text.saving : text.save}
           </button>
         </form>
       </div>

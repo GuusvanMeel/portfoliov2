@@ -1,11 +1,10 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import ProjectFormDialog from "@/app/admin/_components/ProjectFormDialog";
 import { messages } from "@/content/en";
 import type { Project } from "@/features/projects/types";
-import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 export default function CreateProjectButton({
   onCreated,
@@ -14,8 +13,7 @@ export default function CreateProjectButton({
 }>) {
   const [isOpen, setOpen] = useState(false);
 
-  const close = useCallback(() => setOpen(false), []);
-  useEscapeKey(close);
+  const close = () => setOpen(false);
 
   return (
     <>

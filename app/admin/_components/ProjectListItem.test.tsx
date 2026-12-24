@@ -161,6 +161,18 @@ describe("ProjectListItem", () => {
     await expect.element(page.getByTestId("edit-project-form")).not.toBeInTheDocument();
   });
 
+  test.each(["list", "grid"] as const)(
+    "shows the first picture as the cover in %s",
+    async (view) => {
+      const pictures = ["/cover.png", "/second.png"].map((url) => ({ url, description: "" }));
+      render(<ProjectListItem project={{ ...mockProject, pictures }} view={view} />);
+
+      await expect
+        .element(page.getByAltText("Project preview"))
+        .toHaveAttribute("src", "/cover.png");
+    },
+  );
+
   test("shows fallback image when there are no pictures", async () => {
     render(
       <ProjectListItem
