@@ -131,8 +131,8 @@ description: "Task list for spec 005: apps in the start menu"
 - [X] T043 [P] Update the rest of `README.md`: three themes without debug, how to add a theme with its five icons, and the start menu in the test table
 - [X] T044 Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test:components`, then `npm run build:test` with the full Cypress suite; all pass; record the numbers in `specs/005-start-menu-apps/verification.md`
 - [X] T045 Walk through the ten manual scenarios in `specs/005-start-menu-apps/quickstart.md` and note each result in `specs/005-start-menu-apps/verification.md`; leave the look of the icons to the maintainer and say which scenarios they still have to try
-- [ ] T046 Commit in small batches, get the maintainer's approval, and push once to `Development`; the full pipeline in `.github/workflows/main.yml` is green. Compare its Lighthouse scores with the baseline from T002 in `specs/005-start-menu-apps/verification.md`; no category is lower
-- [ ] T047 With the maintainer's approval of the text, comment on and close issues #41, #49 and #50, and set the status in `specs/005-start-menu-apps/spec.md` to Implemented
+- [X] T046 Commit in small batches, get the maintainer's approval, and push once to `Development`; the full pipeline in `.github/workflows/main.yml` is green. Compare its Lighthouse scores with the baseline from T002 in `specs/005-start-menu-apps/verification.md`; no category is lower
+- [X] T047 With the maintainer's approval of the text, comment on and close issues #41, #49 and #50, and set the status in `specs/005-start-menu-apps/spec.md` to Implemented
 - [ ] T048 After the release to `master`: the maintainer starts "Keep databases active" once by hand and both databases succeed; after 7 days, check that both were read successfully at least once in every 48 hours (SC-009). Record both in `specs/005-start-menu-apps/verification.md`
 
 ---

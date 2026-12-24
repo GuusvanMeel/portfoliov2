@@ -13,7 +13,8 @@ Result (2026-12-24):
 - Vitest: 24 files / 197 tests pass. Types, lint and formatting pass.
 - Cypress against `build:test` on port 3100: 62/62 pass (admin 9, authorization 5, contact 2, desktop 15,
   start menu 16, window dragging 15). Window dragging has one test less: the outline in the debug theme.
-- Not run yet: the pipeline on GitHub.
+- GitHub, run 51484246869 on `Development` (a48e82c): lint, typecheck and build, End-to-End and Lighthouse
+  succeed. SonarQube (non-blocking) fails: the SonarCloud plan gives no access to branches other than main.
 
 Found while testing, different from the plan:
 
@@ -67,7 +68,10 @@ Baseline: CI run 51472445019 (PR #65), the result of spec 004; same app code.
 
 Local result, normal build against the test database, three runs, median: home 98 / 100 / 100 / 100,
 /login 100 / 100 / 100 / 66. No category is lower. /admin was not measured locally: the sign-in script
-always uses port 3000. The pipeline measures it.
+always uses port 3000.
+
+Pipeline result (run 51484246869): home 98 / 100 / 100 / 100, /login 100 / 100 / 100 / 66,
+/admin 100 / 96 / 100 / 69. Equal to the baseline.
 
 ## Manual quickstart scenarios
 

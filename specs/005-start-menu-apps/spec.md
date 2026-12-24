@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Remove the development leftovers from the desktop: the current theme text at the top left, the theme switcher, about.exe and contact.exe. Move them to the menu inside GuusOS, with fitting icons for every style. The whole debug style can go; it is no longer needed. Make sure the theme switcher is open on startup, so people see it immediately." Added during clarification: "Add a small function that keeps the database active, that calls the DB once every day or so."
 
