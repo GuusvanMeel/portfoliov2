@@ -1,8 +1,14 @@
 # GuusOS
 
 The developer portfolio of Guus van Meel, built as a retro desktop operating system. Visitors switch
-between Windows 98, Windows XP, Windows 7, classic Mac OS and Mac OS X; projects appear as `.exe` icons on
-the desktop and open in draggable windows. A protected admin area manages the projects.
+between 32 styles, each after a real operating system; projects appear as `.exe` icons on the desktop and open
+in draggable windows. A protected admin area manages the projects.
+
+- **Windows**: 1.0, 3.1, 95, 98, 2000, XP, Vista, 7, 8, 10 and 11
+- **Macintosh**: System 1, Mac OS 8, Mac OS X, Mac OS X Leopard, OS X Yosemite and macOS Big Sur
+- **Linux**: Ubuntu 8.04, Ubuntu 24.04, Fedora 40, Kubuntu 24.04 and Linux Mint 22
+- **Other systems**: Amiga Workbench, Atari TOS, GEOS, RISC OS, IRIX, NeXTSTEP, OS/2 Warp, BeOS, Solaris with CDE
+  and ChromeOS
 
 Live: <https://portfoliov2-brown-theta.vercel.app>
 
@@ -12,7 +18,7 @@ Live: <https://portfoliov2-brown-theta.vercel.app>
 - Tailwind CSS 4 for theme appearance, CSS modules for layout
 - [Supabase](https://supabase.com) for data and authentication (server-side only)
 - `react-rnd` as the window container; dragging is in `features/windows/`
-- Vitest (browser mode with Playwright), Cypress, Lighthouse CI, SonarCloud
+- Vitest (browser mode with Playwright), Cypress, Lighthouse CI
 - Hosted on Vercel
 
 ## Folder structure
@@ -20,15 +26,18 @@ Live: <https://portfoliov2-brown-theta.vercel.app>
 ```text
 app/                 routes: home page, login, admin (with route-private _components/)
 components/          shared UI: Desktop, DesktopIcon, DraggableWindow, WindowFrame, Taskbar,
-                     StartMenu, ThemeIcon, ThemeSwitcher, PictureCarousel, ProjectPicture;
+                     StartMenu, ThemeIcon, ThemeSwitcher, PictureCarousel, ProjectPicture,
+                     ProjectVersion, VersionTabs;
                      window content in components/apps/
 features/            logic and data
   theme/             theme names, theme definitions (one file per theme), ThemeProvider
   windows/           window reducer, useWindowManager, app definitions
   desktop/           desktop icon selection, start menu
   projects/          server actions and their input check, types, database mappers, project form
+                     and its draft, version names
   images/            image URL helpers (Cloudinary, Supabase storage), address check, stopping GIFs
-hooks/               generic hooks (useEscapeKey, useClickOutside, useReducedMotion)
+hooks/               generic hooks (useEscapeKey, useClickOutside, useReducedMotion, useRowScroll,
+                     useScrolls)
 content/en.ts        all user-facing text
 config/site.ts       site URL, contact form endpoint, social links
 config/pictureHosts.ts  the only list of places project pictures may come from
@@ -81,15 +90,15 @@ Requirements: Node.js 22.
 Tests never touch the live database. Everything that reads or writes data uses a separate
 Supabase **test project**, reset to the committed seed (`supabase/seed/projects.ts`) before every
 end-to-end run. The schema lives in `supabase/migrations/`. A change of the live database is made by
-hand, before the release that needs it; `supabase/README.md` has the steps.
+hand, before the release that needs it; `supabase/README.md` has the steps. The newest one is
+`0003_project_versions.sql`, for the versions of a project.
 
-| Layer                 | What it covers                                                                                                                                                                                                                                                                  | Where                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project form                                                                                                                                                          | `*.test.ts(x)` next to the code                   |
-| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call                                                                                                                                                              | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
-| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, carousel, GIFs, missing pictures), contact form, admin flows with the picture list and their error paths, sign-in and admin access | `cypress/e2e/`                                    |
-| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                     | `lighthouserc.js`                                 |
-| SonarCloud            | quality gate fed by Vitest and Cypress coverage                                                                                                                                                                                                                                 | `sonar-project.properties`                        |
+| Layer                 | What it covers                                                                                                                                                                                                                                                                                      | Where                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project versions, project form                                                                                                                                                            | `*.test.ts(x)` next to the code                   |
+| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call                                                                                                                                                                                  | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
+| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, versions, carousel, GIFs, missing pictures), contact form, admin flows with versions, the picture list and their error paths, sign-in and admin access | `cypress/e2e/`                                    |
+| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                                         | `lighthouserc.js`                                 |
 
 ### Run the tests locally
 
@@ -123,8 +132,6 @@ branch.
 2. **End-to-End**: coverage build, the full Cypress suite, coverage report, videos and screenshots
 3. **Lighthouse**: Lighthouse CI, at the same time as End-to-End; it only reads from the test
    database. Accessibility must be at least 0.90
-4. **SonarQube**: SonarCloud analysis with the Vitest and Cypress coverage (currently non-blocking,
-   see `docs/backlog.md`)
 
 Changes that only touch documentation (`docs/`, `specs/`, `.specify/`, `.claude/`, `*.md`) skip
 everything except the change detection.
@@ -145,7 +152,9 @@ The schedule only runs from the `master` branch.
 ## Credits
 
 The start logos of Windows 98, Windows XP and Mac OS 8 are the originals and belong to their owners. All other
-icons, the scrollbar arrows and all symbols on buttons were drawn for this project.
+icons, the scrollbar arrows and all symbols on buttons were drawn for this project. So were the wallpapers, except
+that of Windows XP. Start marks that look like the mark of a system were drawn again to recall it. The names and marks
+of the systems are trademarks of their owners, who have nothing to do with this site.
 
 - Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>
 - Classic Mac OS: © Apple, from

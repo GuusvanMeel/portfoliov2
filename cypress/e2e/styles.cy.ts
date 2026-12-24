@@ -1,5 +1,5 @@
 import { themeNames, type ThemeName } from "../../features/theme/themeNames";
-import { expectReadable } from "../support/contrast";
+import { expectAllReadable } from "../support/contrast";
 import { logFlowMetric } from "../support/logFlowMetric";
 import { barSpace, chooseTheme, rectOf, startButton, windowOfType } from "../support/windows";
 
@@ -14,11 +14,38 @@ type Arrangement = {
 
 /** From the reference sheets, not from the definitions. */
 const originals: Record<ThemeName, Arrangement> = {
+  Win1: { bar: "bottom", closeButton: "left", minimizeButton: "right", title: "middle" },
+  Win31: { bar: "bottom", closeButton: "left", minimizeButton: "right", title: "middle" },
+  Win95: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
   Win98: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
+  Win2000: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
   WinXP: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
+  WinVista: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
   Win7: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
+  Win8: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "middle" },
+  Win10: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
+  Win11: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
+  macSystem1: { bar: "top", closeButton: "left", minimizeButton: "right", title: "middle" },
   classicMac: { bar: "top", closeButton: "left", minimizeButton: "right", title: "middle" },
   macOSX: { bar: "top", closeButton: "left", minimizeButton: "left", title: "middle" },
+  macLeopard: { bar: "top", closeButton: "left", minimizeButton: "left", title: "middle" },
+  macYosemite: { bar: "top", closeButton: "left", minimizeButton: "left", title: "middle" },
+  macBigSur: { bar: "top", closeButton: "left", minimizeButton: "left", title: "middle" },
+  ubuntu804: { bar: "top", closeButton: "right", minimizeButton: "right", title: "middle" },
+  ubuntu2404: { bar: "top", closeButton: "right", minimizeButton: "right", title: "middle" },
+  fedora: { bar: "top", closeButton: "right", minimizeButton: "right", title: "middle" },
+  kubuntu: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "middle" },
+  linuxMint: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "middle" },
+  amiga: { bar: "top", closeButton: "left", minimizeButton: "right", title: "left" },
+  atariTos: { bar: "top", closeButton: "left", minimizeButton: "right", title: "middle" },
+  geos: { bar: "top", closeButton: "right", minimizeButton: "right", title: "middle" },
+  riscOs: { bar: "bottom", closeButton: "left", minimizeButton: "left", title: "middle" },
+  irix: { bar: "top", closeButton: "left", minimizeButton: "right", title: "left" },
+  nextStep: { bar: "bottom", closeButton: "right", minimizeButton: "left", title: "middle" },
+  os2Warp: { bar: "top", closeButton: "right", minimizeButton: "right", title: "left" },
+  beOs: { bar: "top", closeButton: "left", minimizeButton: "right", title: "left" },
+  solarisCde: { bar: "bottom", closeButton: "left", minimizeButton: "right", title: "middle" },
+  chromeOs: { bar: "bottom", closeButton: "right", minimizeButton: "right", title: "left" },
 };
 
 const titleBarOf = (type: string) => windowOfType(type).find(".window-title-bar");
@@ -29,6 +56,14 @@ function lookOf($bar: JQuery<HTMLElement>) {
   const bar = getComputedStyle($bar[0]);
   const title = getComputedStyle($bar.find("span")[0]);
   return [bar.backgroundImage, bar.backgroundColor, title.color, title.backgroundColor].join("|");
+}
+
+/** Everything that can show that an element has the focus. */
+function focusLookOf(element: Element) {
+  const look = getComputedStyle(element);
+  const outline = look.outlineStyle === "none" || look.outlineWidth === "0px" ? "" : look.outline;
+  const { boxShadow, backgroundColor, backgroundImage, borderColor, color } = look;
+  return [outline, boxShadow, backgroundColor, backgroundImage, borderColor, color].join("|");
 }
 
 describe("Styles", () => {
@@ -190,14 +225,55 @@ describe("Styles", () => {
       chooseTheme(theme);
       startButton().click();
       texts.forEach((text) => {
-        cy.get(text).should(($elements) => {
-          expect($elements.length, text).to.be.greaterThan(0);
-          for (const element of $elements) expectReadable(element, `${theme} ${text}`);
-        });
+        cy.get(text).should(($elements) => expectAllReadable($elements, `${theme} ${text}`));
       });
       startButton().click();
     });
     logFlowMetric("Styles: readable texts", start);
+  });
+
+  it("shows where the keyboard focus is in every style", () => {
+    const start = performance.now();
+    const parts = [
+      '[data-cy="start-button"]',
+      '[data-cy="start-menu-item"]',
+      '[data-cy="taskbar-entry"] button',
+      '[data-cy="window-close"]',
+      '[data-cy="window-minimize"]',
+      '[data-cy="theme-option"][aria-pressed="false"]',
+      '[data-cy="theme-option"][aria-pressed="true"]',
+      '[data-window-type="contact"] input',
+      '[data-window-type="contact"] textarea',
+      '[data-window-type="contact"] [data-cy="window-content"] button',
+    ];
+    // A look that changes slowly would still be the old one when it is read.
+    cy.document().then((page) => {
+      const style = page.createElement("style");
+      style.textContent = "* { transition: none !important; }";
+      page.head.append(style);
+    });
+
+    themeNames.forEach((theme) => {
+      chooseTheme(theme);
+      startButton().click();
+      cy.get('[data-cy="start-menu"]').should("be.visible");
+      // After a key the browser shows the focus, also when a script moves it.
+      cy.press(Cypress.Keyboard.Keys.TAB);
+
+      cy.document().then((page) => {
+        const invisible = parts.filter((part) => {
+          const element = page.querySelector<HTMLElement>(part)!;
+          (page.activeElement as HTMLElement | null)?.blur();
+          const without = focusLookOf(element);
+          element.focus();
+          expect(element.matches(":focus-visible"), `${theme} focus on ${part}`).to.eq(true);
+          return focusLookOf(element) === without;
+        });
+        expect(invisible, `${theme}: no visible focus`).to.deep.eq([]);
+      });
+      startButton().click();
+    });
+    logFlowMetric("Styles: keyboard focus", start);
   });
 
   it("has readable names under the desktop icons, also for the chosen icon", () => {
@@ -212,7 +288,7 @@ describe("Styles", () => {
         cy.get('[data-cy="desktop-icon"][aria-pressed="true"]').should("have.length", 1);
         cy.get('[data-cy="desktop-icon"] > span:last-child').should(($names) => {
           expect($names.length, "icon names").to.be.greaterThan(1);
-          for (const name of $names) expectReadable(name, `${theme} icon name`);
+          expectAllReadable($names, `${theme} icon names`);
         });
       });
     logFlowMetric("Styles: readable icon names", start);

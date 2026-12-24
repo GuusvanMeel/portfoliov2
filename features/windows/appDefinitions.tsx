@@ -8,7 +8,10 @@ import type { AppType, MenuApp, WindowState } from "@/features/windows/types";
 import type { StartPlace } from "@/features/windows/windowPlacement";
 
 /** What the content of a window can do with its own window. */
-export type AppActions = { showPicture: (index: number) => void };
+export type AppActions = {
+  showVersion: (index: number) => void;
+  showPicture: (index: number) => void;
+};
 
 export type AppDefinition = {
   title: string;
@@ -26,18 +29,20 @@ export const menuApps: readonly MenuApp[] = ["theme-switcher", "about", "contact
 export const appDefinitions: Record<AppType, AppDefinition> = {
   "theme-switcher": {
     title: apps.themeSwitcher.title,
-    width: 312,
-    height: 258,
+    width: 344,
+    height: 430,
     render: () => <ThemeSwitcher />,
-    startPlace: { from: "left", share: 0.2 },
+    startPlace: { from: "left", share: 0.18 },
   },
   projects: {
     title: apps.project.title,
     width: 818, // content width + 8 px padding
     height: 628, // content height + 8 px padding
-    render: (window, { showPicture }) => (
+    render: (window, { showVersion, showPicture }) => (
       <ProjectApp
         project={window.project!}
+        versionIndex={window.versionIndex}
+        onVersionChange={showVersion}
         pictureIndex={window.pictureIndex}
         onPictureChange={showPicture}
       />

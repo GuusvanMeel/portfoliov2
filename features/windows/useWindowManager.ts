@@ -28,6 +28,10 @@ export function useWindowManager() {
     (id: string, position: Position) => dispatch({ type: "move", id, position }),
     [],
   );
+  const showVersion = useCallback(
+    (id: string, index: number) => dispatch({ type: "show-version", id, index }),
+    [],
+  );
   const showPicture = useCallback(
     (id: string, index: number) => dispatch({ type: "show-picture", id, index }),
     [],
@@ -41,6 +45,7 @@ export function useWindowManager() {
     openWindow,
     focusWindow,
     moveWindow,
+    showVersion,
     showPicture,
     minimizeWindow,
     closeWindow,

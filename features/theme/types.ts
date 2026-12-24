@@ -53,13 +53,26 @@ export type MetricName =
   | "--desktop-icon-size"
   | "--button-height"
   | "--button-min-width"
-  | "--field-height";
+  | "--field-height"
+  | "--version-tab-height"
+  | "--version-tab-padding"
+  | "--version-tab-gap"
+  | "--version-list-margin"
+  | "--version-page-padding";
+
+/** The groups of the theme switcher, in the order in which it shows them. */
+export const themeFamilies = ["windows", "macintosh", "linux", "other"] as const;
+
+export type ThemeFamily = (typeof themeFamilies)[number];
 
 /** Everything that differs between themes. Texts are Tailwind classes unless described otherwise. */
 export type ThemeDefinition = {
   system: {
     /** The full name of the system, as visitors see it. */
     name: string;
+    family: ThemeFamily;
+    /** The year in which this version came out. */
+    year: number;
   };
   metrics: Record<MetricName, string>;
   desktop: {
@@ -114,6 +127,17 @@ export type ThemeDefinition = {
     link: string;
     description: string;
     duration: string;
+  };
+  /** The tabs that choose a version of a project. */
+  versions: {
+    row: string;
+    /** Has the same width as `tabChosen`, so no tab moves when another one is chosen. */
+    tab: string;
+    tabChosen: string;
+    /** The page below the tabs. */
+    page: string;
+    /** The buttons at the end of a row that is too narrow. */
+    arrow: string;
   };
   taskbar: {
     /** The side of the screen the bar is on. Menus open away from it. */

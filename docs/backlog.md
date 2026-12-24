@@ -26,7 +26,17 @@ built on `Development`; the release needs a change of the live database first.
 
 Spec 007 (style core) is built on the branch `007-style-core`: `docs/style-core.md` describes every part of a
 theme, and the three themes follow their originals more closely. It does the active and inactive title bars
-of #11; see `specs/007-style-core/`. The numbers in the list below were given before this spec.
+of #11; see `specs/007-style-core/`.
+
+Spec 008 (project versions) is built on `Development`: a project can have several versions, chosen with tabs in its
+window and managed in the admin panel; see `specs/008-project-versions/`. It does the last part of #15. The release
+needs a change of the live database first.
+
+The numbers in the list below were given before specs 007 and 008.
+
+Spec 009 (more styles) is built on the branch `009-more-os-styles`: 27 more real systems, from Windows 1.0 to
+ChromeOS, and a theme switcher with groups and years. It does the Windows versions of #11 and takes over item 10
+below; Netscape was a browser and is left out. See `specs/009-more-os-styles/`.
 
 ## Recommended spec order
 
@@ -43,9 +53,9 @@ of #11; see `specs/007-style-core/`. The numbers in the list below were given be
 7. **008 Mobile OS** — #30. Reuses the chrome-free apps from spec 001.
 8. **009 Window chrome** — #11 (active/inactive title bars, maximize), #32. Depends on 002.
 9. **010 Drag library experiment** — #21 (its own spec, constitution XI). Before or with 009.
-10. **011 More themes** — #11 (Vista, 7, Netscape). Depends on 009 for button variants.
+10. ~~**011 More themes** — #11 (Vista, 7, Netscape).~~ Built in spec 009, without Netscape.
 11. **012 Boot screen** — #19.
-12. **013 Project versions** — #15 (v1/v2 windows).
+12. ~~**013 Project versions** — #15 (v1/v2 windows).~~ Built in spec 008, as tabs in one window.
 13. **014 Space marine pinball** — #12.
 14. **Tech debt, any time** — F-2 (#42), F-8 (#48), F-11, F-14 (#52), F-16.
 15. **Needs a decision first** — #24.
@@ -93,13 +103,13 @@ of #11; see `specs/007-style-core/`. The numbers in the list below were given be
 
 ### #15 Show project data In windows on the front page
 
-- Type: feature · Priority: medium · Status: partly done
+- Type: feature · Priority: medium · Status: built; stays open until the maintainer approves closing it
 - Done: custom project window with a landscape, block or mobile layout, chosen per project in the admin
   panel (spec 006); visible projects on the desktop as `.exe` icons; project opens in a window with title, description, tags, image and
   GitHub link; hidden projects are filtered out
-- Remaining: multiple version windows (v1/v2 of a project)
+- Built in spec 008: versions of a project (v1/v2), as tabs in one window. Nothing is left after its release
 - Depends on: –
-- Source: GitHub #15 · Suggested spec: 013
+- Source: GitHub #15 · Specs: 006, 008
 
 ### #19 Custom Boot screen
 
@@ -191,6 +201,8 @@ Left out of spec 001 because it allowed no visible, database, authentication or 
 - Inconsistent column names; mapped in `features/projects/mappers.ts`.
 - Since spec 006 `imagesrc` only follows the first picture of `pictures`, so the previous version of the site
   keeps working. It can be removed instead of renamed once going back is no longer needed.
+- Since spec 008 these columns, and `description`, `tags`, `duration`, `layout` and `pictures`, only hold the
+  **newest** version of a project; the others are in `older_versions`. A rename should make that clear.
 - Left out because: no database changes in spec 001 (needs a migration).
 
 ### F-3 (#43) Separate test database for end-to-end tests
@@ -271,6 +283,7 @@ Left out of spec 001 because it allowed no visible, database, authentication or 
 
 ### F-14 (#52) Make the SonarQube quality gate blocking again
 
+- The maintainer removed SonarQube from the pipeline after spec 007, so there is no gate at the moment.
 - Type: tech-debt · Priority: medium
 - Made non-blocking (`continue-on-error: true`) during PR 2 at the maintainer's request after the
   gate failed on moved code (new-code coverage 71% < 80%, reliability B). When picking this up,

@@ -29,7 +29,8 @@ this before you change a style or add one.
    in `README.md`. Exceptions for now: the start logos of Windows 98, Windows XP and Mac OS 8, and the
    wallpaper of Windows XP.
 9. Windows and what is in them have the sizes of the original. The bar does not: it is at least 36 px high,
-   because the original bars are too small on a present screen.
+   because the original bars are too small on a present screen. Systems with pixels that were not square, or that
+   ran on a television, are drawn at twice their size.
 10. The desktop always keeps 40 px free at the top and at the bottom, also on the side without a bar. Icons and
     windows stay in the same place when the style changes. A bar is therefore never higher than 40 px.
 
@@ -40,9 +41,11 @@ original has nothing there; use `hidden` to leave a part out completely.
 
 ### System
 
-| Part          | What it is                                                                        | States |
-| ------------- | --------------------------------------------------------------------------------- | ------ |
-| `system.name` | Not a class: the full name, as visitors see it in the theme switcher and the tray | –      |
+| Part            | What it is                                                                               | States |
+| --------------- | ---------------------------------------------------------------------------------------- | ------ |
+| `system.name`   | Not a class: the full name, as visitors see it in the theme switcher and the tray        | –      |
+| `system.family` | Not a class: the group in the theme switcher: `windows`, `macintosh`, `linux` or `other` | –      |
+| `system.year`   | Not a class: the year in which this version came out. The groups are ordered by it       | –      |
 
 ### Desktop
 
@@ -114,8 +117,8 @@ window and the tray.
 
 ### Theme switcher
 
-A tile for every style, with its start logo above its full name. The logos come from `icons.files`, so a new
-style appears by itself.
+A tile for every style, with its start logo above its full name and its year, in a group for its family. The logos
+come from `icons.files`, so a new style appears by itself. The headings of the groups look like `project.label`.
 
 | Part                         | What it is                                                        | States               |
 | ---------------------------- | ----------------------------------------------------------------- | -------------------- |
@@ -127,13 +130,28 @@ style appears by itself.
 | Part                  | What it is                                                                                | States               |
 | --------------------- | ----------------------------------------------------------------------------------------- | -------------------- |
 | `project.title`       | The name of the project                                                                   | –                    |
-| `project.label`       | A small heading: Tech used, Time spent, Description                                       | –                    |
+| `project.label`       | A small heading: Tech used, Time spent, Description, and the groups of the theme switcher | –                    |
 | `project.image`       | The area behind the pictures. Small pictures do not fill it                               | –                    |
 | `project.pictureBar`  | The bar with the picture controls. A test measures the contrast of its text               | –                    |
 | `project.tag`         | One technique in the list                                                                 | –                    |
 | `project.link`        | The link to the source, drawn as a button                                                 | hover, active, focus |
 | `project.description` | The box with the description. It may use a larger letter than the system, like a document | –                    |
 | `project.duration`    | The time that was spent                                                                   | –                    |
+
+### Versions of a project
+
+A row of tabs at the top of a project window, only for a project with two or more versions, and the page they
+belong to. Give `tab` and `tabChosen` the same width: no bold, and no other padding or border at the sides.
+Otherwise the tabs move when one is chosen. A tab lies over the top line of the page; the chosen one covers that
+line, and the others leave it free with a clear border at the bottom.
+
+| Part                 | What it is                                                                         | States                  |
+| -------------------- | ---------------------------------------------------------------------------------- | ----------------------- |
+| `versions.row`       | The strip behind the tabs                                                          | –                       |
+| `versions.tab`       | The tab of a version that is not chosen                                            | hover, focus            |
+| `versions.tabChosen` | The tab of the version that is shown. Not by colour alone. Replaces `versions.tab` | chosen, focus           |
+| `versions.page`      | The page below the tabs, with the version                                          | –                       |
+| `versions.arrow`     | The two small buttons at the end of the row. Only when the names do not fit        | hover, active, disabled |
 
 ### Glyphs
 
@@ -148,8 +166,8 @@ pixel art an even size in an even button and an odd size in an odd one; otherwis
 | `glyphs.maximize`     | Title bar                                 |
 | `glyphs.close`        | Title bar. May be empty, as in Mac OS 8   |
 | `glyphs.taskbarClose` | Close button of a window entry in the bar |
-| `glyphs.previous`     | Picture controls, previous picture        |
-| `glyphs.next`         | Picture controls, next picture            |
+| `glyphs.previous`     | Picture controls, and the row of versions |
+| `glyphs.next`         | Picture controls, and the row of versions |
 | `glyphs.play`         | Picture controls, play a GIF              |
 | `glyphs.stop`         | Picture controls, stop a GIF              |
 
@@ -203,6 +221,11 @@ Sizes as CSS values. They are CSS variables on the desktop, so every component c
 | `metrics.--button-height`           | Smallest height of a normal button                                      |
 | `metrics.--button-min-width`        | Smallest width of a normal button                                       |
 | `metrics.--field-height`            | Height of a text field with one line                                    |
+| `metrics.--version-tab-height`      | Height of the row of tabs, at most 27 px                                |
+| `metrics.--version-tab-padding`     | Space inside a tab                                                      |
+| `metrics.--version-tab-gap`         | Space between two tabs                                                  |
+| `metrics.--version-list-margin`     | `0` at the sides puts the tabs on the left, `auto` in the middle        |
+| `metrics.--version-page-padding`    | Space inside the page, at most 8 px, with a border of at most 1 px      |
 
 ## Adding a style
 
@@ -226,6 +249,47 @@ here and fill it in for every style.
 
 Sizes are the pixels of the original at 100%.
 
+Different on purpose in every style: the arrow keys only move over the tabs of the versions, and Enter or Space
+chooses. In Windows the arrow keys choose right away, which would load the pictures of every version passed.
+
+### Windows 1.0
+
+- **Version**: Windows 1.01 in the 16 colours of EGA.
+- **Recognisable by**: a bright green `#55ff55` desktop, blue `#5555ff` title bars with the title on black, a
+  yellow `#ffff55` menu, thin black lines without any depth, the system menu box on the left and the size box on
+  the right, red scrollbars.
+- **Letter**: Fixedsys 13 px bold, or another monospaced letter.
+- **Versions of a project**: the system had no tabs. Boxes of thin black lines with the round corners of its
+  buttons; yellow under the pointer.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots); the icon area at the bottom of its screen became the bar.
+- **Different on purpose**: windows overlap, which the first version only allowed for messages; the size box
+  minimizes; the system menu box closes with one click; the bar is 40 px, white behind the name of the style.
+
+### Windows 3.1
+
+- **Version**: Windows 3.1, standard colours.
+- **Recognisable by**: a double window frame with a black line inside and outside, a dark blue `#000080` title
+  bar with the title in the middle, the control menu box with a bar on the left, grey buttons with triangles on
+  the right, buttons with round corners and a thick black default edge, scrollbars with arrows in boxes.
+- **Letter**: MS Sans Serif 11 px bold, as the lookalike font in `public/fonts/ms-sans-serif/`.
+- **Versions of a project**: the system itself had no tabs, but programs of its time did: grey with a black
+  line and a bevel. The chosen one is 2 px higher and joins the page.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots); sizes matched by eye.
+- **Different on purpose**: Program Manager became a menu with a title bar; minimized windows are entries in a
+  white bar instead of icons on the desktop; the control menu box closes with one click.
+
+### Windows 95
+
+- **Version**: Windows 95, standard colours.
+- **Recognisable by**: everything of Windows 98 except: a title bar in one flat `#000080`, a grey banner in the
+  Start menu, and icons in the older colours.
+- **Letter**: MS Sans Serif 11 px, as in Windows 98.
+- **Versions of a project**: the same as in Windows 98.
+- **Sources**: the sheet of Windows 98; the definition starts from that one.
+- **Different on purpose**: the same as in Windows 98.
+
 ### Windows 98
 
 - **Version**: Windows 98, standard colours.
@@ -237,10 +301,24 @@ Sizes are the pixels of the original at 100%.
   `#ffffff` inside; sunken is the other way around; a status field has one line.
 - **Letter**: MS Sans Serif 11 px, as the lookalike font in `public/fonts/ms-sans-serif/`. It is only sharp
   at 11 px and 22 px; descriptions use Arial, like a document.
-- **Sources**: [98.css](https://github.com/jdan/98.css) for the bevels and sizes.
+- **Versions of a project**: tabs with the bevel of a button and 3 px round corners. The chosen one is 2 px higher
+  and wider and joins the page.
+- **Sources**: [98.css](https://github.com/jdan/98.css) for the bevels, sizes and tabs.
 - **Different on purpose**: the bar is 40 px instead of 28, with letters of 14 px; inactive title bars are
   darker for contrast; the menu shows no banner text of Microsoft; all icons except the start logo were drawn
   for this project.
+
+### Windows 2000
+
+- **Version**: Windows 2000, Windows Standard.
+- **Recognisable by**: the shapes of Windows 98 in the warmer grey `#d4d0c8`, a title bar that runs from
+  `#0a246a` to a lighter blue, a blue `#3a6ea5` desktop, smooth icons.
+- **Letter**: Tahoma 11 px.
+- **Versions of a project**: as in Windows 98, in `#d4d0c8` and with a softer bevel.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots); the definition starts from Windows 98.
+- **Different on purpose**: the title bar ends in `#3f6fb5` instead of `#a6caf0` for contrast; icon names have a
+  background; the menu shows no banner text of Microsoft.
 
 ### Windows XP
 
@@ -251,11 +329,25 @@ Sizes are the pixels of the original at 100%.
   a blue header and an orange line; buttons with an orange edge on hover and a blue edge for the default one;
   a see-through window while dragging.
 - **Letter**: Tahoma 11 px; titles in Trebuchet MS 13 px bold; Start in Franklin Gothic.
-- **Sources**: [XP.css](https://github.com/botoxparty/XP.css) for windows, buttons, fields and scrollbars.
+- **Versions of a project**: tabs from white to `#ecebe5` with a border of `#91a7b4`. The chosen one is `#fcfcfe`
+  with an orange top from `#e68b2c` to `#ffc73c`; a tab under the pointer gets that top too.
+- **Sources**: [XP.css](https://github.com/botoxparty/XP.css) for windows, buttons, fields, scrollbars and tabs.
   The bar, the Start button and the menu header were matched by eye.
 - **Different on purpose**: the bar is 40 px instead of 30, with letters of 13 px; inactive title bars and
   window entries are darker for contrast; descriptions are 13 px; the menu has one column, because there are
   four items; all icons except the start logo were drawn for this project.
+
+### Windows Vista
+
+- **Version**: Windows Vista, Aero.
+- **Recognisable by**: the glass windows of Windows 7 in a darker grey-green, a black glass bar with a shine
+  over its upper half and labels in the entries, a round start button that sticks to the corner, a green and
+  teal aurora as wallpaper.
+- **Letter**: Segoe UI 12 px, or Tahoma when it is not installed.
+- **Versions of a project**: the same as in Windows 7.
+- **Sources**: the sheet of Windows 7; the definition starts from that one. Bar and wallpaper were matched by
+  eye.
+- **Different on purpose**: the same as in Windows 7; the Sidebar is left out.
 
 ### Windows 7
 
@@ -265,14 +357,71 @@ Sizes are the pixels of the original at 100%.
   glass bar with large icons and a round start button without text; buttons in two shades of grey that turn
   light blue on hover; a white content area with dark blue headings; a menu with a glass edge.
 - **Letter**: Segoe UI 12 px, or Tahoma when it is not installed.
-- **Sources**: [7.css](https://github.com/khang-nd/7.css) for buttons, fields and scrollbars. Glass, bar and
+- **Versions of a project**: square tabs that look like the buttons. The chosen one is white, 2 px higher, and
+  joins the white page.
+- **Sources**: [7.css](https://github.com/khang-nd/7.css) for buttons, fields, scrollbars and tabs. Glass, bar and
   menu were matched by eye.
 - **Different on purpose**: the glass is not transparent, so titles stay readable on every wallpaper; the
   bar shows the names of the windows, as in the setting "Never combine"; the wallpaper and all icons were
   drawn for this project, with a G on the start button; the menu has one column, because there are four items;
   icon names have a dark see-through background for contrast.
 
-### Classic Mac OS
+### Windows 8
+
+- **Version**: Windows 8 in the standard blue.
+- **Recognisable by**: flat and square windows in the colour of the wallpaper `#6fb7de`, the title in the
+  middle, a red `#c75050` close button that hangs from the top edge, a menu of coloured tiles on dark purple
+  like the Start screen, thin letters for headings.
+- **Letter**: Segoe UI 12 px, or Tahoma when it is not installed. Headings in Segoe UI Light.
+- **Versions of a project**: square tabs that look like the buttons, light blue under the pointer. The chosen
+  one is white and 2 px higher.
+- **Sources**: none; colours and sizes were matched by eye.
+- **Different on purpose**: the Start screen is a menu, not a full screen; the start button is in the bar, as in
+  8.1; tiles are rows of the same width.
+
+### Windows 10
+
+- **Version**: Windows 10, light windows with a dark bar.
+- **Recognisable by**: white windows with a line of 1 px in the accent `#0078d7`, title buttons of 46 × 30
+  without edges, close turns red under the pointer, a nearly black bar with a light blue line under open
+  windows, a dark menu, square blue controls.
+- **Letter**: Segoe UI 12 px, or Tahoma when it is not installed.
+- **Versions of a project**: flat square tabs with a line of `#d9d9d9`, `#d8eaf9` under the pointer. The
+  chosen one is white and 2 px higher.
+- **Sources**: [Fluent](https://learn.microsoft.com/windows/apps/design/) for sizes and colours; the rest
+  matched by eye.
+- **Different on purpose**: the blue of buttons and labels is `#0067b8` for contrast; the bar shows the names of
+  the windows, as in the setting "Never combine"; there is no search field.
+
+### Windows 11
+
+- **Version**: Windows 11, light.
+- **Recognisable by**: round corners of 8 px, soft shadows, a pale title bar, a light bar with a short line
+  under every window and a longer blue one under the window in front, a menu that floats above the bar, buttons
+  with round corners in `#005fb8`, a blue flower as wallpaper.
+- **Letter**: Segoe UI Variable 12 px, or Segoe UI.
+- **Versions of a project**: tabs without lines on a grey strip, as in Notepad and Explorer. The chosen one is
+  a light tab with round top corners.
+- **Sources**: [Fluent](https://learn.microsoft.com/windows/apps/design/) for sizes and colours; the rest
+  matched by eye.
+- **Different on purpose**: the start button is on the left, one of the settings, because the menu opens from
+  there; the bar shows names, see Windows 10.
+
+### Macintosh System 1
+
+- **Version**: System 1.1 on the first Macintosh.
+- **Recognisable by**: only black and white; a grey desktop made of dots; a title bar with six lines and the
+  close box on the left; windows with a thin black shadow; buttons with round corners and a thick ring around
+  the default one; chosen items in black.
+- **Letter**: Chicago 12 px, as ChicagoFLF in `public/fonts/chicago/`; content in Geneva, or Verdana.
+- **Versions of a project**: the system had no tabs. Boxes of one black line that join the page; the top line
+  gets thicker under the pointer.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots); the arrangement is from the same pictures.
+- **Different on purpose**: a box on the right minimizes, which the original did not have; open windows are in
+  the menu bar; inactive titles are dark grey; pictures keep their colours.
+
+### Mac OS 8
 
 - **Version**: Mac OS 8 with the Platinum look.
 - **Recognisable by**: a menu bar at the top with the apple menu; windows with a grey `#cccccc` frame and a
@@ -282,12 +431,16 @@ Sizes are the pixels of the original at 100%.
   while dragging.
 - **Letter**: Chicago 12 px, as ChicagoFLF in `public/fonts/chicago/`; content and icon names in Geneva, or
   Verdana when it is not installed.
+- **Versions of a project**: slanted folder tabs on the left. The chosen one is light like the page, the others
+  are darker.
 - **Sources**: [new-dawn](https://github.com/npjg/new-dawn) for the frame, boxes and buttons, and Apple's
-  Mac OS 8 Human Interface Guidelines for the arrangement.
+  Mac OS 8 Human Interface Guidelines for the arrangement and the
+  [tabs](https://dev.os9.ca/techpubs/mac/HIGOS8Guide/thig-29.html) (figure 2-30).
 - **Different on purpose**: open windows are listed in the menu bar, because the site needs a place for
   them; the bar is 36 px instead of 20, with letters of 15 px; all icons except the start logo were drawn for
   this project; desktop icons are on the left, because the Contact window would
-  cover them on the right; a window has no zoom box, because its size is fixed.
+  cover them on the right; a window has no zoom box, because its size is fixed; a row of tabs that is too
+  long gets two arrow buttons, which Mac OS 8 did not have.
 
 ### Mac OS X
 
@@ -297,8 +450,244 @@ Sizes are the pixels of the original at 100%.
   in the middle; no frame around the window, but a deep soft shadow; round gel buttons, blue for the default
   one; blue gel scrollbars; a white menu bar at the top with blue for the chosen item.
 - **Letter**: Lucida Grande 12 and 13 px, or Lucida Sans Unicode when it is not installed.
-- **Sources**: Apple's Aqua Human Interface Guidelines for the arrangement. Colours were matched by eye.
+- **Versions of a project**: gel tabs in the middle of the top edge, the chosen one blue.
+- **Sources**: Apple's Aqua Human Interface Guidelines for the arrangement. Colours and tabs were matched by
+  eye: no source for the tabs of 10.2 was found.
 - **Different on purpose**: open windows are in the menu bar instead of a Dock, because every style shows
   them in the bar; that bar is 36 px instead of 22, with letters of 15 px; the zoom button is grey, because windows have a fixed size; the start button has the G of
   GuusOS instead of the apple; desktop icons are on the left, as in the classic Mac style; icon names have a
-  dark see-through background for contrast.
+  dark see-through background for contrast; a row of tabs that is too long gets two arrow buttons.
+
+### Mac OS X Leopard
+
+- **Version**: Mac OS X 10.5.
+- **Recognisable by**: one grey surface from `#d2d2d2` to `#a7a7a7` for the title bar instead of pinstripes, a
+  see-through light menu bar, a menu with round lower corners, a deep shadow, a purple night sky.
+- **Letter**: Lucida Grande 12 px, or Lucida Sans Unicode.
+- **Versions of a project**: a row of joined light buttons in the middle of the top edge, the chosen one
+  darker and pressed in.
+- **Sources**: the sheet of Mac OS X; the definition starts from that one. The grey was matched by eye.
+- **Different on purpose**: the same as in Mac OS X; there is no Dock; the start mark was drawn for this
+  project.
+
+### OS X Yosemite
+
+- **Version**: OS X 10.10.
+- **Recognisable by**: flat round buttons in red `#ff5f57`, yellow `#ffbd2e` and grey, a light title bar without
+  shine, thin lines, flat blue buttons, a granite mountain as wallpaper, a letter without details.
+- **Letter**: Helvetica Neue 12 px, or Arial.
+- **Versions of a project**: a row of joined flat buttons in the middle of the top edge, the chosen one
+  `#1a68d6` with white letters.
+- **Sources**: none; colours and sizes were matched by eye.
+- **Different on purpose**: the zoom button is grey, because windows have a fixed size; open windows are in the
+  menu bar; there is no Dock; the menu is not see-through.
+
+### macOS Big Sur
+
+- **Version**: macOS 11, light.
+- **Recognisable by**: windows with corners of 10 px, a high title bar with a bold title, icons on squares with
+  very round corners, a menu with rounded chosen items, a menu bar that takes the colour of the wallpaper, wide
+  coloured waves.
+- **Letter**: San Francisco 12 px through `system-ui` on a Mac, otherwise the letter of the system.
+- **Versions of a project**: one grey bar in the middle of the top edge, with the chosen version as a white
+  button in it.
+- **Sources**: colours and sizes were matched by eye. The definition starts from OS X Yosemite.
+- **Different on purpose**: the same as in OS X Yosemite; the title is in the middle, where Big Sur puts it on
+  the left in windows with a toolbar.
+
+### Ubuntu 8.04
+
+- **Version**: Ubuntu 8.04 with GNOME 2 and the Human theme.
+- **Recognisable by**: orange-brown title bars with round top corners, warm grey-beige `#efebe7` surfaces, a
+  light panel at the top with the menu, orange for whatever is chosen, orange scrollbars, a brown wallpaper with
+  a bird.
+- **Letter**: DejaVu Sans 12 px, or Verdana.
+- **Versions of a project**: the tabs of GTK 2: round top corners, and an orange line on top of the chosen
+  one.
+- **Sources**: none; colours and sizes were matched by eye.
+- **Different on purpose**: the panel at the bottom, which held the windows, is part of the panel at the top;
+  the title bar is a little darker for contrast; the bird is not the heron of the original.
+
+### Ubuntu 24.04
+
+- **Version**: Ubuntu 24.04 with GNOME 46 and the Yaru theme.
+- **Recognisable by**: a black panel at the top with bold white letters, light windows with corners of 12 px,
+  round grey title buttons with minimize and maximize, orange `#e95420` accents, a purple and orange wallpaper.
+- **Letter**: Ubuntu 13 px, or Noto Sans or Segoe UI.
+- **Versions of a project**: the tabs of GTK: only the name on a grey strip, with an orange line below the
+  chosen one and a grey line under the pointer.
+- **Sources**: the definition starts from Fedora 40; Yaru colours matched by eye.
+- **Different on purpose**: no dock at the side; the menu opens from the panel; orange buttons are `#c0410f` for
+  contrast.
+
+### Fedora 40
+
+- **Version**: Fedora 40 with GNOME 46 as its makers ship it.
+- **Recognisable by**: a black panel at the top, a dark menu with round corners, light `#fafafa` windows with
+  corners of 12 px, a bold title in the middle, one round close button, flat grey buttons and fields without a
+  line, blue `#3584e4` accents.
+- **Letter**: Cantarell 13 px, or Noto Sans or Segoe UI.
+- **Versions of a project**: the tabs of GTK: only the name on a grey strip, with a blue line below the chosen
+  one and a grey line under the pointer.
+- **Sources**: [libadwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1.2/named-colors.html) for the
+  colours; sizes matched by eye.
+- **Different on purpose**: a minimize button, which GNOME only shows after a change in its settings; open
+  windows are in the panel instead of the overview; blue buttons are `#1c71d8` for contrast.
+
+### Kubuntu 24.04
+
+- **Version**: Kubuntu 24.04 with KDE Plasma 5.27 and Breeze.
+- **Recognisable by**: light grey `#eff0f1` windows with a slightly darker title bar, an icon on the left and
+  thin arrows for minimize and maximize, a blue `#3daee9` edge and light blue surface for whatever is chosen, a
+  light panel at the bottom with a line above the open windows, facets as wallpaper.
+- **Letter**: Noto Sans 13 px, or Segoe UI.
+- **Versions of a project**: the tabs of Breeze: joined boxes, the chosen one light with a blue line on top.
+- **Sources**: [Breeze](https://bugs.kde.org/show_bug.cgi?id=433126) for the colours; sizes matched by eye.
+- **Different on purpose**: the menu has one column; the title is centred against the whole bar.
+
+### Linux Mint 22
+
+- **Version**: Linux Mint 22 with Cinnamon and Mint-Y.
+- **Recognisable by**: light windows with a green round close button, green `#2f8f4a` accents, a dark `#2b2b2f`
+  panel at the bottom with a green line under the window in front, a dark menu, the mark of the system on a dark
+  wallpaper.
+- **Letter**: Ubuntu 13 px, or Noto Sans or Segoe UI.
+- **Versions of a project**: the tabs of GTK: a grey strip, with the chosen one light and a green line below
+  it.
+- **Sources**: none; colours and sizes were matched by eye.
+- **Different on purpose**: the green is darker for contrast; the menu has one column without the row of
+  favourites.
+
+### Amiga Workbench 1.0
+
+- **Version**: Workbench 1.0 in its four colours.
+- **Recognisable by**: blue `#0050a0`, white, nearly black `#000020` and orange `#f08000`; a title bar with
+  lines, the close box on the left and the depth gadget on the right; windows with thick white lines on the blue
+  of the desktop; chosen items in the opposite colours.
+- **Letter**: Topaz 13 px bold when it is installed, otherwise a monospaced letter.
+- **Versions of a project**: the system had no tabs. Boxes of one white line on blue that join the page; the
+  line is orange under the pointer.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots); sizes doubled, because its pixels were not square.
+- **Different on purpose**: one depth gadget instead of two, and it minimizes; the menu bar is always visible,
+  not only with the right mouse button; the ball on the start button is from the demo of 1984, in the colours of
+  Workbench.
+
+### Atari TOS
+
+- **Version**: TOS 1.0 with GEM on a colour screen.
+- **Recognisable by**: a bright green desktop, white windows with double black lines, a title bar with lines,
+  the bow tie that closes on the left, a white menu bar, chosen items in black.
+- **Letter**: a monospaced letter, 13 px bold, for the system letter of 8 × 16.
+- **Versions of a project**: the system had no tabs. Boxes of one black line that join the page; black with
+  white letters under the pointer, as its menus.
+- **Sources**: none; colours and sizes were matched by eye.
+- **Different on purpose**: the box on the right is an arrow that minimizes, which TOS did not have; open
+  windows are in the menu bar.
+
+### GEOS 2.0
+
+- **Version**: GEOS 2.0 on the Commodore 64.
+- **Recognisable by**: two colours, dark grey `#575753` on warm white `#efe9e7`; a desktop made of dots; a title
+  in capitals between lines; two small boxes on the right; menus as boxes directly below the menu bar.
+- **Letter**: the lookalike of MS Sans Serif, 11 px, for BSW.
+- **Versions of a project**: the system had no tabs. Boxes with the line of its buttons that join the page;
+  dark with light letters under the pointer.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots); sizes doubled.
+- **Different on purpose**: the left one of the two boxes minimizes; texts are `#4a4a46` for contrast; the two
+  boxes are always there.
+
+### RISC OS 3
+
+- **Version**: RISC OS 3.11 on an Acorn Archimedes.
+- **Recognisable by**: a grey desktop, an icon bar at the bottom, a cream `#eeeebb` title bar in the window in
+  front and a grey one in others, the back icon and the close icon on the left, a menu with a grey title, blue
+  headings.
+- **Letter**: a monospaced letter, 13 px bold, for the system letter.
+- **Versions of a project**: the system had no tabs. Slabs with the bevel of its buttons, `#eeeebb` under the
+  pointer. The chosen one joins the page.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots); the arrangement is from the same pictures.
+- **Different on purpose**: the back icon minimizes instead of putting the window behind the others; the menu
+  opens from the start button instead of the middle mouse button; the icon bar lists windows, not programs.
+
+### IRIX 5.3
+
+- **Version**: IRIX 5.3 with Indigo Magic on a Silicon Graphics workstation.
+- **Recognisable by**: a blue-grey `#4c719e` desktop, thick grey window frames with a bevel, bold slanted
+  Helvetica in titles and menus, a window menu button on the left, fields in dusty pink, scrollbars with
+  triangles, a menu like the Toolchest.
+- **Letter**: Helvetica 13 px, titles bold and slanted.
+- **Versions of a project**: raised tabs with the bevel of its buttons, darker when not chosen.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots).
+- **Different on purpose**: the Toolchest is a menu in a bar at the top; the window menu button closes with one
+  click; the maximize button is drawn as not available.
+
+### NeXTSTEP 3.3
+
+- **Version**: NeXTSTEP 3.3.
+- **Recognisable by**: four greys: `#ffffff`, `#aaaaaa`, `#555555` and black; a black title bar in the window in
+  front; the minimize button on the left and close on the right; a menu with a black title and separate raised
+  items; scrollbar arrows and a knob with a dent; a blue-grey desktop.
+- **Letter**: Helvetica 12 px, titles bold.
+- **Versions of a project**: tabs with slanted sides, as GNUstep, its free successor, draws them. The chosen
+  one has the grey of the page.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots); of OPENSTEP 4.2, which has the same look.
+- **Different on purpose**: the menu opens at the bottom left instead of the top left; the scrollbar is on the
+  right; there is no Dock; minimized windows are entries in the bar.
+
+### OS/2 Warp 4
+
+- **Version**: OS/2 Warp 4 with its standard scheme.
+- **Recognisable by**: a deep blue desktop with a pattern, a violet-blue `#2800aa` title bar that stops before
+  three flat buttons, close as the first of them, grey `#cfcfcf` surfaces with thin bevels, blue headings, the
+  WarpCenter as a bar at the top.
+- **Letter**: WarpSans 12 px, or Tahoma.
+- **Versions of a project**: the tabs of its notebook, at the top and in grey. The chosen one joins the page.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots); the arrangement is from the same pictures.
+- **Different on purpose**: the WarpCenter shows the names of the open windows and is higher; the maximize
+  button is drawn as not available.
+
+### BeOS R5
+
+- **Version**: BeOS R5.
+- **Recognisable by**: a yellow `#ffcb00` tab that is not wider than its title and leaves the desktop visible
+  next to it, grey `#d8d8d8` surfaces, a blue `#336698` desktop, a close box on the left, a scrollbar with a
+  dent, the Deskbar.
+- **Letter**: Swiss 721 12 px, or DejaVu Sans or Arial.
+- **Versions of a project**: tabs with large round corners and a bevel. The chosen one has the grey of the
+  page, the others are darker.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots); the arrangement is from the same pictures.
+- **Different on purpose**: the zoom box on the tab minimizes, as a double click on the tab did; the Deskbar is
+  a bar over the whole width; the tab has a smallest width so it stays easy to drag.
+
+### Solaris 9
+
+- **Version**: Solaris 9 with CDE 1.5.
+- **Recognisable by**: a raspberry `#b24d7a` frame around the window in front, blue-grey `#aeb2c3` surfaces,
+  thick bevels, a purple `#574c8f` desktop with a relief, cream fields, the Front Panel at the bottom with
+  purple entries.
+- **Letter**: Lucida Sans 13 px, or DejaVu Sans.
+- **Versions of a project**: the programs that came with it had no tabs. Raised parts with the bevel of its
+  buttons; the chosen one joins the page.
+- **Sources**: colours measured in a screenshot of the [GUIdebook
+  gallery](https://guidebookgallery.org/screenshots); the relief of the wallpaper was drawn for this project.
+- **Different on purpose**: the Front Panel is a flat bar with the open windows instead of a box with drawers;
+  the window menu button closes with one click.
+
+### ChromeOS 117
+
+- **Version**: ChromeOS 117 with Material You, light.
+- **Recognisable by**: a light shelf with round shapes, a launcher button at its start, windows with corners of
+  12 px and a pale blue title bar, buttons and chosen items as pills, blue `#0b57d0` accents, a quiet landscape.
+- **Letter**: Google Sans 13 px, or Roboto, Noto Sans or Segoe UI.
+- **Versions of a project**: the tabs of the Chrome browser: a light blue strip, with the chosen one white
+  like the page.
+- **Sources**: none; colours and sizes were matched by eye.
+- **Different on purpose**: the launcher is a menu; the shelf shows the names of the windows; the ball on the
+  start button is drawn after the mark of the browser.

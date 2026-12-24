@@ -1,22 +1,29 @@
-/* Tiles of the same size. Three fit next to each other: the Windows styles, then the Macs. */
+.group {
+  margin-top: 14px;
+}
+
+/* Tiles of the same size, three next to each other. */
 .options {
-  margin-top: 10px;
+  margin-top: 6px;
 
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
 .option {
   min-width: 0;
   padding: 10px 2px 8px;
+  /* Not against the edge of the window when it is scrolled into view. */
+  scroll-margin: 10px;
 
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 
   line-height: 1.2;
+  text-align: center;
   cursor: pointer;
   user-select: none;
 }
@@ -25,5 +32,11 @@
 .logo {
   width: 32px;
   height: 32px;
+  margin-bottom: 4px;
   object-fit: contain;
+}
+
+/* At the bottom of the tile, also when the name of its neighbour takes two lines. */
+.year {
+  margin-top: auto;
 }

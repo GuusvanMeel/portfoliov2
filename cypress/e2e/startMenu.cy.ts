@@ -302,15 +302,12 @@ describe("Start menu", () => {
   });
 
   describe("themes", () => {
-    it("offers every theme, and they fit in the window", () => {
+    it("offers every theme, and they fit in the width of the window", () => {
       const start = performance.now();
-      windowOfType("theme-switcher")
-        .find('[data-cy="theme-option"]')
-        .then(($options) => {
-          expect([...$options].map((option) => option.textContent)).to.deep.eq(
-            themeNames.map((theme) => fullNames[theme]),
-          );
-        });
+      cy.get('[data-cy="theme-option"] [data-cy="theme-name"]').then(($names) => {
+        const shown = [...$names].map((name) => name.textContent);
+        expect(shown).to.have.members(themeNames.map((theme) => fullNames[theme]));
+      });
 
       themeNames.forEach((theme) => {
         chooseTheme(theme);
@@ -318,11 +315,73 @@ describe("Start menu", () => {
           .should("contain.text", `Current theme: ${fullNames[theme]}`)
           .find(".window-title-bar + div")
           .should(([content]) => {
-            expect(content.scrollHeight, `${theme} height`).to.be.at.most(content.clientHeight);
             expect(content.scrollWidth, `${theme} width`).to.be.at.most(content.clientWidth);
           });
+        // A long name wraps inside its tile.
+        cy.get('[data-cy="theme-option"]').should(($options) => {
+          for (const tile of $options) {
+            const name = `${theme}: ${tile.dataset.themeOption}`;
+            expect(tile.scrollWidth, `${name} width`).to.be.at.most(tile.clientWidth);
+            expect(tile.scrollHeight, `${name} height`).to.be.at.most(tile.clientHeight);
+          }
+        });
       });
       logFlowMetric("Desktop: every theme", start);
+    });
+
+    it("groups the themes by the kind of system, each group from old to new", () => {
+      const start = performance.now();
+      const groups = [
+        { family: "windows", name: "Windows", amount: 11, first: "Win1", last: "Win11" },
+        {
+          family: "macintosh",
+          name: "Macintosh",
+          amount: 6,
+          first: "macSystem1",
+          last: "macBigSur",
+        },
+        { family: "linux", name: "Linux", amount: 5, first: "ubuntu804", last: "linuxMint" },
+        { family: "other", name: "Other systems", amount: 10, first: "amiga", last: "chromeOs" },
+      ];
+
+      cy.get('[data-cy="theme-family"]').should("have.length", groups.length);
+      groups.forEach(({ family, name, amount, first, last }) => {
+        cy.get(`[data-cy="theme-family"][data-family="${family}"]`).should(($group) => {
+          expect($group.find("h2").text()).to.eq(name);
+          const tiles = [...$group.find('[data-cy="theme-option"]')];
+          expect(tiles, name).to.have.length(amount);
+          expect(tiles[0].dataset.themeOption, `first of ${name}`).to.eq(first);
+          expect(tiles[amount - 1].dataset.themeOption, `last of ${name}`).to.eq(last);
+
+          const years = tiles.map((tile) => {
+            // The year stands on its own, after the name.
+            const year = tile.lastElementChild?.textContent ?? "";
+            expect(year, tile.dataset.themeOption).to.match(/^(19|20)\d\d$/);
+            return Number(year);
+          });
+          expect(years, `years of ${name}`).to.deep.eq([...years].sort((a, b) => a - b));
+        });
+      });
+      logFlowMetric("Desktop: groups of themes", start);
+    });
+
+    it("keeps a new theme after a reload and shows its tile without scrolling", () => {
+      const start = performance.now();
+      // The last tile, so the list has to be scrolled to show it.
+      const last = "chromeOs";
+      chooseTheme(last);
+      cy.reload();
+      cy.get('[data-cy="desktop"]').should("have.attr", "data-theme", last);
+
+      cy.get(`[data-theme-option="${last}"]`).should(($tile) => {
+        const tile = rectOf($tile);
+        const list = $tile.closest(".window-title-bar + div")[0];
+        const view = list.getBoundingClientRect();
+        expect(list.scrollHeight, "the list scrolls").to.be.greaterThan(list.clientHeight);
+        expect(tile.top, "top of the tile").to.be.at.least(view.top - 1);
+        expect(tile.bottom, "bottom of the tile").to.be.at.most(view.bottom + 1);
+      });
+      logFlowMetric("Desktop: chosen theme in view", start);
     });
 
     it("shows the logo and the full name of every theme and marks the chosen one", () => {
@@ -354,13 +413,16 @@ describe("Start menu", () => {
         chooseTheme(theme);
         cy.get('[data-cy="theme-option"]').should(($options) => {
           const tiles = [...$options].map((option) => option.getBoundingClientRect());
-          tiles.forEach((one, index) => {
-            for (const two of tiles.slice(index + 1)) {
+          const gaps = tiles.flatMap((one, index) =>
+            tiles.slice(index + 1).map((two) => {
               const across = Math.max(two.left - one.right, one.left - two.right);
               const down = Math.max(two.top - one.bottom, one.top - two.bottom);
-              expect(Math.max(across, down), `${theme} gap`).to.be.at.least(smallestGap);
-            }
-          });
+              return Math.max(across, down);
+            }),
+          );
+          // One check for all pairs: a check for every pair takes minutes.
+          expect(gaps, `${theme} pairs`).not.to.have.length(0);
+          expect(Math.min(...gaps), `${theme} gap`).to.be.at.least(smallestGap);
         });
       });
       logFlowMetric("Desktop: tiles of every theme", start);

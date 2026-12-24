@@ -5,7 +5,8 @@ import { cleanup, render } from "vitest-browser-react";
 
 import ProjectFormDialog from "@/app/admin/_components/ProjectFormDialog";
 import { createProject, updateProject } from "@/features/projects/actions";
-import type { Project, ProjectPicture } from "@/features/projects/types";
+import { testProject, testVersion } from "@/features/projects/projectTestHelpers";
+import type { Project, ProjectPicture, ProjectVersion } from "@/features/projects/types";
 
 vi.mock("@/features/projects/actions", () => ({
   createProject: vi.fn(),
@@ -20,19 +21,19 @@ vi.mock("next/image", () => ({
   ),
 }));
 
-const project: Project = {
+const project = testProject({
   id: 1,
   title: "Test project",
-  description: "This is a test project",
-  tags: ["nextjs", "testing"],
-  duration: "2 weeks",
-  layout: "block",
-  pictures: [],
-  githubLink: "",
-  isVisible: true,
-  updatedAt: "2026-06-17T00:00:00.000Z",
-  desktopIconSrc: "",
-};
+  versions: [testVersion({ layout: "block", githubLink: "" })],
+});
+
+const withVersions = (...versions: Partial<ProjectVersion>[]): Project => ({
+  ...project,
+  versions: versions.map(testVersion),
+});
+
+/** The versions of the last save. */
+const savedVersions = () => vi.mocked(updateProject).mock.lastCall![1].versions;
 
 const layoutChoice = page.getByLabelText("Layout");
 const saveButton = page.getByRole("button", { name: "Save Changes" });
@@ -66,7 +67,7 @@ describe("ProjectFormDialog layout", () => {
   });
 
   test("saves the chosen layout of an existing project", async () => {
-    const saved = { ...project, layout: "mobile" as const };
+    const saved = withVersions({ layout: "mobile" });
     vi.mocked(updateProject).mockResolvedValue(saved);
     const { onSaved } = await renderForm(project);
 
@@ -74,7 +75,8 @@ describe("ProjectFormDialog layout", () => {
     await saveButton.click();
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith(saved));
-    expect(updateProject).toHaveBeenCalledWith(1, expect.objectContaining({ layout: "mobile" }));
+    expect(updateProject).toHaveBeenCalledWith(1, expect.anything());
+    expect(savedVersions()[0].layout).toBe("mobile");
   });
 
   test("creates a project in landscape when nothing is chosen", async () => {
@@ -85,7 +87,9 @@ describe("ProjectFormDialog layout", () => {
     await saveButton.click();
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
-    expect(createProject).toHaveBeenCalledWith(expect.objectContaining({ layout: "landscape" }));
+    expect(vi.mocked(createProject).mock.lastCall![0].versions).toEqual([
+      expect.objectContaining({ name: "", layout: "landscape" }),
+    ]);
   });
 
   test("keeps the chosen layout and the typed text after a failed save", async () => {
@@ -104,10 +108,9 @@ describe("ProjectFormDialog layout", () => {
 });
 
 const address = (name: string) => `https://res.cloudinary.com/demo/${name}`;
-const withPictures = (...names: string[]): Project => ({
-  ...project,
-  pictures: names.map((name) => ({ url: address(name), description: `About ${name}` })),
-});
+const pictures = (...names: string[]) =>
+  names.map((name) => ({ url: address(name), description: `About ${name}` }));
+const withPictures = (...names: string[]) => withVersions({ pictures: pictures(...names) });
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const addressOf = (position: number) => page.getByLabelText(`Address of picture ${position}`);
@@ -155,10 +158,7 @@ describe("ProjectFormDialog pictures", () => {
         { url: address("one.png"), description: "About one.png" },
         { url: address("new.gif"), description: "A new one" },
       ];
-      expect(updateProject).toHaveBeenCalledWith(
-        1,
-        expect.objectContaining({ pictures: expected }),
-      );
+      expect(savedVersions()[0].pictures).toEqual(expected);
     });
 
     test("moves a picture, and the focus stays with it", async () => {
@@ -287,7 +287,7 @@ describe("ProjectFormDialog pictures", () => {
     await saveButton.click();
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
-    expect(vi.mocked(updateProject).mock.lastCall![1].pictures.map(({ url }) => url)).toEqual(
+    expect(savedVersions()[0].pictures.map(({ url }) => url)).toEqual(
       [...names.slice(0, 18), "20.png", "19.png"].map(address),
     );
   });
@@ -341,5 +341,313 @@ describe("closing the ProjectFormDialog", () => {
     answer(project);
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
     expect(confirm).not.toHaveBeenCalled();
+  });
+});
+
+const parts = (name: string) => [
+  ...document.querySelectorAll<HTMLElement>(`[data-cy="version-${name}"]`),
+];
+const listed = () =>
+  parts("item").map((item) => {
+    const says = (text: string) => (item.textContent.includes(text) ? text : "");
+    return [
+      item.querySelector("[data-cy='version-open'] > span")!.textContent,
+      says("Open below"),
+      says("Newest: visitors see this first"),
+      item.querySelector("[data-cy='version-problems']")?.textContent ?? "",
+    ]
+      .filter(Boolean)
+      .join(" | ");
+  });
+const versionNames = () => listed().map((item) => item.split(" | ")[0]);
+const open = (position: number) => page.elementLocator(parts("open")[position - 1]).click();
+const nameField = page.getByLabelText("Version name");
+const descriptionField = page.getByLabelText("Description", { exact: true });
+
+describe("ProjectFormDialog versions", () => {
+  const three = () =>
+    withVersions(
+      { name: "v3", description: "Third", pictures: pictures("three.png") },
+      { name: "", description: "Second" },
+      { name: "v1", description: "First", layout: "mobile" },
+    );
+
+  test("lists the versions with the newest on top, and opens that one", async () => {
+    await renderForm(three());
+
+    expect(listed()).toEqual([
+      "v3 | Open below | Newest: visitors see this first",
+      "Version without a name",
+      "v1",
+    ]);
+    await expect.element(descriptionField).toHaveValue("Third");
+    expect(page.getByLabelText("Title").elements()).toHaveLength(1);
+    expect(document.querySelectorAll('[data-cy="form-visibility-checkbox"]')).toHaveLength(1);
+  });
+
+  test("shows the fields of the version that is opened, and keeps what is typed", async () => {
+    await renderForm(three());
+    await descriptionField.fill("Typed in v3");
+
+    await open(3);
+    expect(listed()[2]).toBe("v1 | Open below");
+    await expect.element(page.getByRole("group", { name: "Content of v1" })).toBeVisible();
+    await expect.element(descriptionField).toHaveValue("First");
+    await expect.element(layoutChoice).toHaveValue("mobile");
+    expect(addresses()).toEqual([]);
+    await nameField.fill("First one");
+
+    await open(1);
+    await expect.element(descriptionField).toHaveValue("Typed in v3");
+    expect(addresses()).toEqual(["three.png"]);
+    expect(versionNames()).toEqual(["v3", "Version without a name", "First one"]);
+  });
+
+  test("adds an empty version on top and opens it", async () => {
+    await renderForm(three());
+
+    await button("Add empty version").click();
+
+    expect(listed().slice(0, 2)).toEqual([
+      "Version without a name | Open below | Newest: visitors see this first",
+      "v3",
+    ]);
+    await expect.element(descriptionField).toHaveValue("");
+    await expect.element(layoutChoice).toHaveValue("landscape");
+  });
+
+  test("makes a copy that has its own content", async () => {
+    vi.mocked(updateProject).mockResolvedValue(project);
+    await renderForm(three());
+    await descriptionField.fill("Typed in v3");
+
+    await button("Make a copy of v3").click();
+    expect(versionNames()[0]).toBe("Version without a name");
+    await expect.element(descriptionField).toHaveValue("Typed in v3");
+    await nameField.fill("v4");
+    await addressOf(1).fill(address("four.png"));
+    await open(3);
+    await nameField.fill("v2");
+    await saveButton.click();
+
+    expect(
+      savedVersions().map((version) => [version.name, version.pictures.map(({ url }) => url)]),
+    ).toEqual([
+      ["v4", [address("four.png")]],
+      ["v3", [address("three.png")]],
+      ["v2", []],
+      ["v1", []],
+    ]);
+  });
+
+  test("moves a version, which stays open or closed", async () => {
+    await renderForm(three());
+    await expect.element(button("Move v3 up")).toBeDisabled();
+    await expect.element(button("Move v1 down")).toBeDisabled();
+
+    await button("Move v1 up").click();
+    await button("Move v3 down").click();
+
+    expect(listed()).toEqual([
+      "v1 | Newest: visitors see this first",
+      "v3 | Open below",
+      "Version without a name",
+    ]);
+  });
+
+  test("asks before removing a version, with its name or its place", async () => {
+    const confirm = vi.spyOn(globalThis, "confirm").mockReturnValue(false);
+    await renderForm(three());
+
+    await button("Remove v3").click();
+    expect(confirm).toHaveBeenLastCalledWith(
+      "Remove v3? Its text and pictures are gone after saving.",
+    );
+    expect(versionNames()).toEqual(["v3", "Version without a name", "v1"]);
+
+    confirm.mockReturnValue(true);
+    await button("Remove v3").click();
+    expect(listed()[0]).toBe(
+      "Version without a name | Open below | Newest: visitors see this first",
+    );
+    await expect.element(descriptionField).toHaveValue("Second");
+
+    await button("Remove version 1").click();
+    expect(confirm).toHaveBeenLastCalledWith(
+      "Remove version 1? Its text and pictures are gone after saving.",
+    );
+    expect(versionNames()).toEqual(["v1"]);
+  });
+
+  test("cannot remove or move the only version", async () => {
+    await renderForm(project);
+
+    for (const name of ["Remove version 1", "Move version 1 up", "Move version 1 down"]) {
+      await expect.element(button(name)).toBeDisabled();
+    }
+  });
+});
+
+describe("mistakes in versions", () => {
+  test("opens the topmost version with a mistake and points at its first wrong field", async () => {
+    await renderForm(
+      withVersions(
+        { name: "v3" },
+        { name: "", pictures: [{ url: "example.com/a.png", description: "" }] },
+        { name: "v1", pictures: [{ url: "", description: "" }] },
+      ),
+    );
+
+    await saveButton.click();
+
+    expect(updateProject).not.toHaveBeenCalled();
+    expect(listed()).toEqual([
+      "v3 | Newest: visitors see this first",
+      "Version without a name | Open below | 2 mistakes",
+      "v1 | 1 mistake",
+    ]);
+    expect(document.activeElement).toBe(nameField.element());
+    await expect
+      .element(nameField)
+      .toHaveAccessibleDescription(
+        /Give this version a name\. It is needed when there are more versions\.$/,
+      );
+
+    await nameField.fill("v2");
+    await addressOf(1).fill(address("two.png"));
+    expect(listed()[1]).toBe("v2 | Open below");
+    await saveButton.click();
+    expect(listed()[2]).toBe("v1 | Open below | 1 mistake");
+    expect(document.activeElement).toBe(addressOf(1).element());
+  });
+
+  test("explains a name that is too long, and one that is taken twice", async () => {
+    await renderForm(withVersions({ name: "v2" }, { name: "V2 " }, { name: "x".repeat(31) }));
+
+    await saveButton.click();
+    await expect
+      .element(nameField)
+      .toHaveAccessibleDescription(/Another version has this name too\.$/);
+    expect(listed().map((item) => item.includes("1 mistake"))).toEqual([true, true, true]);
+
+    // One change solves both.
+    await nameField.fill("v3");
+    expect(listed().map((item) => item.includes("1 mistake"))).toEqual([false, false, true]);
+
+    await saveButton.click();
+    await expect
+      .element(nameField)
+      .toHaveAccessibleDescription(/This name is too long\. Use at most 30 characters\.$/);
+    await expect.element(nameField).toHaveValue("x".repeat(31));
+  });
+
+  test("a mistake in the title goes first", async () => {
+    await renderForm(withVersions({ name: "" }, { name: "" }));
+    await page.getByLabelText("Title").fill("");
+
+    await saveButton.click();
+
+    expect(document.activeElement).toBe(page.getByLabelText("Title").element());
+    expect(parts("problems")).toHaveLength(0);
+  });
+});
+
+describe("empty versions", () => {
+  const withEmpty = () =>
+    withVersions(
+      { name: "v3" },
+      { name: "v2", description: " " },
+      { name: "v1", description: "", tags: ["only a tag"] },
+    );
+  const question =
+    "v2, v1 have no description and no pictures. Visitors of a visible project will see them. Save anyway?";
+
+  test("asks once, and opens the topmost empty version when the answer is no", async () => {
+    const confirm = vi.spyOn(globalThis, "confirm").mockReturnValue(false);
+    await renderForm(withEmpty());
+
+    await saveButton.click();
+
+    expect(confirm).toHaveBeenCalledExactlyOnceWith(question);
+    expect(updateProject).not.toHaveBeenCalled();
+    expect(listed()[1]).toBe("v2 | Open below");
+    expect(parts("problems")).toHaveLength(0);
+  });
+
+  test("saves when the answer is yes", async () => {
+    vi.spyOn(globalThis, "confirm").mockReturnValue(true);
+    vi.mocked(updateProject).mockResolvedValue(project);
+    const { onSaved } = await renderForm(withEmpty());
+
+    await saveButton.click();
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+    expect(savedVersions()).toHaveLength(3);
+  });
+
+  test("shows mistakes before it asks", async () => {
+    const confirm = vi.spyOn(globalThis, "confirm");
+    await renderForm(withVersions({ name: "" }, { name: "v1", description: "" }));
+
+    await saveButton.click();
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(listed()[0]).toContain("1 mistake");
+  });
+
+  test("never asks about the only version", async () => {
+    const confirm = vi.spyOn(globalThis, "confirm");
+    vi.mocked(updateProject).mockResolvedValue(project);
+    const { onSaved } = await renderForm(withVersions({ description: "" }));
+
+    await saveButton.click();
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+    expect(confirm).not.toHaveBeenCalled();
+  });
+});
+
+describe("closing after only changing versions", () => {
+  const two = () => withVersions({ name: "v2" }, { name: "v1" });
+
+  test.each<[string, () => Promise<unknown>]>([
+    ["adding", () => button("Add empty version").click()],
+    ["copying", () => button("Make a copy of v1").click()],
+    ["moving", () => button("Move v1 up").click()],
+    ["renaming", () => nameField.fill("other")],
+  ])("asks first after %s", async (_, change) => {
+    const confirm = vi.spyOn(globalThis, "confirm").mockReturnValue(false);
+    const { onClose } = await renderForm(two());
+
+    await change();
+    await button("Close").click();
+
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  test("asks first after removing", async () => {
+    const confirm = vi.spyOn(globalThis, "confirm").mockReturnValue(true);
+    const { onClose } = await renderForm(two());
+
+    await button("Remove v1").click();
+    confirm.mockReturnValue(false);
+    await button("Close").click();
+
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  test("does not ask when another version was only opened, or a move was undone", async () => {
+    const confirm = vi.spyOn(globalThis, "confirm");
+    const { onClose } = await renderForm(two());
+
+    await open(2);
+    await button("Move v1 up").click();
+    await button("Move v1 down").click();
+    await button("Close").click();
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

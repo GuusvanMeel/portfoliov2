@@ -147,7 +147,7 @@ describe("position", () => {
     );
 
     expect(onMove).toHaveBeenCalledOnce();
-    expect(onMove).toHaveBeenCalledWith({ x: window.innerWidth / 4, y: 12 });
+    expect(onMove).toHaveBeenCalledWith({ x: Math.round(window.innerWidth / 4), y: 12 });
   });
 
   test("starts at its distance from the right with the width it is drawn with", async () => {

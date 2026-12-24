@@ -14,8 +14,12 @@ const glassButton =
   "bg-[linear-gradient(180deg,#a9bfd4,#8ba6c0_50%,#5c7c9b_50%,#7f9db8)] hover:bg-[linear-gradient(180deg,#9fd0f5,#5fa9e0_50%,#1f6fb0_50%,#4fb4ec)] active:brightness-80";
 const field = "border border-t-[#abadb3] border-x-[#dbdfe6] border-b-[#e3e9ef] bg-white text-black";
 
+// A tab that is not chosen ends 2 px lower and leaves the line of the page free.
+const lowTab = "border-t-2 border-b border-transparent bg-clip-padding";
+const tab = `text-black shadow-[inset_0_1px_#898c95,inset_1px_0_#898c95,inset_-1px_0_#898c95] ${focus}`;
+
 export const win7: ThemeDefinition = {
-  system: { name: "Windows 7" },
+  system: { name: "Windows 7", family: "windows", year: 2009 },
   metrics: {
     "--taskbar-height": "40px",
     "--taskbar-padding": "0 0 0 6px",
@@ -45,6 +49,11 @@ export const win7: ThemeDefinition = {
     "--button-height": "23px",
     "--button-min-width": "75px",
     "--field-height": "23px",
+    "--version-tab-height": "24px",
+    "--version-tab-padding": "0 9px",
+    "--version-tab-gap": "0px",
+    "--version-list-margin": "0 2px",
+    "--version-page-padding": "8px",
   },
   desktop: {
     background:
@@ -115,6 +124,13 @@ export const win7: ThemeDefinition = {
     link: button,
     description: `${field} text-[13px]`,
     duration: "rounded-[2px] border border-[#d9d9d9] bg-[#f5f5f5] text-black",
+  },
+  versions: {
+    row: "",
+    tab: `${tab} ${lowTab} bg-[linear-gradient(180deg,#f2f2f2_45%,#ebebeb_45%,#cfcfcf)] hover:bg-[linear-gradient(180deg,#eaf6fd_45%,#bee6fd_45%,#a7d9f5)] hover:shadow-[inset_0_1px_#3c7fb1,inset_1px_0_#3c7fb1,inset_-1px_0_#3c7fb1]`,
+    tabChosen: `${tab} bg-white`,
+    page: "border border-[#898c95] bg-white text-black",
+    arrow: `${button} disabled:opacity-60`,
   },
   taskbar: {
     edge: "bottom",

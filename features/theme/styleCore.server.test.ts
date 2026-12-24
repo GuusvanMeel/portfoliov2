@@ -34,6 +34,12 @@ describe("docs/style-core.md", () => {
   test.each(themeNames)("lists exactly the parts of %s", (theme) => {
     expect([...documentedParts].sort()).toEqual(partsOf(themes[theme]).sort());
   });
+
+  test("has one reference sheet for every style", () => {
+    const [, sheets] = styleCore.split("## Reference sheets");
+    const names = [...sheets.matchAll(/^### (.+)$/gm)].map((heading) => heading[1]);
+    expect(names.sort()).toEqual(themeNames.map((theme) => themes[theme].system.name).sort());
+  });
 });
 
 describe.each(themeNames)("files of %s", (theme) => {

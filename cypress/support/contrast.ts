@@ -91,13 +91,32 @@ function coloursBehind(text: Element, element: Element | null = text): Rgb[] {
     : behind;
 }
 
+const textColour = (element: Element) => solidColours(getComputedStyle(element).color)[0].colour;
+
 /** Checks the text colour of an element against every colour of the background behind it. */
 export function expectReadable(element: Element, name: string) {
-  const [{ colour: text }] = solidColours(getComputedStyle(element).color);
+  const text = textColour(element);
   const behind = coloursBehind(element);
 
   expect(behind, `${name} background`).not.to.have.length(0);
   for (const colour of behind) {
     expect(contrast(text, colour), `${name} on ${colour}`).to.be.at.least(minContrast);
   }
+}
+
+/** The same for many elements, with one check: Cypress takes long to log thousands of checks. */
+export function expectAllReadable(elements: ArrayLike<Element>, name: string) {
+  const faults = Array.from(elements).flatMap((element) => {
+    const text = textColour(element);
+    const behind = coloursBehind(element);
+    const label = element.textContent?.trim() || element.tagName;
+    if (behind.length === 0) return [`${label}: no background found`];
+
+    return behind
+      .filter((colour) => contrast(text, colour) < minContrast)
+      .map((colour) => `${label}: ${contrast(text, colour).toFixed(2)} on ${colour}`);
+  });
+
+  expect(elements.length, `${name} amount`).to.be.greaterThan(0);
+  expect(faults, `${name} below ${minContrast}`).to.deep.eq([]);
 }

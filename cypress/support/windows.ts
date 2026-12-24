@@ -4,11 +4,38 @@ import type { ThemeName } from "../../features/theme/themeNames";
 
 /** What visitors read, not taken from the definitions. */
 export const fullNames: Record<ThemeName, string> = {
+  Win1: "Windows 1.0",
+  Win31: "Windows 3.1",
+  Win95: "Windows 95",
   Win98: "Windows 98",
+  Win2000: "Windows 2000",
   WinXP: "Windows XP",
+  WinVista: "Windows Vista",
   Win7: "Windows 7",
+  Win8: "Windows 8",
+  Win10: "Windows 10",
+  Win11: "Windows 11",
+  macSystem1: "Macintosh System 1",
   classicMac: "Mac OS 8",
   macOSX: "Mac OS X",
+  macLeopard: "Mac OS X Leopard",
+  macYosemite: "OS X Yosemite",
+  macBigSur: "macOS Big Sur",
+  ubuntu804: "Ubuntu 8.04",
+  ubuntu2404: "Ubuntu 24.04",
+  fedora: "Fedora 40",
+  kubuntu: "Kubuntu 24.04",
+  linuxMint: "Linux Mint 22",
+  amiga: "Amiga Workbench 1.0",
+  atariTos: "Atari TOS",
+  geos: "GEOS 2.0",
+  riscOs: "RISC OS 3",
+  irix: "IRIX 5.3",
+  nextStep: "NeXTSTEP 3.3",
+  os2Warp: "OS/2 Warp 4",
+  beOs: "BeOS R5",
+  solarisCde: "Solaris 9",
+  chromeOs: "ChromeOS 117",
 };
 
 /** Space that every theme keeps free at the top and at the bottom of the screen for a bar. */
