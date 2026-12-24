@@ -35,7 +35,8 @@ vi.mock("@/app/admin/_components/ProjectFormDialog", () => ({
             description: project?.description ?? "Created description",
             tags: project?.tags ?? ["created"],
             duration: project?.duration ?? "1 week",
-            imageSrc: project?.imageSrc ?? "",
+            layout: project?.layout ?? "landscape",
+            pictures: project?.pictures ?? [],
             githubLink: project?.githubLink ?? "",
             isVisible: project?.isVisible ?? true,
             desktopIconSrc: project?.desktopIconSrc ?? "",
@@ -58,7 +59,8 @@ const mockProject: Project = {
   description: "This is a test project",
   tags: ["nextjs", "supabase", "testing"],
   duration: "2 weeks",
-  imageSrc: "/test-image.png",
+  layout: "landscape",
+  pictures: [{ url: "/test-image.png", description: "" }],
   githubLink: "https://github.com/test/project",
   isVisible: true,
   updatedAt: "2026-06-17T00:00:00.000Z",
@@ -159,12 +161,12 @@ describe("ProjectListItem", () => {
     await expect.element(page.getByTestId("edit-project-form")).not.toBeInTheDocument();
   });
 
-  test("shows fallback image when imageSrc is empty", async () => {
+  test("shows fallback image when there are no pictures", async () => {
     render(
       <ProjectListItem
         project={{
           ...mockProject,
-          imageSrc: "",
+          pictures: [],
         }}
       />,
     );

@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { messages } from "@/content/en";
 import { projectImage } from "@/features/images/imageUrls";
 import { createProject, updateProject } from "@/features/projects/actions";
-import type { Project, ProjectInputData } from "@/features/projects/types";
+import type { Project, ProjectInputData, ProjectPicture } from "@/features/projects/types";
 
 const text = messages.admin.form;
 
@@ -26,9 +26,16 @@ export default function ProjectFormDialog({
 }>) {
   const [isPending, startTransition] = useTransition();
   const [isVisible, setIsVisible] = useState(project?.isVisible ?? true);
-  const [imagePreview, setImagePreview] = useState(project?.imageSrc ?? "");
+  const [imagePreview, setImagePreview] = useState(project?.pictures[0]?.url ?? "");
   const [imageError, setImageError] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+
+  /** The form only shows the first picture; the others stay as they are. */
+  function readPictures(url: string): ProjectPicture[] {
+    const [first, ...others] = project?.pictures ?? [];
+    return url.trim() ? [{ url, description: first?.description ?? "" }, ...others] : others;
+  }
+
   function handleSubmit(formData: FormData) {
     startTransition(async () => {
       const payload: ProjectInputData = {
@@ -41,7 +48,8 @@ export default function ProjectFormDialog({
             .filter(Boolean) ?? [],
         isVisible: isVisible,
         duration: formData.get("duration") as string,
-        imageSrc: formData.get("image") as string,
+        layout: project?.layout ?? "landscape",
+        pictures: readPictures(formData.get("image") as string),
         githubLink: formData.get("git") as string,
       };
 

@@ -1,8 +1,19 @@
+export const projectLayouts = ["landscape", "block", "mobile"] as const;
+
+/** How a project window arranges its pictures and text. */
+export type ProjectLayout = (typeof projectLayouts)[number];
+
+export type ProjectPicture = {
+  url: string;
+  description: string; // for screen readers; may be empty
+};
+
 export type Project = {
   // Complete project as the app uses it after mapping from the database
   id: number;
   title: string;
-  imageSrc: string;
+  layout: ProjectLayout;
+  pictures: ProjectPicture[]; // the first one is the cover
   description: string;
   desktopIconSrc: string;
   tags: string[];
@@ -16,7 +27,8 @@ export type DisplayProject = {
   // Only the project data needed to show a project publicly
   id: number;
   title: string;
-  imageSrc: string;
+  layout: ProjectLayout;
+  pictures: ProjectPicture[]; // the first one is the cover
   description: string;
   desktopIconSrc: string;
   tags: string[];
@@ -35,7 +47,9 @@ export type ProjectRow = {
   created_at: string;
   updated_at: string;
   duration: string;
-  imagesrc: string;
+  layout: ProjectLayout;
+  pictures: ProjectPicture[];
+  imagesrc: string; // the address of the cover, for the previous version of the site
   Github_Link: string;
 };
 
@@ -46,6 +60,7 @@ export type ProjectInputData = {
   tags: string[];
   isVisible: boolean;
   duration: string;
-  imageSrc: string;
+  layout: ProjectLayout;
+  pictures: ProjectPicture[]; // the first one is the cover
   githubLink: string;
 };

@@ -22,7 +22,7 @@ export default function ProjectApp({
   title,
   description,
   tags,
-  imageSrc,
+  pictures,
   duration,
   githubLink,
 }: Readonly<DisplayProject>) {
@@ -35,12 +35,13 @@ export default function ProjectApp({
     mobile: styles.mobileImage,
   }[layout];
 
-  const image = (
+  const cover = pictures[0];
+  const image = cover && (
     <section>
       <div className={`${styles.imageWrapper} ${imageClass} ${definition.project.image}`}>
         <Image
-          src={projectImage.window(imageSrc)}
-          alt={title}
+          src={projectImage.window(cover.url)}
+          alt={cover.description || title}
           fill
           sizes="(max-width: 1200px) 100vw, 900px"
           className={styles.image}

@@ -53,6 +53,7 @@ export default function ProjectListItem({
 
   if (isDeleted) return null;
 
+  const cover = localProject.pictures[0]?.url ?? "";
   const hasGithub = Boolean(localProject.githubLink);
 
   const VisibilityPill = (
@@ -128,7 +129,7 @@ export default function ProjectListItem({
         className="group flex flex-col bg-neutral-900/60 border border-neutral-800 rounded-lg overflow-hidden hover:border-neutral-700 transition"
       >
         <ProjectThumb
-          imageSrc={projectImage.grid(localProject.imageSrc)}
+          imageSrc={projectImage.grid(cover)}
           className="w-full aspect-video object-cover border-b border-neutral-800"
         />
 
@@ -172,7 +173,7 @@ export default function ProjectListItem({
       className="w-full bg-neutral-900/60 border border-neutral-800 hover:border-neutral-700 rounded-lg px-7 py-5 flex items-center gap-4 transition"
     >
       <ProjectThumb
-        imageSrc={projectImage.list(localProject.imageSrc)}
+        imageSrc={projectImage.list(cover)}
         className="w-16 h-16 rounded-md object-cover shrink-0 border border-neutral-800"
       />
       <div className="flex flex-col gap-1 min-w-0 flex-1">

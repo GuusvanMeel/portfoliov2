@@ -14,7 +14,8 @@ const project: DisplayProject = {
   description: "A retro desktop portfolio",
   tags: ["Next.js"],
   duration: "3 months",
-  imageSrc: "image.png",
+  layout: "landscape",
+  pictures: [{ url: "image.png", description: "" }],
   githubLink: "",
   desktopIconSrc: "icon.png",
 };

@@ -17,7 +17,8 @@ const project: DisplayProject = {
   description: "A retro desktop portfolio",
   tags: ["Next.js", "TypeScript"],
   duration: "3 months",
-  imageSrc: "/wallpapers/WinXP.jpg",
+  layout: "landscape",
+  pictures: [{ url: "/wallpapers/WinXP.jpg", description: "" }],
   githubLink: "https://github.com/example/portfolio",
   desktopIconSrc: "icon.png",
 };
