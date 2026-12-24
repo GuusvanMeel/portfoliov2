@@ -130,9 +130,10 @@ The pipeline uses the same test database with its own passwords, so do not run C
 
 ## CI pipeline
 
-`.github/workflows/main.yml` runs on pull requests into `Development` and `master` and on pushes to
-those two branches. A newer push cancels a run that is still going for the same pull request or
-branch.
+`.github/workflows/main.yml` runs on pushes to `Development` and `master` and on pull requests into
+`Development`. A pull request from `Development` into `master` starts no run of its own: it shows the
+checks of the push, which tested the same commit. A newer push cancels a run that is still going for
+the same pull request or branch.
 
 1. **Lint, typecheck and build**: `npm audit` (production dependencies, high and critical), Prettier,
    ESLint, TypeScript, Vitest with coverage, `next build`
@@ -141,7 +142,8 @@ branch.
    database. Accessibility must be at least 0.90
 
 Changes that only touch documentation (`docs/`, `specs/`, `.specify/`, `.claude/`, `*.md`) skip
-everything except the change detection.
+everything except the change detection. A push is compared with the last commit that passed on its
+branch, so documentation after a failed run does not hide the failure.
 
 ### Keeping the databases active
 

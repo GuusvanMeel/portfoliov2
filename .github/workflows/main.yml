@@ -1,11 +1,13 @@
 name: CI
 
 on:
-  # Feature branches are checked through their pull request only, so every push starts one run.
+  # Every commit is tested once. A pull request from Development into master starts no run: the push
+  # to Development already tested that commit, and its checks show on the pull request.
+  # Other branches are tested through their pull request into Development.
   push:
     branches: [Development, master]
   pull_request:
-    branches: [Development, master]
+    branches: [Development]
   workflow_dispatch:
 
 # A newer push to the same pull request or branch cancels the run that is still going.
@@ -29,7 +31,7 @@ jobs:
 
     permissions:
       contents: read
-      actions: read # read the previous push's run result
+      actions: read # read the results of earlier runs
 
     outputs:
       code: ${{ steps.changes.outputs.code }}
@@ -44,13 +46,20 @@ jobs:
       # this step. This job still reports, because it is a required check.
       # A new push to a pull request is compared with the previous push when that push's run
       # passed, so a docs-only follow-up commit does not re-run the whole pipeline.
+      # A push to a branch is compared with the last commit that passed there: after a failed or
+      # cancelled run, a docs-only commit must not turn the branch green.
       - name: Detect code changes
         id: changes
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PREVIOUS_HEAD: ${{ github.event.action == 'synchronize' && github.event.before || '' }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            BASE_SHA=$(gh run list --repo "${{ github.repository }}" --branch "$GITHUB_REF_NAME" \
+              --workflow CI --event push --status success --limit 1 \
+              --json headSha --jq '.[0].headSha // empty' || true)
+          fi
           if [ -n "$PREVIOUS_HEAD" ] && git cat-file -e "$PREVIOUS_HEAD^{commit}" 2>/dev/null; then
             previous_result=$(gh run list --repo "${{ github.repository }}" --commit "$PREVIOUS_HEAD" \
               --workflow CI --event pull_request --status completed --limit 1 \
