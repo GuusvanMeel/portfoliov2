@@ -128,4 +128,5 @@ export const linuxMint: ThemeDefinition = {
     separator: "my-[5px] h-px bg-[#4d4d53]",
   },
   icons: { files: iconFiles("linuxMint"), className: "" },
+  sounds: { error: "/sounds/linuxMint.mp3" },
 };

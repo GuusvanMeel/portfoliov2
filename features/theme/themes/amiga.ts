@@ -143,4 +143,5 @@ export const amiga: ThemeDefinition = {
     separator: "my-[2px] h-[2px] bg-[#0050a0]",
   },
   icons: { files: iconFiles("amiga"), className: "[image-rendering:pixelated]" },
+  sounds: { error: "/sounds/amiga.mp3" },
 };

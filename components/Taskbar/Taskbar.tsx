@@ -5,7 +5,7 @@ import ThemeGlyph from "@/components/ThemeGlyph/ThemeGlyph";
 import WindowIcon from "@/components/WindowIcon/WindowIcon";
 import { messages } from "@/content/en";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
-import type { AppType, MenuApp } from "@/features/windows/types";
+import type { MenuApp, TaskbarApp } from "@/features/windows/types";
 import styles from "./Taskbar.module.css";
 
 export type TaskbarWindow = {
@@ -13,7 +13,7 @@ export type TaskbarWindow = {
   title: string;
   minimized: boolean;
   active: boolean;
-  type: AppType;
+  type: TaskbarApp;
   /** The picture of a project. Apps get theirs from the theme. */
   iconSrc?: string;
 };

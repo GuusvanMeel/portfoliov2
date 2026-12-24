@@ -132,4 +132,5 @@ export const fedora: ThemeDefinition = {
     separator: "mx-[10px] my-[5px] h-px bg-[#555555]",
   },
   icons: { files: iconFiles("fedora"), className: "" },
+  sounds: { error: "/sounds/fedora.mp3" },
 };

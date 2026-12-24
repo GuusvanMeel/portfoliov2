@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import ThemeIcon from "@/components/ThemeIcon/ThemeIcon";
-import type { AppType } from "@/features/windows/types";
+import type { TaskbarApp } from "@/features/windows/types";
 import styles from "./WindowIcon.module.css";
 
 type WindowIconProps = Readonly<{
-  type: AppType;
+  type: TaskbarApp;
   /** The picture of a project. Without one it gets the program icon of the theme. */
   iconSrc?: string;
   className?: string;

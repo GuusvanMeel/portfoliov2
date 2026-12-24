@@ -4,12 +4,13 @@ import type { Glyph, GlyphName, MetricName, ThemeDefinition } from "@/features/t
 // What several styles have in common. A style still decides everything itself: it takes a part from
 // here only when the original looks like that, and replaces what differs.
 
-/** The six pictures in `public/icons/<folder>/`. */
+/** The seven pictures in `public/icons/<folder>/`. */
 export const iconFiles = (folder: string): ThemeDefinition["icons"]["files"] => ({
   "start-button": `/icons/${folder}/TaskbarLogo.png`,
   "theme-switcher": `/icons/${folder}/ThemeSwitcher.png`,
   about: `/icons/${folder}/About.png`,
   contact: `/icons/${folder}/Contact.png`,
+  notepad: `/icons/${folder}/Notepad.png`,
   "admin-login": `/icons/${folder}/Login.png`,
   project: `/icons/${folder}/Project.png`,
 });

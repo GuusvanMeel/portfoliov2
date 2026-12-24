@@ -32,7 +32,7 @@ Spec 008 (project versions) is built on `Development`: a project can have severa
 window and managed in the admin panel; see `specs/008-project-versions/`. It does the last part of #15. The release
 needs a change of the live database first.
 
-The numbers in the list below were given before specs 007 to 011, so 007 to 011 are taken: open items get a new number
+The numbers in the list below were given before specs 007 to 012, so 007 to 012 are taken: open items get a new number
 when their spec starts.
 
 Spec 009 (more styles) is built on the branch `009-more-os-styles`: 27 more real systems, from Windows 1.0 to
@@ -47,6 +47,10 @@ link has a real picture, private pages stay out of the results, and an unknown a
 counter without cookies stays, and is guarded by tests. The maintainer's own steps are in `docs/search-engines.md`; see
 `specs/011-search-visibility/`. `public/profilepic.jpg` is not used now and
 stays, by decision of the maintainer: it can be used for About Me (#16).
+
+Spec 012 (DO NOT PRESS and Notepad) is built on `Development`: an icon that opens ten error windows, each with an error sound
+in the character of the style, and a notepad that keeps its text in the browser of the visitor; see
+`specs/012-easter-egg-notepad/`. It came from the maintainer and is not on GitHub.
 
 Four requests of the maintainer were added on 2026-12-24: `R-1` … `R-4`, under "Requests of the maintainer". They
 are not on GitHub yet and not in the counts above.

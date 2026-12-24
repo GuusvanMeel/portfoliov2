@@ -160,9 +160,11 @@ export const macOsX: ThemeDefinition = {
       "theme-switcher": "/icons/macOSX/ThemeSwitcher.png",
       about: "/icons/macOSX/About.png",
       contact: "/icons/macOSX/Contact.png",
+      notepad: "/icons/macOSX/Notepad.png",
       "admin-login": "/icons/macOSX/Login.png",
       project: "/icons/macOSX/Project.png",
     },
     className: "",
   },
+  sounds: { error: "/sounds/macOsX.mp3" },
 };

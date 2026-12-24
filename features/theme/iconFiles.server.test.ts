@@ -23,6 +23,14 @@ describe("logos of the kinds of systems", () => {
   });
 });
 
+test("the red button of DO NOT PRESS is a small PNG of 96 x 96", () => {
+  const content = readPublic("/icons/doNotPress.png");
+
+  expect(content.subarray(0, 8).toString("hex")).toBe(pngSignature);
+  expect([content.readUInt32BE(16), content.readUInt32BE(20)]).toEqual([96, 96]);
+  expect(content.length).toBeLessThanOrEqual(30 * 1024);
+});
+
 describe.each(themeNames)("icons of %s", (theme) => {
   const { files, className } = themes[theme].icons;
   const icons = Object.entries(files).map(([name, src]) => ({
@@ -41,7 +49,7 @@ describe.each(themeNames)("icons of %s", (theme) => {
     if (className.includes("pixelated")) expect([width, height]).toEqual([32, 32]);
   });
 
-  test("has six different pictures", () => {
-    expect(new Set(icons.map((icon) => icon.content.toString("base64"))).size).toBe(6);
+  test("has seven different pictures", () => {
+    expect(new Set(icons.map((icon) => icon.content.toString("base64"))).size).toBe(7);
   });
 });

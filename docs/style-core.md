@@ -189,9 +189,19 @@ background, and is different from the others. Files that are drawn with sharp pi
 | `icons.files.theme-switcher` | `ThemeSwitcher.png` | Menu, title bar and window entry of the theme switcher             |
 | `icons.files.about`          | `About.png`         | Menu, title bar and window entry of About me                       |
 | `icons.files.contact`        | `Contact.png`       | Menu, title bar and window entry of Contact                        |
+| `icons.files.notepad`        | `Notepad.png`       | Desktop, title bar and window entry of Notepad                     |
 | `icons.files.admin-login`    | `Login.png`         | Menu                                                               |
 | `icons.files.project`        | `Project.png`       | A project without a picture: desktop, title bar and window entry   |
 | `icons.className`            | –                   | How icons are drawn at full size; smaller ones are always smoothed |
+
+### Sounds
+
+MP3 files in `public/sounds/`. Each is at most 1.2 seconds and 20 KB, and about as loud as the others: ten of them play over
+each other. Styles of systems that sounded the same can share a file. A test checks this.
+
+| Part           | Where                                       |
+| -------------- | ------------------------------------------- |
+| `sounds.error` | Every error window of the DO NOT PRESS icon |
 
 ### Metrics
 
@@ -240,7 +250,7 @@ Sizes as CSS values. They are CSS variables on the desktop, so every component c
 2. Add the name to `themeNames` in `features/theme/themeNames.ts`. The type check now lists what is missing.
 3. Copy the definition in `features/theme/themes/` that looks most like the new one, and add it to
    `features/theme/themes/index.ts`. Go through the tables above from top to bottom.
-4. Add the six icons to `public/icons/<style>/`, the arrows to `public/scrollbars/<style>/` when the
+4. Add the seven icons to `public/icons/<style>/`, an error sound to `public/sounds/` (or choose one that is there), the arrows to `public/scrollbars/<style>/` when the
    scrollbar has them, and a font to `app/globals.css` with its licence next to the file.
 5. Look at it in the browser: two windows (active and inactive), the open menu, a project window with
    pictures, a long description, a selected icon, the Contact form, and everything with Tab.

@@ -135,4 +135,5 @@ export const chromeOs: ThemeDefinition = {
     separator: "mx-[12px] my-[6px] h-px bg-[#c4c7c5]",
   },
   icons: { files: iconFiles("chromeOs"), className: "" },
+  sounds: { error: "/sounds/chromeOs.mp3" },
 };

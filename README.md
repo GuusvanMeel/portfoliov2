@@ -34,6 +34,8 @@ features/            logic and data
   theme/             theme names, theme definitions (one file per theme), ThemeProvider
   windows/           window reducer, useWindowManager, app definitions
   desktop/           desktop icon selection, start menu
+  errors/            the error windows of the DO NOT PRESS icon and their sounds
+  notepad/           the text of Notepad, kept in the browser of the visitor
   projects/          server actions and their input check, types, database mappers, project form
                      and its draft, version names
   search/            what search engines and link previews get: the date of the last change, who the
@@ -97,12 +99,12 @@ end-to-end run. The schema lives in `supabase/migrations/`. A change of the live
 hand, before the release that needs it; `supabase/README.md` has the steps. The newest one is
 `0003_project_versions.sql`, for the versions of a project.
 
-| Layer                 | What it covers                                                                                                                                                                                                                                                                                                                                                                          | Where                                             |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project versions, project form, readable project text, "not found" window                                                                                                                                                                                                     | `*.test.ts(x)` next to the code                   |
-| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call, the files for search engines                                                                                                                                                                                                                                        | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
-| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, versions, carousel, GIFs, missing pictures), contact form, admin flows with versions, the picture list and their error paths, sign-in and admin access, what search engines, link previews and the visitor counter get, "not found" window | `cypress/e2e/`                                    |
-| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                                                                                                                             | `lighthouserc.js`                                 |
+| Layer                 | What it covers                                                                                                                                                                                                                                                                                                                                                                                                                             | Where                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project versions, project form, readable project text, "not found" window, Notepad, error windows and their sounds                                                                                                                                                                                                               | `*.test.ts(x)` next to the code                   |
+| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call, the files for search engines                                                                                                                                                                                                                                                                                           | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
+| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, versions, carousel, GIFs, missing pictures), contact form, admin flows with versions, the picture list and their error paths, sign-in and admin access, what search engines, link previews and the visitor counter get, "not found" window, Notepad, DO NOT PRESS with its windows and sounds | `cypress/e2e/`                                    |
+| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                                                                                                                                                                                | `lighthouserc.js`                                 |
 
 ### Run the tests locally
 
@@ -167,6 +169,11 @@ of the systems are trademarks of their owners, who have nothing to do with this 
 - Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>
 - Classic Mac OS: © Apple, from
   [robbiebyrd/classicy](https://github.com/robbiebyrd/classicy/tree/a8d0744d3d070c8b4a89fa8c5f86c8542e593c0e)
+
+The error sounds in `public/sounds/` were made for this project and only recall the character of each system, except one:
+
+- `ubuntu2404.mp3`: `dialog-error` of [Yaru](https://github.com/ubuntu/yaru) by Mads Rosendahl, © 2018,
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: one channel, other loudness, saved as MP3.
 
 Fonts, with their licences next to the files in `public/fonts/`:
 

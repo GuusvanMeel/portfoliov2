@@ -139,4 +139,5 @@ export const os2Warp: ThemeDefinition = {
     separator: "my-[3px] h-[2px] border-t border-[#828282] border-b border-b-white",
   },
   icons: { files: iconFiles("os2Warp"), className: "[image-rendering:pixelated]" },
+  sounds: { error: "/sounds/os2Warp.mp3" },
 };

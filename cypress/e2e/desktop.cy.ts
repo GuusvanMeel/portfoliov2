@@ -133,6 +133,16 @@ describe("Desktop", () => {
     logFlowMetric("Desktop: open project", start);
   });
 
+  it("opens a project with Enter", () => {
+    const start = performance.now();
+    const { title } = seedProjects.visibleA;
+
+    cy.contains('[data-cy="desktop-icon"]', `${title}.exe`).focus();
+    cy.press(Cypress.Keyboard.Keys.ENTER);
+    windowOfType("projects").should("have.length", 1).and("contain.text", title);
+    logFlowMetric("Desktop: open project with Enter", start);
+  });
+
   it("opens and closes the start menu", () => {
     const start = performance.now();
     cy.get('[data-cy="start-menu"]').should("not.exist");

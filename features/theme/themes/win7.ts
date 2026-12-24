@@ -164,9 +164,11 @@ export const win7: ThemeDefinition = {
       "theme-switcher": "/icons/Win7/ThemeSwitcher.png",
       about: "/icons/Win7/About.png",
       contact: "/icons/Win7/Contact.png",
+      notepad: "/icons/Win7/Notepad.png",
       "admin-login": "/icons/Win7/Login.png",
       project: "/icons/Win7/Project.png",
     },
     className: "",
   },
+  sounds: { error: "/sounds/win7.mp3" },
 };

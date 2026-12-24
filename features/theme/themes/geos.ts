@@ -127,4 +127,5 @@ export const geos: ThemeDefinition = {
     separator: "h-[2px] bg-[#575753]",
   },
   icons: { files: iconFiles("geos"), className: "[image-rendering:pixelated]" },
+  sounds: { error: "/sounds/geos.mp3" },
 };

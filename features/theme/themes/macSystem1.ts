@@ -128,4 +128,5 @@ export const macSystem1: ThemeDefinition = {
     separator: "my-[5px] border-t border-dotted border-black",
   },
   icons: { files: iconFiles("macSystem1"), className: "[image-rendering:pixelated]" },
+  sounds: { error: "/sounds/macSystem1.mp3" },
 };

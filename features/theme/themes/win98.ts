@@ -195,9 +195,11 @@ export const win98: ThemeDefinition = {
       "theme-switcher": "/icons/Win98/ThemeSwitcher.png",
       about: "/icons/Win98/About.png",
       contact: "/icons/Win98/Contact.png",
+      notepad: "/icons/Win98/Notepad.png",
       "admin-login": "/icons/Win98/Login.png",
       project: "/icons/Win98/Project.png",
     },
     className: "[image-rendering:pixelated]",
   },
+  sounds: { error: "/sounds/win95.mp3" },
 };

@@ -132,4 +132,5 @@ export const win11: ThemeDefinition = {
     separator: "mx-[6px] my-[6px] h-px bg-[#d3d9e3]",
   },
   icons: { files: iconFiles("Win11"), className: "" },
+  sounds: { error: "/sounds/win11.mp3" },
 };

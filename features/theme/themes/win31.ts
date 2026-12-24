@@ -122,4 +122,5 @@ export const win31: ThemeDefinition = {
     separator: "h-px bg-black",
   },
   icons: { files: iconFiles("Win31"), className: "[image-rendering:pixelated]" },
+  sounds: { error: "/sounds/win31.mp3" },
 };

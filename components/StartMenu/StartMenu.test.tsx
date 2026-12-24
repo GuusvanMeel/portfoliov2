@@ -36,9 +36,10 @@ const menu = () => document.querySelector('[data-cy="start-menu"]');
 const items = () => [...document.querySelectorAll<HTMLElement>('[data-cy="start-menu-item"]')];
 
 /** The program icon is for projects, which are not in the menu. */
+/** Notepad and the projects are on the desktop, not in the menu. */
 function menuIconsOf(theme: ThemeName) {
-  const { project, ...menuIcons } = themes[theme].icons.files;
-  return { project, menuIcons };
+  const { project, notepad, ...menuIcons } = themes[theme].icons.files;
+  return { project, notepad, menuIcons };
 }
 
 const iconFiles = () =>

@@ -19,4 +19,5 @@ export const win95: ThemeDefinition = {
       "bg-[#808080] px-[2px] py-[6px] text-[20px] leading-none font-bold tracking-[-0.5px] text-[#c0c0c0] [font-family:'Arial_Narrow',Arial,sans-serif]",
   },
   icons: { files: iconFiles("Win95"), className: "[image-rendering:pixelated]" },
+  sounds: { error: "/sounds/win95.mp3" },
 };

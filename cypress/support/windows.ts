@@ -123,6 +123,9 @@ export const startButton = () => cy.get('[data-cy="start-button"]');
 export const menuItem = (name: string) =>
   cy.get(`[data-cy="start-menu"] [data-cy="start-menu-item"][data-app="${name}"]`);
 
+/** An icon on the desktop that is no project: "notepad" or "do-not-press". */
+export const desktopIcon = (id: string) => cy.get(`[data-cy="desktop-icon"][data-icon-id="${id}"]`);
+
 /** Opens an app, or brings it to the front, through the start menu. */
 export const openApp = (app: string) => {
   startButton().click();

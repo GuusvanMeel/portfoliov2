@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import AboutApp from "@/components/apps/AboutApp/AboutApp";
 import ContactApp from "@/components/apps/ContactApp/ContactApp";
+import ErrorApp from "@/components/apps/ErrorApp/ErrorApp";
+import NotepadApp from "@/components/apps/NotepadApp/NotepadApp";
 import ProjectApp from "@/components/apps/ProjectApp/ProjectApp";
 import ThemeSwitcher from "@/components/ThemeSwitcher/ThemeSwitcher";
 import { messages } from "@/content/en";
@@ -9,6 +11,9 @@ import type { StartPlace } from "@/features/windows/windowPlacement";
 
 /** What the content of a window can do with its own window. */
 export type AppActions = {
+  /** Whether an error window puts the focus on its button. */
+  takesFocus: boolean;
+  close: () => void;
   showVersion: (index: number) => void;
   showPicture: (index: number) => void;
 };
@@ -63,5 +68,21 @@ export const appDefinitions: Record<AppType, AppDefinition> = {
     height: 500,
     render: () => <ContactApp />,
     startPlace: { from: "right", distance: 40 },
+  },
+  notepad: {
+    title: apps.notepad.title,
+    width: 480,
+    height: 360,
+    render: (window) => <NotepadApp frontCount={window.zIndex} />,
+    startPlace: { from: "left", share: 0.3 },
+  },
+  error: {
+    title: apps.error.title,
+    width: 340,
+    height: "auto",
+    render: (window, { takesFocus, close }) => (
+      <ErrorApp text={window.message!.body} takesFocus={takesFocus} onClose={close} />
+    ),
+    startPlace: { from: "left", share: 0.3 }, // not used: every error window opens in its own place
   },
 };
