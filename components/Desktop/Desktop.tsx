@@ -5,13 +5,12 @@ import { projectImage } from "@/features/images/imageUrls";
 import type { Project } from "@/features/projects/types";
 import DesktopIcon from "@/components/DesktopIcon/DesktopIcon";
 import Taskbar, { type TaskbarWindow } from "@/components/Taskbar/Taskbar";
-import ThemeSwitcher from "@/components/ThemeSwitcher/ThemeSwitcher";
 import WindowFrame from "@/components/WindowFrame/WindowFrame";
 import { messages } from "@/content/en";
 import { useDesktopIconSelection } from "@/features/desktop/useDesktopIconSelection";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
 import { appDefinitions } from "@/features/windows/appDefinitions";
-import type { AppType, WindowState } from "@/features/windows/types";
+import type { WindowState } from "@/features/windows/types";
 import { useWindowManager } from "@/features/windows/useWindowManager";
 import styles from "./Desktop.module.css";
 
@@ -26,15 +25,6 @@ function getWindowTitle(window: WindowState) {
 
   return appDefinitions[window.type].title;
 }
-
-const desktopAppIcons = Object.entries(appDefinitions)
-  .filter(([, definition]) => definition.desktopLabel)
-  .map(([appType, definition]) => ({
-    id: appType,
-    appType: appType as AppType,
-    label: definition.desktopLabel!,
-    icon: definition.icon,
-  }));
 
 export default function Desktop({ projects }: Readonly<{ projects: Project[] }>) {
   const {
@@ -67,21 +57,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
       data-theme={name}
       className={`absolute inset-0 overflow-clip ${definition.desktop.background}`}
     >
-      <ThemeSwitcher></ThemeSwitcher>
-
       <div>
-        {desktopAppIcons.map((desktopIcon) => (
-          <DesktopIcon
-            key={desktopIcon.id}
-            id={desktopIcon.id}
-            label={desktopIcon.label}
-            icon={desktopIcon.icon}
-            selected={selectedIconId === desktopIcon.id}
-            onSelect={select}
-            onOpen={() => openWindow(desktopIcon.appType)}
-          />
-        ))}
-
         {projects.map((project) => {
           const iconId = `project-${project.id}`;
 
@@ -114,7 +90,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
                 position={window.position}
                 onFocus={() => focusWindow(window.id)}
                 onMove={(position) => moveWindow(window.id, position)}
-                startPos={app.startPosition}
+                startPlace={app.startPlace}
               >
                 <WindowFrame
                   windowId={window.id}
@@ -129,7 +105,12 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
             );
           })}
       </div>
-      <Taskbar windows={taskbarWindows} onWindowClick={focusWindow} onCloseWindow={closeWindow} />
+      <Taskbar
+        windows={taskbarWindows}
+        onWindowClick={focusWindow}
+        onCloseWindow={closeWindow}
+        onOpenApp={openWindow}
+      />
     </div>
   );
 }

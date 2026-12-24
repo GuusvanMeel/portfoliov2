@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { appDefinitions, menuApps } from "@/features/windows/appDefinitions";
 import type { Position } from "@/features/windows/types";
 import {
   clampWindowPosition,
@@ -30,12 +31,40 @@ function visibleShare({ x, y }: Position, window: WindowGeometry, area: WorkArea
 
 describe("getStartPosition", () => {
   test("starts at a quarter of the width, or 40 px from the right", () => {
-    expect(getStartPosition("default", 360, desktop)).toEqual({ x: 360, y: 40 });
-    expect(getStartPosition("right", 360, desktop)).toEqual({ x: 1040, y: 40 });
+    expect(getStartPosition({ from: "left", share: 0.25 }, 360, desktop)).toEqual({
+      x: 360,
+      y: 40,
+    });
+    expect(getStartPosition({ from: "right", distance: 40 }, 360, desktop)).toEqual({
+      x: 1040,
+      y: 40,
+    });
   });
 
   test("does not start left of a small browser window", () => {
-    expect(getStartPosition("right", 360, tinyBrowser)).toEqual({ x: 0, y: 40 });
+    expect(getStartPosition({ from: "right", distance: 40 }, 360, tinyBrowser)).toEqual({
+      x: 0,
+      y: 40,
+    });
+  });
+
+  test.each([1280, 1440, 1920])("keeps the apps and project icons apart at %i px", (width) => {
+    const iconsRight = 110;
+    const minDrawnWidth = 280;
+    const ranges = menuApps
+      .map((app) => {
+        const { startPlace, width: defined } = appDefinitions[app];
+        const drawn = Math.max(defined, minDrawnWidth);
+        const { x } = getStartPosition(startPlace, drawn, { width, height: 660 });
+
+        return { left: x, right: x + drawn };
+      })
+      .sort((a, b) => a.left - b.left);
+
+    expect(ranges[0].left).toBeGreaterThan(iconsRight);
+    expect(ranges[1].left).toBeGreaterThan(ranges[0].right);
+    expect(ranges[2].left).toBeGreaterThan(ranges[1].right);
+    expect(ranges[2].right).toBeLessThanOrEqual(width);
   });
 });
 

@@ -12,11 +12,19 @@ export const taskbarEntryFor = (windowId: string) =>
 export const zIndexOf = ($window: JQuery<HTMLElement>) =>
   Number($window.closest('[style*="z-index"]').css("z-index"));
 
-export const openApp = (iconId: string) =>
-  cy.get(`[data-cy="desktop-icon"][data-icon-id="${iconId}"]`).dblclick();
+export const startButton = () => cy.get('[data-cy="start-button"]');
+
+export const menuItem = (name: string) =>
+  cy.get(`[data-cy="start-menu"] [data-cy="start-menu-item"][data-app="${name}"]`);
+
+/** Opens an app, or brings it to the front, through the start menu. */
+export const openApp = (app: string) => {
+  startButton().click();
+  menuItem(app).click();
+};
 
 export const chooseTheme = (theme: string) => {
-  cy.get(`[data-cy="theme-option"][data-theme-option="${theme}"]`).first().click();
+  windowOfType("theme-switcher").find(`[data-theme-option="${theme}"]`).click();
   cy.get('[data-cy="desktop"]').should("have.attr", "data-theme", theme);
 };
 

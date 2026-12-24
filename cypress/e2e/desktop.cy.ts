@@ -1,10 +1,10 @@
 import { logFlowMetric } from "../support/logFlowMetric";
 import { seedProjects } from "../support/testData";
-import { openApp, taskbarEntryFor, windowOfType, zIndexOf } from "../support/windows";
+import { chooseTheme, openApp, taskbarEntryFor, windowOfType, zIndexOf } from "../support/windows";
 
 // Desktop behaviour as visitors experience it. These tests never write data; projects come
 // from the test database seed.
-const themes = ["Win98", "WinXP", "classicMac", "debug"] as const;
+const themes = ["Win98", "WinXP", "classicMac"] as const;
 
 describe("Desktop", () => {
   beforeEach(() => {
@@ -15,14 +15,21 @@ describe("Desktop", () => {
     cy.get('[data-cy="desktop"]').should("exist");
   });
 
-  it("opens with the contact window active in the taskbar", () => {
+  it("opens with the theme switcher in front of the contact window", () => {
     const start = performance.now();
     windowOfType("contact").should("be.visible");
-    taskbarEntryFor("Contact-startup").should("have.attr", "data-active", "true");
+    windowOfType("theme-switcher").should("be.visible");
+    taskbarEntryFor("theme-switcher-startup").should("have.attr", "data-active", "true");
+    taskbarEntryFor("Contact-startup").should("have.attr", "data-active", "false");
+    windowOfType("theme-switcher").then(($switcher) => {
+      windowOfType("contact").then(($contact) => {
+        expect(zIndexOf($switcher)).to.be.greaterThan(zIndexOf($contact));
+      });
+    });
     logFlowMetric("Desktop: startup", start);
   });
 
-  it("opens a window from a desktop icon in front and makes it active", () => {
+  it("opens a window from the start menu in front and makes it active", () => {
     const start = performance.now();
     openApp("about");
 
@@ -97,8 +104,7 @@ describe("Desktop", () => {
   it("applies every theme to the desktop and the taskbar", () => {
     const start = performance.now();
     themes.forEach((theme) => {
-      cy.get(`[data-cy="theme-option"][data-theme-option="${theme}"]`).first().click();
-      cy.get('[data-cy="desktop"]').should("have.attr", "data-theme", theme);
+      chooseTheme(theme);
       cy.get('[data-cy="taskbar"]').should("contain.text", theme);
     });
     logFlowMetric("Desktop: switch themes", start);
@@ -127,8 +133,11 @@ describe("Desktop", () => {
     cy.get('[data-cy="start-button"]').click();
     cy.get('[data-cy="start-menu"]')
       .should("be.visible")
-      .and("contain.text", "About me")
-      .and("contain.text", "Admin login");
+      .find('[data-cy="start-menu-item"]')
+      .then(($items) => {
+        const names = [...$items].map((item) => item.textContent);
+        expect(names).to.deep.eq(["Theme switcher", "About me", "Contact", "Admin login"]);
+      });
     cy.get('[data-cy="start-button"]').should("have.attr", "aria-expanded", "true");
 
     // The start button toggles the menu closed again.
@@ -148,20 +157,19 @@ describe("Desktop", () => {
     openApp("about");
     windowOfType("about").should("be.visible");
 
-    cy.get('[data-cy="taskbar-entry"]').should("have.length", 2);
+    cy.get('[data-cy="taskbar-entry"]').should("have.length", 3);
     cy.get('[data-cy="taskbar-entry"][data-active="true"]')
       .should("have.length", 1)
       .and("contain.text", "About");
 
     windowOfType("about").find('[data-cy="window-close"]').click();
-    cy.get('[data-cy="taskbar-entry"]').should("have.length", 1);
+    cy.get('[data-cy="taskbar-entry"]').should("have.length", 2);
     logFlowMetric("Desktop: taskbar entries", start);
   });
 
   it("keeps the chosen theme after a page reload, from the first server render", () => {
     const start = performance.now();
-    cy.get('[data-cy="theme-option"][data-theme-option="Win98"]').first().click();
-    cy.get('[data-cy="desktop"]').should("have.attr", "data-theme", "Win98");
+    chooseTheme("Win98");
     cy.getCookie("theme").its("value").should("eq", "Win98");
 
     // The raw server HTML is the first render: it must already carry the chosen theme.

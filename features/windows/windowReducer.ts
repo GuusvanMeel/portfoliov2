@@ -1,10 +1,14 @@
 import type { WindowAction, WindowManagerState } from "@/features/windows/types";
 
-export const startupWindowId = "Contact-startup";
+export const themeSwitcherStartupId = "theme-switcher-startup";
+export const contactStartupId = "Contact-startup";
 
 export const initialWindowManagerState: WindowManagerState = {
-  windows: [{ id: startupWindowId, type: "contact", minimized: false, zIndex: 0 }],
-  activeWindowId: startupWindowId,
+  windows: [
+    { id: themeSwitcherStartupId, type: "theme-switcher", minimized: false, zIndex: 1 },
+    { id: contactStartupId, type: "contact", minimized: false, zIndex: 0 },
+  ],
+  activeWindowId: themeSwitcherStartupId,
   highestZIndex: 1,
 };
 
@@ -19,6 +23,12 @@ export function windowReducer(state: WindowManagerState, action: WindowAction): 
         throw new Error("Project window requires a project");
       }
 
+      // An app has one window; only projects can be open more than once.
+      const existing = state.windows.find((window) => window.type === action.appType);
+      if (existing && action.appType !== "projects") {
+        return windowReducer(state, { type: "focus", id: existing.id });
+      }
+
       return {
         windows: [
           ...state.windows,
@@ -27,7 +37,7 @@ export function windowReducer(state: WindowManagerState, action: WindowAction): 
             type: action.appType,
             minimized: false,
             project: action.appType === "projects" ? action.project : undefined,
-            zIndex: state.highestZIndex,
+            zIndex: state.highestZIndex + 1,
           },
         ],
         activeWindowId: action.id,

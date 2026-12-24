@@ -17,8 +17,8 @@ describe("migrateLegacyTheme", () => {
     expect(storage.data.has(legacyThemeKey)).toBe(false);
   });
 
-  it("removes an invalid saved value and returns null", () => {
-    const storage = memoryStorage({ [legacyThemeKey]: "Vista" });
+  it.each(["Vista", "debug"])("removes the invalid saved value %s and returns null", (saved) => {
+    const storage = memoryStorage({ [legacyThemeKey]: saved });
     expect(migrateLegacyTheme(storage)).toBeNull();
     expect(storage.data.has(legacyThemeKey)).toBe(false);
   });

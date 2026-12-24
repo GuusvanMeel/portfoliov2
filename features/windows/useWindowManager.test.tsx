@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { cleanup, renderHook } from "vitest-browser-react";
 import type { Project } from "@/features/projects/types";
+import type { WindowState } from "@/features/windows/types";
 import { useWindowManager } from "@/features/windows/useWindowManager";
 
 const project: Project = {
@@ -16,16 +17,19 @@ const project: Project = {
   updatedAt: "2026-01-01T00:00:00.000Z",
 };
 
+const contactWindow = (windows: WindowState[]) =>
+  windows.find((window) => window.type === "contact");
+
 afterEach(() => {
   cleanup();
 });
 
 describe("useWindowManager", () => {
-  test("starts with the contact window open and active", async () => {
+  test("starts with the theme switcher active and the contact window open", async () => {
     const { result } = await renderHook(() => useWindowManager());
 
-    expect(result.current.windows).toHaveLength(1);
-    expect(result.current.activeWindowId).toBe("Contact-startup");
+    expect(result.current.windows).toHaveLength(2);
+    expect(result.current.activeWindowId).toBe("theme-switcher-startup");
   });
 
   test("opens a window with a type-prefixed id and makes it active", async () => {
@@ -36,6 +40,23 @@ describe("useWindowManager", () => {
     const opened = result.current.windows.at(-1)!;
     expect(opened.id).toMatch(/^about-/);
     expect(result.current.activeWindowId).toBe(opened.id);
+  });
+
+  test("opens an app only once", async () => {
+    const { result, act } = await renderHook(() => useWindowManager());
+
+    await act(() => {
+      result.current.openWindow("about");
+      result.current.openWindow("about");
+      result.current.openWindow("contact");
+    });
+
+    expect(result.current.windows.map((window) => window.type)).toEqual([
+      "theme-switcher",
+      "contact",
+      "about",
+    ]);
+    expect(result.current.activeWindowId).toBe("Contact-startup");
   });
 
   test("opens a projects window with the public project fields only", async () => {
@@ -63,21 +84,23 @@ describe("useWindowManager", () => {
     await act(() => result.current.minimizeWindow("Contact-startup"));
     await act(() => result.current.focusWindow("Contact-startup"));
 
-    expect(result.current.windows[0].position).toEqual({ x: 120, y: 80 });
+    expect(contactWindow(result.current.windows)?.position).toEqual({ x: 120, y: 80 });
   });
 
   test("minimizes, focuses and closes windows", async () => {
     const { result, act } = await renderHook(() => useWindowManager());
 
+    await act(() => result.current.focusWindow("Contact-startup"));
     await act(() => result.current.minimizeWindow("Contact-startup"));
-    expect(result.current.windows[0].minimized).toBe(true);
+    expect(contactWindow(result.current.windows)?.minimized).toBe(true);
     expect(result.current.activeWindowId).toBeNull();
 
     await act(() => result.current.focusWindow("Contact-startup"));
-    expect(result.current.windows[0].minimized).toBe(false);
+    expect(contactWindow(result.current.windows)?.minimized).toBe(false);
     expect(result.current.activeWindowId).toBe("Contact-startup");
 
     await act(() => result.current.closeWindow("Contact-startup"));
-    expect(result.current.windows).toEqual([]);
+    expect(contactWindow(result.current.windows)).toBeUndefined();
+    expect(result.current.windows).toHaveLength(1);
   });
 });

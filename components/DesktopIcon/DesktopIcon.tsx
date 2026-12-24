@@ -6,8 +6,8 @@ import styles from "./DesktopIcon.module.css";
 type DesktopIconProps = {
   id: string;
   label: string;
-  icon?: React.ReactNode;
-  iconSrc?: string;
+  /** Empty for a project without a picture. */
+  iconSrc: string;
   selected: boolean;
   onSelect: (id: string) => void;
   onOpen: () => void;
@@ -16,7 +16,6 @@ type DesktopIconProps = {
 export default function DesktopIcon({
   id,
   label,
-  icon,
   iconSrc,
   selected,
   onSelect,
@@ -37,7 +36,7 @@ export default function DesktopIcon({
         {iconSrc ? (
           <Image src={iconSrc} alt="" width={64} height={64} className={styles.iconImage} />
         ) : (
-          (icon ?? "▣")
+          "▣"
         )}
       </span>
 

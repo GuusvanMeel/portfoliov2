@@ -7,6 +7,7 @@ import WindowFrame from "@/components/WindowFrame/WindowFrame";
 import { ThemeProvider } from "@/features/theme/ThemeProvider";
 import type { ThemeName } from "@/features/theme/themeNames";
 import type { Position } from "@/features/windows/types";
+import type { StartPlace } from "@/features/windows/windowPlacement";
 
 // The window is 300 x 200 in a layer of 800 x 600, so it may be 150 px off screen sideways.
 const start: Position = { x: 100, y: 100 };
@@ -21,16 +22,26 @@ function Content() {
   return <p data-testid="content">Content</p>;
 }
 
-function Harness({ initial }: { initial?: Position }) {
+const startPlace: StartPlace = { from: "left", share: 0.25 };
+
+function Harness({
+  initial,
+  width = 300,
+  place = startPlace,
+}: {
+  initial?: Position;
+  width?: number;
+  place?: StartPlace;
+}) {
   const [position, setPosition] = useState(initial);
 
   return (
     <DraggableWindow
-      width={300}
+      width={width}
       height={200}
       zIndex={5}
       position={position}
-      startPos="default"
+      startPlace={place}
       onFocus={onFocus}
       onMove={(moved) => {
         onMove(moved);
@@ -133,6 +144,20 @@ describe("position", () => {
 
     expect(onMove).toHaveBeenCalledOnce();
     expect(onMove).toHaveBeenCalledWith({ x: window.innerWidth / 4, y: 40 });
+  });
+
+  test("starts at its distance from the right with the width it is drawn with", async () => {
+    await render(
+      <ThemeProvider initialTheme="WinXP" hasThemeCookie>
+        <div style={{ position: "fixed", inset: 0 }}>
+          <Harness width={50} place={{ from: "right", distance: 20 }} />
+        </div>
+      </ThemeProvider>,
+    );
+
+    const { right, width } = windowElement().getBoundingClientRect();
+    expect(width).toBe(280);
+    expect(right).toBe(window.innerWidth - 20);
   });
 
   test("uses a stored position", async () => {
@@ -325,7 +350,7 @@ describe("ghost", () => {
     expect(onMove).not.toHaveBeenCalled();
   });
 
-  test.each(["Win98", "classicMac", "debug"] as const)(
+  test.each(["Win98", "classicMac"] as const)(
     "%s moves an outline and leaves the window in place until release",
     async (theme) => {
       await show({ theme });

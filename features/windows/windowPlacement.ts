@@ -9,6 +9,9 @@ export type WindowGeometry = {
   grabRight: number;
 };
 
+/** Where a window opens: at a share of the browser width, or at a distance from the right side. */
+export type StartPlace = { from: "left"; share: number } | { from: "right"; distance: number };
+
 export type WorkArea = { width: number; height: number };
 
 /** Part of a window's area that always stays on screen. */
@@ -16,16 +19,16 @@ export const minVisibleShare = 0.5;
 /** Pixels of the grab area that always stay on screen, so a window can be dragged back. */
 export const minVisibleGrabWidth = 24;
 
-const startMargin = 40;
+const startTop = 40;
 
-export function getStartPosition(
-  start: "default" | "right",
-  width: number,
-  area: WorkArea,
-): Position {
-  const x = start === "right" ? Math.max(0, area.width - width - startMargin) : area.width / 4;
+/** `width` is the width the window is drawn with, which can be more than its definition says. */
+export function getStartPosition(place: StartPlace, width: number, area: WorkArea): Position {
+  const x =
+    place.from === "right"
+      ? Math.max(0, area.width - width - place.distance)
+      : area.width * place.share;
 
-  return { x, y: startMargin };
+  return { x, y: startTop };
 }
 
 /** When the range is empty, the lower bound wins. */

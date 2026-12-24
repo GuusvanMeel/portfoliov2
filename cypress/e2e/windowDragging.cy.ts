@@ -213,7 +213,7 @@ describe("Window dragging", () => {
       // The keyboard is covered in DraggableWindow.test.tsx, which sends real key presses.
       windowOfType("about").find('[data-cy="window-minimize"]').click();
       windowOfType("about").should("not.exist");
-      cy.get('[data-cy="taskbar-entry"]').should("have.length", 2);
+      cy.get('[data-cy="taskbar-entry"]').should("have.length", 3);
 
       windowOfType("contact").find('[data-cy="window-close"]').click();
       windowOfType("contact").should("not.exist");
@@ -238,7 +238,7 @@ describe("Window dragging", () => {
   });
 
   describe("ghost", () => {
-    (["Win98", "classicMac", "debug"] as const).forEach((theme) => {
+    (["Win98", "classicMac"] as const).forEach((theme) => {
       it(`drags an outline and leaves the window in place in ${theme}`, () => {
         const start = performance.now();
         chooseTheme(theme);
@@ -337,7 +337,7 @@ describe("Window dragging", () => {
       containerOf("contact").then(($contact) => {
         const { left, top } = rectOf($contact);
 
-        for (const theme of ["Win98", "classicMac", "debug", "WinXP"]) {
+        for (const theme of ["Win98", "classicMac", "WinXP"]) {
           chooseTheme(theme);
           expectPosition("contact", left, top);
         }

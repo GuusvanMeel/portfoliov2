@@ -46,7 +46,8 @@ spec 004 are applied afterwards.
 | `theme-switcher-startup` | 1        | yes    |
 | `Contact-startup`        | 0        | no     |
 
-- `highestZIndex` starts at 2.
+- `highestZIndex` is the number of the front window, so it starts at 1. Opening and focusing both use the
+  next number. Before, a window opened right after a focus shared the number of that window.
 - The theme switcher is first in the list, so it is also first in the taskbar and with the Tab key.
 - The order from back to front follows from `zIndex`, not from the place in the list.
 

@@ -5,7 +5,11 @@ import { useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } fro
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
 import type { Position } from "@/features/windows/types";
 import { useWindowDrag } from "@/features/windows/useWindowDrag";
-import { clampToLayer, getStartPosition } from "@/features/windows/windowPlacement";
+import {
+  clampToLayer,
+  getStartPosition,
+  type StartPlace,
+} from "@/features/windows/windowPlacement";
 import styles from "./DraggableWindow.module.css";
 
 type DraggableWindowProps = {
@@ -17,7 +21,7 @@ type DraggableWindowProps = {
   position?: Position;
   onFocus: () => void;
   onMove: (position: Position) => void;
-  startPos: "default" | "right";
+  startPlace: StartPlace;
 };
 
 const minWidth = 280;
@@ -35,13 +39,17 @@ export default function DraggableWindow({
   position,
   onFocus,
   onMove,
-  startPos,
+  startPlace,
 }: Readonly<DraggableWindowProps>) {
   const { definition } = useThemeDefinition();
   const { ghost } = definition.window;
   const container = useRef<Rnd>(null);
+  const size = { width: Math.max(width, minWidth), height: Math.max(height, minHeight) };
   const [startPosition] = useState(() =>
-    getStartPosition(startPos, width, { width: window.innerWidth, height: window.innerHeight }),
+    getStartPosition(startPlace, size.width, {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    }),
   );
   const restingPosition = position ?? startPosition;
   const { dragPosition, onPointerDown } = useWindowDrag({
@@ -65,7 +73,6 @@ export default function DraggableWindow({
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const size = { width: Math.max(width, minWidth), height: Math.max(height, minHeight) };
   const isGhost = dragPosition !== null && ghost.kind === "translucent";
 
   return (
