@@ -112,6 +112,7 @@ pages on first visit, which makes clicks land before the page is ready. The test
 when `.env.test.local` is missing or points at the live database.
 Cypress runs without retries, so a flaky test fails visibly. Supabase allows about 30 sign-ins in five
 minutes: sign in through `logIn` of `cypress/support/admin.ts`, which does it once per file.
+The pipeline uses the same test database with its own passwords, so do not run Cypress while it is running.
 
 ## CI pipeline
 

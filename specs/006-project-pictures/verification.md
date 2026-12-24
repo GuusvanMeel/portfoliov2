@@ -67,6 +67,9 @@ Found while testing:
   database signed in twice, and every admin test once more. A refusal looked like a wrong password to the reset,
   which then set the password again and signed everyone out. Now the users are checked once per run, a refusal
   is reported, and `logIn` signs in once per test file.
+- The pipeline and a computer share the test database, but use different passwords for the test users. Whoever
+  starts last sets its own, so a local run during a pipeline run makes sign-in tests fail in one of them. It
+  happened on 2026-12-24 at 04:41. Never run the end-to-end tests locally while a pipeline is running.
 - The project form is now longer than the screen. Cypress calls such a form not visible, so two checks look at its
   title field or save button instead (FR-032: the same step, another element).
 
@@ -108,24 +111,55 @@ Found while testing:
 | saves an allowed picture that does not load, with a warning                  | the warning blocks saving                        | fails: the form stays open                                   |
 | keeps a chosen layout after a reload and uses it on the desktop              | the form does not send the chosen layout         | fails after the reload: `mobile` expected, `landscape` found |
 
+## Final checks
+
+On 2026-12-24, for commit 4c415bd:
+
+- Local: types, lint, formatting and build pass; Vitest 384/384.
+- Pipeline on `Development` (run 51502373258): lint, types, Vitest and build, End-to-End 85/85 and Lighthouse pass.
+  SonarQube fails with "Organization is not allowed to access data from non main branches"; it does not block.
+- Local Cypress: 81/85 while that pipeline used the same test database. The 4 failures were all at signing in. After
+  the pipeline the two files concerned passed, 20/20.
+
 ## Old version on the changed database
 
-To do (T034 to T036).
+The old version is `origin/master` at 7645b89 (as last fetched on 2026-12-24 04:17), in a temporary worktree.
+
+- **T034**: its own full Cypress suite passes on the changed test database: 62/62. It lists, creates, edits, hides
+  and deletes projects there.
+- **T035, partly**: with both versions running next to each other, the old version made a project with a picture and
+  one without, and the new version reordered project B. After the fill step the first had its picture as the only
+  one, the second an empty list, and every other list was unchanged, also the new order of project B. The fill step
+  was done by a script with the same condition and values as the migration. **Still to do by the maintainer**: run
+  the migration file itself a second time on the test project.
+- **T036**: the new version shows both projects from the old version in landscape, with the picture they had. After
+  a new cover in the new version, the old version shows that cover in its window and its form. After removing all
+  pictures, the old version has no picture for that project.
 
 ## Lighthouse baseline vs result
 
 Performance / accessibility / best practices / SEO. The baseline is the result of spec 005.
 
-| Page     | Baseline             | Result |
-| -------- | -------------------- | ------ |
-| `/`      | 98 / 100 / 100 / 100 |        |
-| `/login` | 100 / 100 / 100 / 66 |        |
-| `/admin` | 100 / 96 / 100 / 69  |        |
+| Page     | Baseline             | Result               |
+| -------- | -------------------- | -------------------- |
+| `/`      | 98 / 100 / 100 / 100 | 97 / 100 / 100 / 100 |
+| `/login` | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66 |
+| `/admin` | 100 / 96 / 100 / 69  | 100 / 96 / 100 / 69  |
+
+Measured on 2026-12-24 on the maintainer's computer against the test database, median of three runs. The old version
+measured there in the same way gives the same medians: 97 for `/` (97, 97, 98), so nothing is lower. The baseline of
+98 comes from the pipeline, and there the new version scores exactly the baseline on all three pages (run
+51502373258): 98 / 100 / 100 / 100, 100 / 100 / 100 / 66 and 100 / 96 / 100 / 69. `npm run lighthouse:ci` was not used, because locally it
+builds with `.env.local`, the live database.
 
 ## Manual quickstart scenarios
 
-To do (T053).
+Covered by the automated tests above or by a script in a real browser: 1 to 8 and 10 to 13. Screenshots of the
+carousel in the three themes and of the project form were looked at.
+
+Still for the maintainer: a judgement of the look of the controls in each theme (9), and the time of SC-005 (a layout
+and three pictures within 2 minutes).
 
 ## Release
 
-To do (T056).
+To do (T056). The text of the pull request is ready in [pull-request.md](./pull-request.md).

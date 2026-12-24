@@ -76,9 +76,8 @@ failed picture, skip the address check, close without a question, do not save th
 
 ## Lighthouse
 
-```powershell
-npm run lighthouse:ci
-```
+In the pipeline. Locally `npm run lighthouse:ci` builds with `.env.local`, which is the live database: use
+`build:test` and `start:test` with `npx lhci collect --url=…` instead.
 
 Expected: no category lower than the last result of spec 005 (performance / accessibility / best practices / SEO):
 home 98 / 100 / 100 / 100, /login 100 / 100 / 100 / 66, /admin 100 / 96 / 100 / 69.
