@@ -20,9 +20,17 @@ function fixtureFor(url: string): `${string}.${keyof typeof contentTypes}` {
 
 let windowRequests: string[] = [];
 
+const tellBrowser = (command: string, params = {}) =>
+  cy.then(() => Cypress.automation("remote:debugger:protocol", { command, params }));
+
+/** Makes the browser this many times slower, until it gets 1. Shows faults of slow computers. */
+export const slowDown = (rate: number) => tellBrowser("Emulation.setCPUThrottlingRate", { rate });
+
 /** Call before `cy.visit`. Starts counting the pictures that project windows ask for. */
 export function servePictureFixtures() {
   windowRequests = [];
+  // Pictures of the test before this one would not be asked for again.
+  tellBrowser("Network.clearBrowserCache");
 
   cy.intercept(pictureRequest, (request) => {
     const url = decodeURIComponent(request.url);
@@ -35,7 +43,9 @@ export function servePictureFixtures() {
       headers: {
         "content-type": contentTypes[extension],
         "access-control-allow-origin": "*",
-        "cache-control": "no-store",
+        // As Cloudinary does. React and next/image set the address of a picture again when it is on
+        // the page; a browser that may not keep the picture then asks for it twice when it is slow.
+        "cache-control": "private, max-age=2592000",
       },
     });
   });
@@ -50,9 +60,12 @@ export function failPictures(part: string) {
 
 /** Checks how many pictures the project windows have asked for since the test started. */
 export const expectPictureRequests = (count: number) =>
-  cy
-    .wrap(null, { log: false })
-    .should(() => expect(windowRequests, "pictures asked for").to.have.length(count));
+  cy.wrap(null, { log: false }).should(() => {
+    // With the addresses, to see which picture is one too many.
+    expect(windowRequests, `pictures asked for: ${windowRequests.join(", ")}`).to.have.length(
+      count,
+    );
+  });
 
 /** Visits the desktop with a chosen system setting, whatever the setting of this computer is. */
 export function visitWithMotion(motion: "normal" | "less") {

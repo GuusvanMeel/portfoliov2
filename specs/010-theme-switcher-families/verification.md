@@ -11,7 +11,7 @@ Date: 2026-12-24. Local, production build, test database.
 | Production build | pass |
 | Cypress, complete, on production build | 124 of 124 pass (see below) |
 | Lighthouse | no score lower (see below) |
-| CI pipeline | runs after the push; its result follows with the next commit |
+| CI pipeline | run 51638068215 (b40118b): 123 of 124 end-to-end tests pass; the other one is the unreliable test below |
 
 How the complete Cypress suite ran: `themeSwitcher`, `styles`, `startMenu`, `desktop` and `windowDragging` only read, so they
 ran at the same time and without a reset of the database. The other seven files ran after each other, with the reset.
@@ -53,16 +53,29 @@ mixed, so 95% of the edge has to reach 3:1, not every single row.
 - `grabPoint` in `cypress/support/windows.ts` took the middle of the title bar left of the first button. In styles with the
   buttons on the left that is 6 px of space, or the button itself. It takes the widest free part now when that space is narrow.
 
+## An unreliable test, corrected afterwards
+
+"Loads no pictures of a version before it is chosen" failed in the pipeline of pull request 69, on the commit before this
+spec, and again after the push of this spec: three pictures asked for instead of two. It was the first picture twice.
+
+- React and `next/image` both set the address of a picture again when it is on the page. A fast browser makes one request of
+  that. The replacement pictures of the tests were sent with `no-store`, so a slow browser had to ask again.
+- Visitors do not have this: with the real pictures of Cloudinary, which may be kept, a browser made five times slower asked
+  for every picture once, four out of four times. The site was not changed.
+- The replacements have the header of the real pictures now, the cache is cleared before each test, the test makes the
+  browser five times slower, and a failure names the pictures.
+- Proof, in a browser made five times slower: with `no-store` the test failed 9 of 10 times, with the new header 0 of 10.
+
 ## Lighthouse before and after
 
 Performance / accessibility / best practices / SEO, the median of three runs. Local is compared with local, and the
 pipeline with the pipeline (research R9).
 
-| Page | Local before | Local after | Pipeline before (run 51627575200) |
-| --- | --- | --- | --- |
-| `/` | 98 / 100 / 96 / 100 | 98 / 100 / 96 / 100 | 98 / 100 / 96 / 100 |
-| `/login` | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66 |
-| `/admin` | 100 / 96 / 100 / 69 | 100 / 96 / 100 / 69 | 100 / 96 / 100 / 69 |
+| Page | Local before | Local after | Pipeline before (run 51627575200) | Pipeline after (run 51638068215) |
+| --- | --- | --- | --- | --- |
+| `/` | 98 / 100 / 96 / 100 | 98 / 100 / 96 / 100 | 98 / 100 / 96 / 100 | 98 / 100 / 96 / 100 |
+| `/login` | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66 |
+| `/admin` | 100 / 96 / 100 / 69 | 100 / 96 / 100 / 69 | 100 / 96 / 100 / 69 | 100 / 96 / 100 / 69 |
 
 The local measurement before the change was made with a kept build of the old version, when no pipeline used the test
 database.
