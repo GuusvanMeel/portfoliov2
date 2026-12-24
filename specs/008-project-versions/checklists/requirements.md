@@ -33,9 +33,8 @@
 
 - Test layers, sabotage, Lighthouse, the migration file, the manual database step and the style core are named
   because the constitution and the maintainer ask for them. How versions are stored is left to the plan.
-- Asked: what happens when the names do not fit in one row.
-- Chosen without asking, see Assumptions: tabs as the expected control, the arrow keys only move the focus, 30
-  characters for a name, no name for the version of an existing project, a copy starts without a name, and the
-  project window keeps its size.
+- Asked: see Clarifications in the spec.
+- Chosen without asking, see Assumptions: tabs as the expected control, 30 characters for a
+  name, no name for the version of an existing project, and a copy starts without a name.
 - For the plan: the content of the block layout already nearly fills the window, by adding up the sizes in the
-  style sheets. The version row makes it scroll sooner. Measure this in every style.
+  style sheets. The content may never scroll as a whole (FR-005a), so measure this in every style.
