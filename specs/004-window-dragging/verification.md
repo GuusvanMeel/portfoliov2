@@ -63,6 +63,14 @@ Baseline: CI run 45737336312 (PR #64, commit 12e9e47; same app code as this bran
 | /login |         100 |           100 |            100 |  66 |
 | /admin |         100 |            96 |            100 |  69 |
 
+Result: CI run 51472445019 (PR #65), Lighthouse job. No category is lower.
+
+| URL    | Performance | Accessibility | Best practices | SEO |
+| ------ | ----------: | ------------: | -------------: | --: |
+| home   |          98 |           100 |            100 | 100 |
+| /login |         100 |           100 |            100 |  66 |
+| /admin |         100 |            96 |            100 |  69 |
+
 ## Manual quickstart scenarios
 
 Checked on 2026-12-24 against the final `build:test`. "Automated" means a test covers it; "browser" means it
