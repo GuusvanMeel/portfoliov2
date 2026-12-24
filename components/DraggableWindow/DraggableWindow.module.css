@@ -1,0 +1,15 @@
+/* The window layer lets clicks through to the desktop icons; windows catch them again. */
+.window {
+  pointer-events: auto;
+}
+
+/* Above every window, below the taskbar. */
+.outline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+
+  box-sizing: border-box;
+  pointer-events: none;
+}

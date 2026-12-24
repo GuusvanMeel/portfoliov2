@@ -42,9 +42,11 @@ export const messages = {
   taskbar: {
     startButton: "GuusOS",
     startMenu: {
-      about: "About me",
-      projects: "Projects",
-      themeSwitcher: "Theme switcher",
+      apps: {
+        "theme-switcher": "Theme switcher",
+        about: "About me",
+        contact: "Contact",
+      },
       adminLogin: "Admin login",
     },
     closeWindow: "Close",
@@ -52,17 +54,14 @@ export const messages = {
   apps: {
     themeSwitcher: {
       title: "Switch the theme!",
-      desktopLabel: "Themeswitcher.exe",
       currentTheme: "Current theme:",
     },
     about: {
       title: "About Me",
-      desktopLabel: "about.exe",
       body: "About me content",
     },
     contact: {
       title: "Contact",
-      desktopLabel: "contact.exe",
       nameLabel: "Your name:",
       emailLabel: "Your email:",
       messageLabel: "Your message:",
@@ -135,6 +134,7 @@ export const messages = {
     email: "Email",
     password: "Password",
     invalidCredentials: "Invalid email or password.",
+    notAdmin: "This account has no admin access. Sign in with an admin account.",
     submitting: "Logging in...",
     submit: "Login",
   },

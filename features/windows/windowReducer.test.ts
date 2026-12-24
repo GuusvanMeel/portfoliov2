@@ -2,8 +2,9 @@ import { describe, expect, test } from "vitest";
 import type { DisplayProject } from "@/features/projects/types";
 import type { WindowManagerState } from "@/features/windows/types";
 import {
+  contactStartupId,
   initialWindowManagerState,
-  startupWindowId,
+  themeSwitcherStartupId,
   windowReducer,
 } from "@/features/windows/windowReducer";
 
@@ -22,11 +23,17 @@ function open(state: WindowManagerState, id: string) {
   return windowReducer(state, { type: "open", id, appType: "about" });
 }
 
+const find = (state: WindowManagerState, id: string) =>
+  state.windows.find((window) => window.id === id)!;
+
 describe("initial state", () => {
-  test("has one active contact window", () => {
+  test("has the theme switcher in front and active, with the contact window behind it", () => {
     expect(initialWindowManagerState).toEqual({
-      windows: [{ id: startupWindowId, type: "contact", minimized: false, zIndex: 0 }],
-      activeWindowId: "Contact-startup",
+      windows: [
+        { id: "theme-switcher-startup", type: "theme-switcher", minimized: false, zIndex: 1 },
+        { id: "Contact-startup", type: "contact", minimized: false, zIndex: 0 },
+      ],
+      activeWindowId: themeSwitcherStartupId,
       highestZIndex: 1,
     });
   });
@@ -41,10 +48,17 @@ describe("open", () => {
       type: "about",
       minimized: false,
       project: undefined,
-      zIndex: 1,
+      zIndex: 2,
     });
     expect(state.activeWindowId).toBe("about-1");
     expect(state.highestZIndex).toBe(2);
+  });
+
+  test("opens above a window that was just brought to the front", () => {
+    let state = windowReducer(initialWindowManagerState, { type: "focus", id: contactStartupId });
+    state = open(state, "about-1");
+
+    expect(find(state, "about-1").zIndex).toBeGreaterThan(find(state, contactStartupId).zIndex);
   });
 
   test("keeps the project for a projects window", () => {
@@ -74,28 +88,107 @@ describe("open", () => {
       windowReducer(initialWindowManagerState, { type: "open", id: "p", appType: "projects" }),
     ).toThrow("Project window requires a project");
   });
+
+  test.each([
+    ["open", (state: WindowManagerState) => state],
+    ["behind another window", (state: WindowManagerState) => open(state, "about-1")],
+    [
+      "minimized",
+      (state: WindowManagerState) =>
+        windowReducer(state, { type: "minimize", id: contactStartupId }),
+    ],
+  ])("brings an app that is %s to the front instead of opening it again", (_name, prepare) => {
+    const position = { x: 300, y: 90 };
+    const before = prepare(
+      windowReducer(initialWindowManagerState, { type: "move", id: contactStartupId, position }),
+    );
+    const after = windowReducer(before, { type: "open", id: "contact-2", appType: "contact" });
+
+    expect(after).toEqual(windowReducer(before, { type: "focus", id: contactStartupId }));
+    expect(after.windows).toHaveLength(before.windows.length);
+    expect(find(after, contactStartupId)).toMatchObject({ minimized: false, position });
+    expect(after.activeWindowId).toBe(contactStartupId);
+  });
+
+  test("leaves one window after opening the same app ten times", () => {
+    let state = initialWindowManagerState;
+    for (let i = 0; i < 10; i += 1) state = open(state, `about-${i}`);
+
+    expect(state.windows.filter((window) => window.type === "about")).toHaveLength(1);
+  });
+
+  test("opens a closed app as a new window", () => {
+    let state = windowReducer(initialWindowManagerState, { type: "close", id: contactStartupId });
+    state = windowReducer(state, { type: "open", id: "contact-2", appType: "contact" });
+
+    expect(find(state, "contact-2").position).toBeUndefined();
+    expect(state.activeWindowId).toBe("contact-2");
+  });
+
+  test("still opens the same project more than once", () => {
+    let state = initialWindowManagerState;
+    for (const id of ["projects-1", "projects-2"]) {
+      state = windowReducer(state, { type: "open", id, appType: "projects", project });
+    }
+
+    expect(state.windows.filter((window) => window.type === "projects")).toHaveLength(2);
+  });
 });
 
 describe("focus", () => {
   test("moves the window above all others, restores it and makes it active", () => {
     let state = open(initialWindowManagerState, "about-1");
-    state = windowReducer(state, { type: "minimize", id: startupWindowId });
-    state = windowReducer(state, { type: "focus", id: startupWindowId });
+    state = windowReducer(state, { type: "minimize", id: contactStartupId });
+    state = windowReducer(state, { type: "focus", id: contactStartupId });
 
-    const contact = state.windows.find((window) => window.id === startupWindowId);
-    expect(contact).toMatchObject({ minimized: false, zIndex: 3 });
-    expect(state.activeWindowId).toBe(startupWindowId);
+    expect(find(state, contactStartupId)).toMatchObject({ minimized: false, zIndex: 3 });
+    expect(state.activeWindowId).toBe(contactStartupId);
     expect(state.highestZIndex).toBe(3);
   });
 
   test("repeated focus keeps raising the z-order", () => {
     let state = open(initialWindowManagerState, "about-1");
-    state = windowReducer(state, { type: "focus", id: startupWindowId });
+    state = windowReducer(state, { type: "focus", id: contactStartupId });
     state = windowReducer(state, { type: "focus", id: "about-1" });
 
-    const [contact, about] = state.windows;
-    expect(about.zIndex).toBeGreaterThan(contact.zIndex);
+    expect(find(state, "about-1").zIndex).toBeGreaterThan(find(state, contactStartupId).zIndex);
     expect(state.activeWindowId).toBe("about-1");
+  });
+});
+
+describe("move", () => {
+  const position = { x: 120, y: 80 };
+  const move = (state: WindowManagerState, id: string, to = position) =>
+    windowReducer(state, { type: "move", id, position: to });
+
+  test("changes only the position of that window", () => {
+    const before = open(initialWindowManagerState, "about-1");
+    const after = move(before, contactStartupId);
+
+    expect(after).toEqual({
+      ...before,
+      windows: before.windows.map((window) =>
+        window.id === contactStartupId ? { ...window, position } : window,
+      ),
+    });
+  });
+
+  test("returns the same state for an equal position or an unknown window", () => {
+    const moved = move(initialWindowManagerState, contactStartupId);
+
+    expect(move(moved, contactStartupId, { ...position })).toBe(moved);
+    expect(move(moved, "unknown")).toBe(moved);
+  });
+
+  test("the position survives minimize and focus, and goes away with the window", () => {
+    let state = move(initialWindowManagerState, contactStartupId);
+    state = windowReducer(state, { type: "minimize", id: contactStartupId });
+    state = windowReducer(state, { type: "focus", id: contactStartupId });
+    expect(find(state, contactStartupId).position).toEqual(position);
+
+    state = windowReducer(state, { type: "close", id: contactStartupId });
+    state = windowReducer(state, { type: "open", id: "contact-2", appType: "contact" });
+    expect(find(state, "contact-2").position).toBeUndefined();
   });
 });
 
@@ -103,16 +196,16 @@ describe("minimize", () => {
   test("hides the window and clears the active window when it was active", () => {
     const state = windowReducer(initialWindowManagerState, {
       type: "minimize",
-      id: startupWindowId,
+      id: themeSwitcherStartupId,
     });
 
-    expect(state.windows[0].minimized).toBe(true);
+    expect(find(state, themeSwitcherStartupId).minimized).toBe(true);
     expect(state.activeWindowId).toBeNull();
   });
 
   test("keeps another active window", () => {
     let state = open(initialWindowManagerState, "about-1");
-    state = windowReducer(state, { type: "minimize", id: startupWindowId });
+    state = windowReducer(state, { type: "minimize", id: contactStartupId });
 
     expect(state.activeWindowId).toBe("about-1");
   });
@@ -120,17 +213,20 @@ describe("minimize", () => {
 
 describe("close", () => {
   test("removes the window and clears the active window when it was active", () => {
-    const state = windowReducer(initialWindowManagerState, { type: "close", id: startupWindowId });
+    const state = windowReducer(initialWindowManagerState, {
+      type: "close",
+      id: themeSwitcherStartupId,
+    });
 
-    expect(state.windows).toEqual([]);
+    expect(state.windows.map((window) => window.id)).toEqual([contactStartupId]);
     expect(state.activeWindowId).toBeNull();
   });
 
   test("keeps another active window", () => {
     let state = open(initialWindowManagerState, "about-1");
-    state = windowReducer(state, { type: "close", id: startupWindowId });
+    state = windowReducer(state, { type: "close", id: contactStartupId });
 
-    expect(state.windows.map((window) => window.id)).toEqual(["about-1"]);
+    expect(state.windows.map((window) => window.id)).toEqual([themeSwitcherStartupId, "about-1"]);
     expect(state.activeWindowId).toBe("about-1");
   });
 });

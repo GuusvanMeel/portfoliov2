@@ -5,58 +5,12 @@
   bottom: 0;
   z-index: 10000;
 
-  height: 60px;
+  height: var(--taskbar-height);
   padding: 6px 8px;
 
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.startButton {
-  height: 44px;
-  min-width: 130px;
-  padding: 4px 14px;
-  gap: 8px;
-  font-size: 17px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.startIcon {
-  font-size: 18px;
-  line-height: 1;
-}
-.startArea {
-  position: relative;
-}
-
-.startMenu {
-  position: absolute;
-  left: -4px;
-  bottom: calc(100% + 4px);
-  min-width: 240px;
-  padding: 6px;
-  z-index: 9999;
-}
-
-.startMenuItem {
-  display: flex;
-  width: 100%;
-  padding: 10px 14px;
-  text-align: left;
-  background: transparent;
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-  gap: 12px;
 }
 
 .windowList {
@@ -96,8 +50,8 @@
 }
 
 .windowIcon {
-  width: 24px;
-  flex: 0 0 24px;
+  width: 32px;
+  flex: 0 0 32px;
   font-size: 18px;
   text-align: center;
 }
@@ -123,8 +77,8 @@
   white-space: nowrap;
 }
 .windowIconImage {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   display: block;
 }

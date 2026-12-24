@@ -10,7 +10,7 @@ export const winXp: ThemeDefinition = {
       "bg-linear-to-b from-[#9ebfe8] via-[#6f93c8] to-[#4f6f9f] text-[#e8eef8] rounded-t-[5px] shadow-[inset_1px_1px_0_#d7e7ff,inset_-1px_-1px_0_#4d6488]",
     content:
       "bg-[#ece9d8] text-black border border-[#7f9db9] shadow-[inset_1px_1px_0_#ffffff,inset_-1px_-1px_0_#aca899]",
-    dragging: "opacity-75",
+    ghost: { kind: "translucent", className: "opacity-75" },
   },
   controls: {
     button:
@@ -43,8 +43,14 @@ export const winXp: ThemeDefinition = {
   desktop: {
     background: "bg-[url('/wallpapers/WinXP.jpg')] bg-cover bg-center",
   },
-  assets: {
-    taskbarLogo: "/icons/WinXP/TaskbarLogo.png",
-    loginIcon: "/icons/WinXP/Login.png",
+  icons: {
+    files: {
+      "start-button": "/icons/WinXP/TaskbarLogo.png",
+      "theme-switcher": "/icons/WinXP/ThemeSwitcher.png",
+      about: "/icons/WinXP/About.png",
+      contact: "/icons/WinXP/Contact.png",
+      "admin-login": "/icons/WinXP/Login.png",
+    },
+    className: "",
   },
 };

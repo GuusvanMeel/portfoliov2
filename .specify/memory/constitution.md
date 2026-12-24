@@ -1,13 +1,11 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 1.1.0 (MINOR: materially expanded guidance in principle IX)
+- Version change: 1.2.0 → 1.3.0 (MINOR: specs are built on `Development`, maintainer decision)
 - Modified principles: IX. Automated Testing and the CI Pipeline Are Part of the Product (title
-  unchanged) — added: every spec delivers end-to-end tests for its behaviour; every new or changed
-  E2E test is sabotaged locally before it counts as working, with the result recorded in the
-  spec's verification notes; rationale extended
+  unchanged) — the pipeline gates the merge into `master`; on `Development` it runs after the push
+- Modified workflow: no feature branch per spec; `Development` is the working branch
 - Added sections: none
 - Removed sections: none
-- Templates: not modified (dependent templates read the constitution at runtime)
 - Follow-up TODOs: none
 -->
 
@@ -123,8 +121,10 @@ Rationale: a portfolio must be findable and usable by everyone, including recrui
   break the code or the assertion so the test must fail, confirm it fails for the intended reason,
   revert the sabotage, and record the result in the spec's verification notes. Sabotage is done
   locally and MUST NOT add pushes or commits to the shared branch.
-- Feature work MUST pass the full pipeline (including end-to-end and Lighthouse) before it is
-  merged into `Development` or `master`.
+- Work MUST pass all local checks (lint, types, Vitest, build and end-to-end) before it is pushed to
+  `Development`. A red pipeline on `Development` MUST be fixed before other work continues.
+- `Development` MUST pass the full pipeline (including end-to-end and Lighthouse) before it is
+  merged into `master`.
 - Tests MUST NOT depend on production data they can damage: end-to-end tests that write data
   clean up after themselves and run against an environment intended for testing.
 - Pipeline and test configuration MUST be kept as clean as application code: no dead or
@@ -158,7 +158,11 @@ Rationale: a small, clean codebase is easier to evolve and reflects well on the 
 - Framework: Next.js (App Router) with React and TypeScript in strict mode.
 - Styling: Tailwind CSS v4 (theme definitions) and CSS modules (layout), per Principle III.
 - Data and auth: Supabase via `@supabase/ssr`, server-side only, per Principle V.
-- Windowing: `react-rnd` for drag behaviour until a spec decides otherwise.
+- Windowing: `react-rnd` is the window container; dragging is handled in `features/windows/`
+  (spec 004). Another library needs its own spec.
+- Desktop only: the desktop front end MUST NOT be designed, adapted or tested for mobile. Mobile gets
+  a completely separate front end that imitates a mobile OS (#30). Specs, plans, tasks and reviews
+  of the desktop front end MUST NOT add mobile requirements, mobile layouts or mobile tests.
 - Testing: Vitest browser mode with Playwright, Cypress with code coverage, Lighthouse CI,
   SonarCloud.
 - Hosting: Vercel. Node.js 22 in CI.
@@ -168,11 +172,12 @@ Rationale: a small, clean codebase is easier to evolve and reflects well on the 
 ## Development Workflow & Quality Gates
 
 - Work is planned with Spec Kit: `/speckit-specify` → (`/speckit-clarify`) → `/speckit-plan` →
-  `/speckit-tasks` → `/speckit-implement`. Each spec gets its own numbered feature branch.
+  `/speckit-tasks` → `/speckit-implement`. Specs are built directly on
+  `Development`; a spec gets a numbered folder in `specs/`, but no branch of its own.
 - The backlog lives in GitHub Issues of `GuusvanMeel/portfoliov2`; specs MUST reference the issues
   they resolve, and tasks MAY be published as issues.
-- Feature branches merge into `Development` via pull request; `Development` merges into `master`
-  for release. A pull request is mergeable only when the full CI pipeline passes.
+- `Development` merges into `master` via pull request for release. That pull request is mergeable
+  only when the full CI pipeline passes.
 - Every plan MUST pass the Constitution Check; any deviation MUST be listed with a justification
   in the plan's complexity tracking.
 - Commits are small and focused; mechanical changes (formatting, renames) are committed separately
@@ -187,4 +192,4 @@ Rationale: a small, clean codebase is easier to evolve and reflects well on the 
   materially expanding guidance, PATCH for clarifications and wording.
 - Every pull request and code review MUST check compliance with these principles.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-11-26
+**Version**: 1.3.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-24

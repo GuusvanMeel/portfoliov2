@@ -6,7 +6,11 @@ export const classicMac: ThemeDefinition = {
     titleBar: "bg-[#eeeeee] text-black shadow-[inset_0_-1px_0_#000000]",
     titleBarInactive: "bg-[#cfcfcf] text-neutral-600 border-b border-black",
     content: "bg-white text-black border border-black",
-    dragging: "opacity-70 outline outline-2 outline-dashed outline-black",
+    ghost: {
+      kind: "outline",
+      className:
+        "border-2 border-dotted border-black shadow-[0_0_0_1px_#ffffff,inset_0_0_0_1px_#ffffff]",
+    },
   },
   controls: {
     button:
@@ -39,8 +43,14 @@ export const classicMac: ThemeDefinition = {
   desktop: {
     background: "bg-[#bfbfbf]",
   },
-  assets: {
-    taskbarLogo: "/icons/classicMac/TaskbarLogo.png",
-    loginIcon: "/icons/classicMac/Login.png",
+  icons: {
+    files: {
+      "start-button": "/icons/classicMac/TaskbarLogo.png",
+      "theme-switcher": "/icons/classicMac/ThemeSwitcher.png",
+      about: "/icons/classicMac/About.png",
+      contact: "/icons/classicMac/Contact.png",
+      "admin-login": "/icons/classicMac/Login.png",
+    },
+    className: "[image-rendering:pixelated]",
   },
 };

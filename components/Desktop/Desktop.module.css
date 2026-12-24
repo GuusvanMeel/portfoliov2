@@ -1,0 +1,13 @@
+/*
+ * The desktop without the taskbar: the area windows are placed in. It has no z-index, so windows
+ * keep their place between the icons and the taskbar.
+ */
+.windowLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: var(--taskbar-height);
+
+  pointer-events: none;
+}

@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import StartMenu from "@/components/StartMenu/StartMenu";
+import ThemeIcon from "@/components/ThemeIcon/ThemeIcon";
 import { messages } from "@/content/en";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
-import { useClickOutside } from "@/hooks/useClickOutside";
+import type { AppType, MenuApp } from "@/features/windows/types";
 import styles from "./Taskbar.module.css";
 
 export type TaskbarWindow = {
@@ -13,7 +13,8 @@ export type TaskbarWindow = {
   title: string;
   minimized: boolean;
   active: boolean;
-  icon: string;
+  type: AppType;
+  /** The picture of a project. Apps get theirs from the theme. */
   iconSrc?: string;
 };
 
@@ -21,57 +22,22 @@ type TaskbarProps = {
   windows: TaskbarWindow[];
   onWindowClick: (id: string) => void;
   onCloseWindow: (id: string) => void;
+  onOpenApp: (app: MenuApp) => void;
 };
 
 const text = messages.taskbar;
 
-export default function Taskbar({ windows, onWindowClick, onCloseWindow }: Readonly<TaskbarProps>) {
+export default function Taskbar({
+  windows,
+  onWindowClick,
+  onCloseWindow,
+  onOpenApp,
+}: Readonly<TaskbarProps>) {
   const { name, definition } = useThemeDefinition();
-  const [startMenuOpen, setStartMenuOpen] = useState(false);
-  const startMenuRef = useRef<HTMLDivElement>(null);
-
-  const closeStartMenu = useCallback(() => setStartMenuOpen(false), []);
-  useClickOutside(startMenuRef, closeStartMenu, "mousedown");
 
   return (
     <footer data-cy="taskbar" className={`${styles.taskbar} ${definition.taskbar.bar}`}>
-      <div className={styles.startArea} ref={startMenuRef}>
-        {startMenuOpen && (
-          <div
-            data-cy="start-menu"
-            className={`${styles.startMenu} ${definition.taskbar.windowButton}`}
-          >
-            <button type="button" className={styles.startMenuItem}>
-              {text.startMenu.about}
-            </button>
-
-            <button type="button" className={styles.startMenuItem}>
-              {text.startMenu.projects}
-            </button>
-
-            <button type="button" className={styles.startMenuItem}>
-              {text.startMenu.themeSwitcher}
-            </button>
-            <Link href="/admin" className={styles.startMenuItem} onClick={closeStartMenu}>
-              <Image src={definition.assets.loginIcon} alt="" width={32} height={32}></Image>
-              {text.startMenu.adminLogin}
-            </Link>
-          </div>
-        )}
-
-        <button
-          type="button"
-          data-cy="start-button"
-          aria-expanded={startMenuOpen}
-          className={`${styles.startButton} ${definition.taskbar.startButton}`}
-          onClick={() => setStartMenuOpen((open) => !open)}
-        >
-          <span className={styles.startIcon}>
-            <Image src={definition.assets.taskbarLogo} width={16} height={16} alt={""}></Image>
-          </span>
-          <span>{text.startButton}</span>
-        </button>
-      </div>
+      <StartMenu onOpenApp={onOpenApp} />
 
       <div className={styles.windowList}>
         {windows.map((window) => (
@@ -92,7 +58,9 @@ export default function Taskbar({ windows, onWindowClick, onCloseWindow }: Reado
               className={styles.windowButton}
             >
               <span className={styles.windowIcon}>
-                {window.iconSrc ? (
+                {window.type !== "projects" ? (
+                  <ThemeIcon name={window.type} />
+                ) : window.iconSrc ? (
                   <Image
                     src={window.iconSrc}
                     alt=""
@@ -102,7 +70,7 @@ export default function Taskbar({ windows, onWindowClick, onCloseWindow }: Reado
                     height={32}
                   />
                 ) : (
-                  (window.icon ?? "▣")
+                  "▣"
                 )}
               </span>
 

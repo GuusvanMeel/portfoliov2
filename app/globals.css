@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+:root {
+  /* Shared by the taskbar and the window layer above it. */
+  --taskbar-height: 60px;
+}
+
 .window {
   background: #c0c0c0;
   border: 1px solid #000;

@@ -16,22 +16,30 @@ F-6 (#46) and F-15 (#53); see `specs/002-reliable-e2e-test-db/`.
 Spec 003 (theme and admin view preferences in cookies) resolves #20 and #22; see
 `specs/003-preferences-in-cookies/`.
 
+Spec 004 (window dragging) resolves #23 and F-7 (#47); see `specs/004-window-dragging/`.
+
+Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); see
+`specs/005-start-menu-apps/`.
+
 ## Recommended spec order
 
 1. ~~**003 Theme and preferences in cookies** — #20, #22.~~ Done in spec 003; later specs that add
    preferences reuse `lib/preferenceCookie.ts`.
 2. **Admin security hardening (rest)** — F-5 (#45) server-side sign-in. F-4 and F-3 were done in spec 002.
-3. **004 About Me and contact content** — #16, F-12, F-9 (#49). Replaces the visible placeholder and gives
-   the start menu items real actions.
-4. **005 Mobile OS** — #30. Reuses the chrome-free apps from spec 001.
-5. **006 Window chrome** — #11 (active/inactive title bars, maximize), #32, #23. Depends on 002.
-6. **007 Drag library experiment** — #21 (its own spec, constitution XI). Before or with 006.
-7. **008 More themes** — #11 (Vista, 7, Netscape), F-1 (#41), F-7 (#47). Depends on 006 for button variants.
-8. **009 Boot screen** — #19.
-9. **010 Project versions** — #15 (v1/v2 windows).
-10. **011 Space marine pinball** — #12.
-11. **Tech debt, any time** — F-2 (#42), F-8 (#48), F-10 (#50), F-11, F-13 (#51), F-14 (#52), F-16.
-12. **Needs a decision first** — #24, F-10 (#50).
+3. ~~**004 Window dragging** — #23, F-7 (#47).~~ Done in spec 004: limits by visible area, a ghost per
+   theme, and windows that keep their place when minimized.
+4. ~~**005 Apps in the start menu** — F-9 (#49), F-10 (#50), F-1 (#41).~~ Done in spec 005: apps open from the
+   menu, each has one window, and every theme has its own icons.
+5. **006 About Me and contact content** — #16, F-12. Replaces the visible placeholder.
+6. **007 Mobile OS** — #30. Reuses the chrome-free apps from spec 001.
+7. **008 Window chrome** — #11 (active/inactive title bars, maximize), #32. Depends on 002.
+8. **009 Drag library experiment** — #21 (its own spec, constitution XI). Before or with 008.
+9. **010 More themes** — #11 (Vista, 7, Netscape). Depends on 008 for button variants.
+10. **011 Boot screen** — #19.
+11. **012 Project versions** — #15 (v1/v2 windows).
+12. **013 Space marine pinball** — #12.
+13. **Tech debt, any time** — F-2 (#42), F-8 (#48), F-11, F-13 (#51), F-14 (#52), F-16.
+14. **Needs a decision first** — #24.
 
 ## Items
 
@@ -52,7 +60,7 @@ Spec 003 (theme and admin view preferences in cookies) resolves #20 and #22; see
   window with a working contact form; content styled through the theme
 - Remaining: real About Me content, social links (in About and Contact)
 - Depends on: –
-- Source: GitHub #16 · Suggested spec: 004
+- Source: GitHub #16 · Suggested spec: 006
 
 ### #30 Mobile OS
 
@@ -62,7 +70,7 @@ Spec 003 (theme and admin view preferences in cookies) resolves #20 and #22; see
 - Remaining: mobile launcher, fullscreen/card panels with back/close, device detection that is
   hydration-safe
 - Depends on: –
-- Source: GitHub #30 · Suggested spec: 005
+- Source: GitHub #30 · Suggested spec: 007
 
 ### #11 Configurable theme system for Window frames
 
@@ -72,7 +80,7 @@ Spec 003 (theme and admin view preferences in cookies) resolves #20 and #22; see
 - Remaining: Windows Vista, Windows 7 and Netscape-style themes; inactive title bar styling
   (`titleBarInactive` is defined in every theme but never used); maximize button
 - Depends on: #20 (storage moves to cookies)
-- Source: GitHub #11 · Suggested spec: 006 (chrome), 008 (new themes)
+- Source: GitHub #11 · Suggested spec: 008 (chrome), 010 (new themes)
 
 ### #15 Show project data In windows on the front page
 
@@ -82,7 +90,7 @@ Spec 003 (theme and admin view preferences in cookies) resolves #20 and #22; see
   GitHub link; hidden projects are filtered out
 - Remaining: multiple version windows (v1/v2 of a project)
 - Depends on: –
-- Source: GitHub #15 · Suggested spec: 010
+- Source: GitHub #15 · Suggested spec: 012
 
 ### #19 Custom Boot screen
 
@@ -90,7 +98,7 @@ Spec 003 (theme and admin view preferences in cookies) resolves #20 and #22; see
 - Done: –
 - Remaining: boot screen that also hides any loading time (issue text is in Dutch)
 - Depends on: –
-- Source: GitHub #19 · Suggested spec: 009
+- Source: GitHub #19 · Suggested spec: 011
 
 ### #22 Persist admin project view preference using cookies
 
@@ -103,20 +111,22 @@ Spec 003 (theme and admin view preferences in cookies) resolves #20 and #22; see
 
 ### #23 Decent Ghosting effect for every style
 
-- Type: enhancement · Priority: medium · Status: not started
-- Done: a per-theme `window.dragging` class exists (opacity/outline)
-- Remaining: an outline-only "ghost" while dragging for every theme
-- Depends on: #21 (drag library choice)
-- Source: GitHub #23 · Suggested spec: 006
+- Type: enhancement · Priority: medium · Status: done in spec 004 (closes when the PR is merged)
+- Done: every theme has its own `window.ghost`: an empty outline in Win98, classicMac and debug, a
+  see-through window in WinXP, like the real systems
+- Remaining: –
+- Depends on: –
+- Source: GitHub #23 · Spec: 004
 
 ### #32 Full resize implementation
 
 - Type: enhancement · Priority: medium · Status: not started
 - Done: –
 - Remaining: resizing is currently turned off (`enableResizing={false}`); enable it and make the
-  window content scale
+  window content scale. `react-rnd` is kept as the window container for this; the limits in
+  `features/windows/windowPlacement.ts` measure the drawn window, so they follow a new size
 - Depends on: #21
-- Source: GitHub #32 · Suggested spec: 006
+- Source: GitHub #32 · Suggested spec: 008
 
 ### #17 Add Taskbar
 
@@ -130,10 +140,11 @@ Spec 003 (theme and admin view preferences in cookies) resolves #20 and #22; see
 ### #21 Test multiple drag packages
 
 - Type: enhancement · Priority: low · Status: not started
-- Done: `react-rnd` is in use
+- Done: `react-rnd` is in use, since spec 004 only as the window container; dragging is our own code in
+  `features/windows/useWindowDrag.ts`
 - Remaining: compare react-rnd, react-moveable and react-draggable on speed and usability
 - Depends on: –
-- Source: GitHub #21 · Suggested spec: 007
+- Source: GitHub #21 · Suggested spec: 009
 
 ### #24 Styling mismatch between components
 
@@ -151,7 +162,7 @@ Spec 003 (theme and admin view preferences in cookies) resolves #20 and #22; see
 - Remaining: playable in the browser, draggable window, keyboard and mouse controls, global and
   local scoreboard
 - Depends on: –
-- Source: GitHub #12 · Suggested spec: 011
+- Source: GitHub #12 · Suggested spec: 013
 
 ## Follow-ups from spec 001
 
@@ -159,7 +170,8 @@ Left out of spec 001 because it allowed no visible, database, authentication or 
 
 ### F-1 (#41) Missing taskbar and login icons for classicMac and debug
 
-- Type: bug · Priority: medium
+- Type: bug · Priority: medium · Status: **done in spec 005** — every theme has its own five icons; debug is
+  removed
 - `/icons/classicMac/*` and `/icons/debug/*` do not exist, so those themes show broken images in
   the taskbar and start menu. There is also an empty, misspelled `public/icons/ClassisMac/` folder.
 - Left out because: adding icons is a visible change.
@@ -201,7 +213,7 @@ Left out of spec 001 because it allowed no visible, database, authentication or 
 
 ### F-7 (#47) Invalid debug theme class `outline-dotted-[#00ffff]`
 
-- Type: bug · Priority: low
+- Type: bug · Priority: low · Status: **done in spec 004** (closes when the PR is merged)
 - Not a valid Tailwind class, so the debug theme's dragging outline has no colour.
 - Left out because: fixing it is a visible change.
 
@@ -213,13 +225,14 @@ Left out of spec 001 because it allowed no visible, database, authentication or 
 
 ### F-9 (#49) Start menu items without actions
 
-- Type: bug · Priority: medium
+- Type: bug · Priority: medium · Status: **done in spec 005** — every item opens its app; "Projects" is removed
 - "About me", "Projects" and "Theme switcher" in the start menu do nothing.
 - Left out because: behaviour change.
 
 ### F-10 (#50) Always-visible theme switcher vs theme switcher window
 
-- Type: enhancement · Priority: low · Needs decision
+- Type: enhancement · Priority: low · Status: **done in spec 005** — only the window remains, and it is open
+  after loading
 - The desktop always shows theme buttons at the top-left, and there is also a theme switcher window.
 - Left out because: removing one is a visible change and needs a decision.
 

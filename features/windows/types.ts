@@ -2,11 +2,19 @@ import type { DisplayProject } from "@/features/projects/types";
 
 export type AppType = "theme-switcher" | "projects" | "about" | "contact";
 
+/** The apps in the start menu. Each has at most one window; a project may have more. */
+export type MenuApp = Exclude<AppType, "projects">;
+
+/** Pixels from the top left of the work area: the desktop without the taskbar. */
+export type Position = { x: number; y: number };
+
 export type WindowState = {
   id: string;
   type: AppType;
   minimized: boolean;
   zIndex: number;
+  /** Undefined until the window has been shown for the first time. */
+  position?: Position;
   project?: DisplayProject;
 };
 
@@ -19,5 +27,6 @@ export type WindowManagerState = {
 export type WindowAction =
   | { type: "open"; id: string; appType: AppType; project?: DisplayProject }
   | { type: "focus"; id: string }
+  | { type: "move"; id: string; position: Position }
   | { type: "minimize"; id: string }
   | { type: "close"; id: string };

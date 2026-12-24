@@ -1,3 +1,14 @@
+import type { MenuApp } from "@/features/windows/types";
+
+/** What the visitor sees while dragging a window. */
+export type WindowGhost = {
+  /** translucent: the window itself moves. outline: an empty box moves, the window follows on release. */
+  kind: "translucent" | "outline";
+  className: string;
+};
+
+export type ThemeIconName = MenuApp | "start-button" | "admin-login";
+
 /** Everything that differs between themes. Values are Tailwind classes or asset paths. */
 export type ThemeDefinition = {
   window: {
@@ -5,7 +16,7 @@ export type ThemeDefinition = {
     titleBar: string;
     titleBarInactive: string;
     content: string;
-    dragging: string;
+    ghost: WindowGhost;
   };
   controls: {
     button: string;
@@ -29,8 +40,9 @@ export type ThemeDefinition = {
   desktop: {
     background: string;
   };
-  assets: {
-    taskbarLogo: string;
-    loginIcon: string;
+  icons: {
+    files: Record<ThemeIconName, string>;
+    /** How the pictures are drawn, for example with sharp pixels. */
+    className: string;
   };
 };

@@ -4,19 +4,21 @@ import ContactApp from "@/components/apps/ContactApp/ContactApp";
 import ProjectApp from "@/components/apps/ProjectApp/ProjectApp";
 import ThemeSwitcher from "@/components/ThemeSwitcher/ThemeSwitcher";
 import { messages } from "@/content/en";
-import type { AppType, WindowState } from "@/features/windows/types";
+import type { AppType, MenuApp, WindowState } from "@/features/windows/types";
+import type { StartPlace } from "@/features/windows/windowPlacement";
 
 export type AppDefinition = {
   title: string;
-  icon: string;
   width: number;
   height: number;
-  startPosition: "default" | "right";
-  desktopLabel?: string;
+  startPlace: StartPlace;
   render: (window: WindowState) => ReactNode;
 };
 
 const apps = messages.apps;
+
+/** The start menu shows the apps in this order. */
+export const menuApps: readonly MenuApp[] = ["theme-switcher", "about", "contact"];
 
 export const appDefinitions: Record<AppType, AppDefinition> = {
   "theme-switcher": {
@@ -24,34 +26,27 @@ export const appDefinitions: Record<AppType, AppDefinition> = {
     width: 150,
     height: 150,
     render: () => <ThemeSwitcher />,
-    icon: "◐",
-    startPosition: "default",
-    desktopLabel: apps.themeSwitcher.desktopLabel,
+    startPlace: { from: "left", share: 0.2 },
   },
   projects: {
     title: apps.project.title,
     width: 818, // content width + 8 px padding
     height: 628, // content height + 8 px padding
     render: (window) => <ProjectApp {...window.project!} />,
-    icon: "▣",
-    startPosition: "default",
+    startPlace: { from: "left", share: 0.25 },
   },
   about: {
     title: apps.about.title,
     width: 250,
     height: 250,
     render: () => <AboutApp />,
-    icon: "i",
-    startPosition: "default",
-    desktopLabel: apps.about.desktopLabel,
+    startPlace: { from: "right", distance: 420 }, // just left of the contact window
   },
   contact: {
     title: apps.contact.title,
     width: 360,
     height: 500,
     render: () => <ContactApp />,
-    icon: "✉",
-    startPosition: "right",
-    desktopLabel: apps.contact.desktopLabel,
+    startPlace: { from: "right", distance: 40 },
   },
 };

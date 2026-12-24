@@ -1,0 +1,42 @@
+.startArea {
+  position: relative;
+}
+
+.startButton {
+  height: 44px;
+  min-width: 130px;
+  padding: 4px 14px;
+  gap: 8px;
+  font-size: 17px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.startMenu {
+  position: absolute;
+  left: -4px;
+  bottom: calc(100% + 4px);
+  min-width: 240px;
+  padding: 6px;
+  z-index: 9999;
+}
+
+.startMenuItem {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  gap: 12px;
+}

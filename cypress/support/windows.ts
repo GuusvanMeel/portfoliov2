@@ -1,0 +1,109 @@
+// Finding, opening and dragging windows on the desktop.
+
+export type Point = { x: number; y: number };
+
+export const windowOfType = (type: string) =>
+  cy.get(`[data-cy="window"][data-window-type="${type}"]`);
+
+export const taskbarEntryFor = (windowId: string) =>
+  cy.get(`[data-cy="taskbar-entry"][data-window-id="${windowId}"]`);
+
+/** The z-index lives on the drag wrapper around the window frame. */
+export const zIndexOf = ($window: JQuery<HTMLElement>) =>
+  Number($window.closest('[style*="z-index"]').css("z-index"));
+
+export const startButton = () => cy.get('[data-cy="start-button"]');
+
+export const menuItem = (name: string) =>
+  cy.get(`[data-cy="start-menu"] [data-cy="start-menu-item"][data-app="${name}"]`);
+
+/** Opens an app, or brings it to the front, through the start menu. */
+export const openApp = (app: string) => {
+  startButton().click();
+  menuItem(app).click();
+};
+
+export const chooseTheme = (theme: string) => {
+  windowOfType("theme-switcher").find(`[data-theme-option="${theme}"]`).click();
+  cy.get('[data-cy="desktop"]').should("have.attr", "data-theme", theme);
+};
+
+/** The container of a window: what react-rnd positions. */
+export const containerOf = (type: string) =>
+  windowOfType(type).closest('[data-cy="draggable-window"]');
+
+export const rectOf = ($element: JQuery<HTMLElement>) => $element[0].getBoundingClientRect();
+
+/** Middle of the part of the title bar that is on screen and left of the buttons. */
+export function grabPoint($window: JQuery<HTMLElement>): Point {
+  const bar = $window.find(".window-title-bar")[0].getBoundingClientRect();
+  const button = $window.find(".window-title-bar button")[0].getBoundingClientRect();
+  const screenWidth = $window[0].ownerDocument.documentElement.clientWidth;
+
+  return {
+    x: (Math.max(bar.left, 0) + Math.min(button.left, screenWidth)) / 2,
+    y: bar.top + bar.height / 2,
+  };
+}
+
+/**
+ * Sends a pointer event. A press goes to whatever is on top at that point, like a real one, so a
+ * covered title bar is noticed. Waits until the page is drawn again: otherwise the next check or
+ * press could still see the page from before this event.
+ */
+function sendPointer(type: string, { x, y }: Point, buttons = 1) {
+  cy.window({ log: false }).then((win) => {
+    const target = type === "pointerdown" ? win.document.elementFromPoint(x, y) : win;
+    expect(target, `target of ${type} at ${x}, ${y}`).not.to.equal(null);
+
+    target!.dispatchEvent(
+      new (win as unknown as typeof globalThis).PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 1,
+        pointerType: "mouse",
+        isPrimary: true,
+        button: 0,
+        buttons,
+        clientX: x,
+        clientY: y,
+      }),
+    );
+
+    return new Cypress.Promise<void>((resolve) => {
+      win.requestAnimationFrame(() => win.requestAnimationFrame(() => resolve()));
+    });
+  });
+}
+
+export const startDrag = (at: Point) => sendPointer("pointerdown", at);
+export const moveDrag = (to: Point) => sendPointer("pointermove", to);
+export const endDrag = (at: Point) => sendPointer("pointerup", at, 0);
+
+/** Drags a window by its title bar over a distance and yields where the pointer ended. */
+export function dragWindow(type: string, deltaX: number, deltaY: number, { release = true } = {}) {
+  windowOfType(type).then(($window) => {
+    const from = grabPoint($window);
+    const to = { x: from.x + deltaX, y: from.y + deltaY };
+
+    startDrag(from);
+    moveDrag({ x: from.x + deltaX / 2, y: from.y + deltaY / 2 });
+    moveDrag(to);
+    if (release) endDrag(to);
+  });
+}
+
+/**
+ * Visible part of a window's area, calculated from the page only. The application's own limit
+ * calculation is not used, so a mistake in it cannot hide here.
+ */
+export function visibleShare($container: JQuery<HTMLElement>) {
+  const area = $container[0].ownerDocument
+    .querySelector('[data-cy="window-layer"]')!
+    .getBoundingClientRect();
+  const rect = rectOf($container);
+  const width = Math.min(rect.right, area.right) - Math.max(rect.left, area.left);
+  const height = Math.min(rect.bottom, area.bottom) - Math.max(rect.top, area.top);
+
+  return (Math.max(width, 0) * Math.max(height, 0)) / (rect.width * rect.height);
+}
