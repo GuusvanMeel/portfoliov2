@@ -27,7 +27,7 @@ Recorded 2026-11-25 on branch `001-foundation-refactor` before any refactoring (
 | `npm run build` | pass |
 | `authorization.cy.ts` — redirect to login | pass |
 | `authorization.cy.ts` — fails to log in (wrong password) | pass |
-| `authorization.cy.ts` — logs in | **fail locally**: `cypress.env.json` contains placeholder credentials (`test@test.com`) → "Invalid email or password". Runs in CI with the real secrets. |
+| `authorization.cy.ts` — logs in | **fail locally**: `cypress.env.json` contains placeholder credentials → "Invalid email or password". Runs in CI with the real secrets. |
 | `Admin.cy.ts` (create, edit, delete) | **fail locally**, same cause (cannot log in). Runs in CI. |
 
 Admin and login flows are therefore verified through the CI run of PR 1, not locally.
