@@ -13,7 +13,7 @@ const option =
 const field = "border border-[#7f9db9] bg-white text-black";
 
 export const winXp: ThemeDefinition = {
-  system: { name: "Windows XP" },
+  system: { name: "Windows XP", family: "windows", year: 2001 },
   metrics: {
     "--taskbar-height": "40px",
     "--taskbar-padding": "0",

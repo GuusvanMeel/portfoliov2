@@ -15,7 +15,7 @@ const glassButton =
 const field = "border border-t-[#abadb3] border-x-[#dbdfe6] border-b-[#e3e9ef] bg-white text-black";
 
 export const win7: ThemeDefinition = {
-  system: { name: "Windows 7" },
+  system: { name: "Windows 7", family: "windows", year: 2009 },
   metrics: {
     "--taskbar-height": "40px",
     "--taskbar-padding": "0 0 0 6px",

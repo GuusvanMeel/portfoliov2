@@ -20,7 +20,7 @@ const dottedFocus =
 const etchedLine = "h-[2px] border-t border-t-[#808080] border-b border-b-[#ffffff]";
 
 export const win98: ThemeDefinition = {
-  system: { name: "Windows 98" },
+  system: { name: "Windows 98", family: "windows", year: 1998 },
   metrics: {
     "--taskbar-height": "40px",
     "--taskbar-padding": "5px 3px 3px",

@@ -55,6 +55,12 @@ export const messages = {
     themeSwitcher: {
       title: "Switch the theme!",
       currentTheme: "Current theme:",
+      families: {
+        windows: "Windows",
+        macintosh: "Macintosh",
+        linux: "Linux",
+        other: "Other systems",
+      },
     },
     about: {
       title: "About Me",

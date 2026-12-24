@@ -13,7 +13,7 @@ const pinstripes = "bg-[repeating-linear-gradient(180deg,#ffffff_0_2px,#f1f1f1_2
 const field = "border border-[#a8a8a8] border-t-[#7d7d7d] bg-white text-black";
 
 export const macOsX: ThemeDefinition = {
-  system: { name: "Mac OS X" },
+  system: { name: "Mac OS X", family: "macintosh", year: 2002 },
   metrics: {
     "--taskbar-height": "36px",
     "--taskbar-padding": "0 8px",

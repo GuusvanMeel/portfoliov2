@@ -1,7 +1,7 @@
 import { pixelGlyph } from "@/features/theme/pixelGlyph";
 import type { ThemeDefinition } from "@/features/theme/types";
 
-// Reference sheet: docs/style-core.md, "Classic Mac OS".
+// Reference sheet: docs/style-core.md, "Mac OS 8".
 
 const button =
   "rounded-[4px] border border-black bg-[#dddddd] text-black shadow-[inset_-1px_-1px_#777777,inset_-2px_-2px_#aaaaaa,inset_1px_1px_#dddddd,inset_2px_2px_#ffffff] enabled:active:bg-[#666666] enabled:active:text-white enabled:active:shadow-[inset_-1px_-1px_#888888,inset_-2px_-2px_#777777,inset_1px_1px_#444444,inset_2px_2px_#555555] focus-visible:outline-2 focus-visible:outline-[#333399] focus-visible:outline-offset-1 disabled:text-[#5c5c5c]";
@@ -11,7 +11,7 @@ const pressedBox = "active:from-[#555555] active:to-[#aaaaaa]";
 const inset = "shadow-[-1px_-1px_#999999,1px_1px_#ffffff]";
 
 export const classicMac: ThemeDefinition = {
-  system: { name: "Mac OS 8" },
+  system: { name: "Mac OS 8", family: "macintosh", year: 1997 },
   metrics: {
     "--taskbar-height": "36px",
     "--taskbar-padding": "0 8px",

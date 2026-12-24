@@ -30,7 +30,7 @@ export function getStartPosition(place: StartPlace, width: number, area: WorkAre
   const x =
     place.from === "right"
       ? Math.max(0, area.width - width - place.distance)
-      : area.width * place.share;
+      : Math.round(area.width * place.share); // on whole pixels, so the window stays sharp
 
   return { x, y: startTop };
 }

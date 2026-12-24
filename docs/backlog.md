@@ -28,6 +28,10 @@ Spec 007 (style core) is built on the branch `007-style-core`: `docs/style-core.
 theme, and the three themes follow their originals more closely. It does the active and inactive title bars
 of #11; see `specs/007-style-core/`. The numbers in the list below were given before this spec.
 
+Spec 009 (more styles) is built on the branch `009-more-os-styles`: 27 more real systems, from Windows 1.0 to
+ChromeOS, and a theme switcher with groups and years. It does the Windows versions of #11 and takes over item 10
+below; Netscape was a browser and is left out. See `specs/009-more-os-styles/`.
+
 ## Recommended spec order
 
 1. ~~**003 Theme and preferences in cookies** — #20, #22.~~ Done in spec 003; later specs that add
@@ -43,7 +47,7 @@ of #11; see `specs/007-style-core/`. The numbers in the list below were given be
 7. **008 Mobile OS** — #30. Reuses the chrome-free apps from spec 001.
 8. **009 Window chrome** — #11 (active/inactive title bars, maximize), #32. Depends on 002.
 9. **010 Drag library experiment** — #21 (its own spec, constitution XI). Before or with 009.
-10. **011 More themes** — #11 (Vista, 7, Netscape). Depends on 009 for button variants.
+10. ~~**011 More themes** — #11 (Vista, 7, Netscape).~~ Built in spec 009, without Netscape.
 11. **012 Boot screen** — #19.
 12. **013 Project versions** — #15 (v1/v2 windows).
 13. **014 Space marine pinball** — #12.

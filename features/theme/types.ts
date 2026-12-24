@@ -55,11 +55,19 @@ export type MetricName =
   | "--button-min-width"
   | "--field-height";
 
+/** The groups of the theme switcher, in the order in which it shows them. */
+export const themeFamilies = ["windows", "macintosh", "linux", "other"] as const;
+
+export type ThemeFamily = (typeof themeFamilies)[number];
+
 /** Everything that differs between themes. Texts are Tailwind classes unless described otherwise. */
 export type ThemeDefinition = {
   system: {
     /** The full name of the system, as visitors see it. */
     name: string;
+    family: ThemeFamily;
+    /** The year in which this version came out. */
+    year: number;
   };
   metrics: Record<MetricName, string>;
   desktop: {

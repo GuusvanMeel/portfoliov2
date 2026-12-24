@@ -1,8 +1,14 @@
 # GuusOS
 
 The developer portfolio of Guus van Meel, built as a retro desktop operating system. Visitors switch
-between Windows 98, Windows XP, Windows 7, classic Mac OS and Mac OS X; projects appear as `.exe` icons on
-the desktop and open in draggable windows. A protected admin area manages the projects.
+between 32 styles, each after a real operating system; projects appear as `.exe` icons on the desktop and open
+in draggable windows. A protected admin area manages the projects.
+
+- **Windows**: 1.0, 3.1, 95, 98, 2000, XP, Vista, 7, 8, 10 and 11
+- **Macintosh**: System 1, Mac OS 8, Mac OS X, Mac OS X Leopard, OS X Yosemite and macOS Big Sur
+- **Linux**: Ubuntu 8.04, Ubuntu 24.04, Fedora 40, Kubuntu 24.04 and Linux Mint 22
+- **Other systems**: Amiga Workbench, Atari TOS, GEOS, RISC OS, IRIX, NeXTSTEP, OS/2 Warp, BeOS, Solaris with CDE
+  and ChromeOS
 
 Live: <https://portfoliov2-brown-theta.vercel.app>
 
@@ -145,7 +151,9 @@ The schedule only runs from the `master` branch.
 ## Credits
 
 The start logos of Windows 98, Windows XP and Mac OS 8 are the originals and belong to their owners. All other
-icons, the scrollbar arrows and all symbols on buttons were drawn for this project.
+icons, the scrollbar arrows and all symbols on buttons were drawn for this project. So were the wallpapers, except
+that of Windows XP. Start marks that look like the mark of a system were drawn again to recall it. The names and marks
+of the systems are trademarks of their owners, who have nothing to do with this site.
 
 - Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>
 - Classic Mac OS: © Apple, from
