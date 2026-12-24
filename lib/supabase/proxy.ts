@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const protectedRoutes = ["/admin"];
 
 function isProtectedRoute(pathname: string) {
-  return protectedRoutes.some((route) => pathname.startsWith(route));
+  return protectedRoutes.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 }
 
 export async function updateSession(request: NextRequest) {

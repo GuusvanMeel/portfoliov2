@@ -261,6 +261,8 @@ jobs:
           echo "- Project versions: choosing with mouse and keyboard, layouts without scrolling, tabs in every style, ten long names, two windows" >> $GITHUB_STEP_SUMMARY
           echo "- Versions in the admin panel: add, copy, rename, move, remove, mistakes, failed save, unsaved changes" >> $GITHUB_STEP_SUMMARY
           echo "- Start menu: open, bring forward and restore apps, keyboard, startup windows, icons per theme, saved debug theme" >> $GITHUB_STEP_SUMMARY
+          echo "- Search engines: readable project text, tags and preview picture, list of pages, private pages, visitor counter" >> $GITHUB_STEP_SUMMARY
+          echo "- Address that does not exist: error window in every style, button to the desktop" >> $GITHUB_STEP_SUMMARY
           echo "- Contact form: send succeeds, send fails (requests intercepted)" >> $GITHUB_STEP_SUMMARY
           echo "- Sign in, sign out, failed sign-in, non-admin refused" >> $GITHUB_STEP_SUMMARY
           echo "- Admin: create, edit, toggle visibility, delete, choose a layout, manage pictures (mouse and keyboard), wrong addresses, closing a changed form" >> $GITHUB_STEP_SUMMARY

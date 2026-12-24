@@ -14,6 +14,8 @@ export default defineConfig({
       "@": path.resolve(__dirname, "."),
     },
   },
+  // Found halfway through a run, it would make the browser load everything again and tests fail.
+  optimizeDeps: { include: ["next/navigation"] },
   test: {
     coverage: {
       provider: "v8",

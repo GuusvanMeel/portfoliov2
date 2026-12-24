@@ -15,6 +15,9 @@ import { isCurrentUserAdmin } from "@/features/auth/requireAdmin";
 const text = messages.admin.header;
 
 export const metadata: Metadata = {
+  title: text.title,
+  description: messages.admin.pageDescription,
+  alternates: { canonical: "/admin" },
   robots: {
     index: false,
     follow: false,
