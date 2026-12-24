@@ -57,6 +57,10 @@ export type MetricName =
 
 /** Everything that differs between themes. Texts are Tailwind classes unless described otherwise. */
 export type ThemeDefinition = {
+  system: {
+    /** The full name of the system, as visitors see it. */
+    name: string;
+  };
   metrics: Record<MetricName, string>;
   desktop: {
     background: string;
@@ -95,6 +99,11 @@ export type ThemeDefinition = {
     scrollbar: string;
   };
   glyphs: Record<GlyphName, Glyph>;
+  /** The choices in the theme switcher: a tile with the logo and the name of a system. */
+  themeSwitcher: {
+    option: string;
+    optionActive: string;
+  };
   project: {
     title: string;
     label: string;

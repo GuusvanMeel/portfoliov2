@@ -1,4 +1,15 @@
+import type { ThemeName } from "../../features/theme/themeNames";
+
 // Finding, opening and dragging windows on the desktop.
+
+/** What visitors read, not taken from the definitions. */
+export const fullNames: Record<ThemeName, string> = {
+  Win98: "Windows 98",
+  WinXP: "Windows XP",
+  Win7: "Windows 7",
+  classicMac: "Mac OS 8",
+  macOSX: "Mac OS X",
+};
 
 export type Point = { x: number; y: number };
 

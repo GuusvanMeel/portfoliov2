@@ -61,3 +61,25 @@ and a scrollbar, at 1280 × 800 in Chromium.
   sheets of `docs/style-core.md`.
 - Not tried: Firefox and Safari (their scrollbars use the fallback), and a screen reader.
 - Names under desktop icons in Windows XP lie on a photo. They rely on their dark shadow; no test measures them.
+
+## After the first review
+
+Changed: a larger bar in four styles, a theme switcher with logos and full names, and 12 app icons drawn again.
+
+| Check                                      | Result                                              |
+| ------------------------------------------ | --------------------------------------------------- |
+| Types, ESLint, Prettier, production build  | pass                                                |
+| Vitest, complete                           | 419 of 419 pass                                     |
+| Cypress, complete                          | 91 of 93 pass; both failures fixed                  |
+| Cypress, the two files with a failure again | 33 of 33 pass (`startMenu.cy.ts`, `desktop.cy.ts`) |
+
+The two failures: the switcher was 2 px too low in Windows 7 (its height is now 258 px), and a test in
+`desktop.cy.ts` still expected the technical name in the bar. The complete suite did not run again after these.
+
+| Test                                               | Broken on purpose                      | Failure                       |
+| -------------------------------------------------- | -------------------------------------- | ----------------------------- |
+| Start menu: offers every theme                     | Mac OS X with its technical name       | the list of names differs     |
+| Start menu: logo and full name of every theme      | Mac OS 8 with the logo of Mac OS X     | 4 logos instead of 5          |
+| Start menu: space between the tiles                | no space                               | 0 instead of at least 8       |
+| Styles: bar that is large enough                   | Mac OS X with a bar of 24 px           | 24 instead of at least 36     |
+| Desktop: applies every theme to the bar            | not on purpose: the old name in the test | the bar has another name    |

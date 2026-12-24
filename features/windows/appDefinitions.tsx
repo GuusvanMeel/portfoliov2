@@ -26,8 +26,8 @@ export const menuApps: readonly MenuApp[] = ["theme-switcher", "about", "contact
 export const appDefinitions: Record<AppType, AppDefinition> = {
   "theme-switcher": {
     title: apps.themeSwitcher.title,
-    width: 150,
-    height: 150,
+    width: 312,
+    height: 258,
     render: () => <ThemeSwitcher />,
     startPlace: { from: "left", share: 0.2 },
   },

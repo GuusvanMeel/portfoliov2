@@ -8,24 +8,26 @@ const gel =
   "rounded-full border shadow-[inset_0_1px_2px_#ffffff,0_1px_2px_#00000040] text-black enabled:active:brightness-85 disabled:text-[#606060]";
 const button = `${gel} ${focus} border-[#8a8a8a] bg-[linear-gradient(180deg,#ffffff,#f0f0f0_45%,#dcdcdc_50%,#ffffff)]`;
 const light = "rounded-full border text-[#3d0000] [&>svg]:opacity-0 [&>svg]:hover:opacity-100";
+const option = `rounded-[8px] border text-black shadow-[0_1px_2px_#00000040] ${focus}`;
 const pinstripes = "bg-[repeating-linear-gradient(180deg,#ffffff_0_2px,#f1f1f1_2px_4px)]";
 const field = "border border-[#a8a8a8] border-t-[#7d7d7d] bg-white text-black";
 
 export const macOsX: ThemeDefinition = {
+  system: { name: "Mac OS X" },
   metrics: {
-    "--taskbar-height": "24px",
+    "--taskbar-height": "36px",
     "--taskbar-padding": "0 8px",
-    "--taskbar-gap": "2px",
-    "--taskbar-entry-height": "23px",
-    "--taskbar-entry-width": "170px",
-    "--taskbar-icon-size": "16px",
-    "--start-button-height": "23px",
-    "--start-button-padding": "0 10px 0 6px",
-    "--start-icon-size": "18px",
-    "--start-menu-width": "210px",
+    "--taskbar-gap": "4px",
+    "--taskbar-entry-height": "35px",
+    "--taskbar-entry-width": "210px",
+    "--taskbar-icon-size": "22px",
+    "--start-button-height": "35px",
+    "--start-button-padding": "0 14px 0 10px",
+    "--start-icon-size": "24px",
+    "--start-menu-width": "230px",
     "--start-menu-padding": "4px 0",
-    "--start-menu-item-padding": "3px 14px",
-    "--start-menu-icon-size": "20px",
+    "--start-menu-item-padding": "5px 14px",
+    "--start-menu-icon-size": "24px",
     "--window-padding": "0",
     "--window-content-margin": "0",
     "--window-content-padding": "14px",
@@ -98,6 +100,10 @@ export const macOsX: ThemeDefinition = {
     play: { width: 9, height: 10, path: "M0 0l9 5-9 5z" },
     stop: { width: 9, height: 9, path: "M0 0h9v9H0z" },
   },
+  themeSwitcher: {
+    option: `${option} border-[#a8a8a8] bg-[linear-gradient(180deg,#ffffff,#f0f0f0_45%,#e4e4e4_50%,#ffffff)] hover:border-[#5a9ae0]`,
+    optionActive: `${option} border-[#2d5f9e] bg-[linear-gradient(180deg,#d9ebfc,#9fcbf5_45%,#69aef0_50%,#b5e4ff)]`,
+  },
   project: {
     title: "text-[19px] font-bold",
     label: "font-bold",
@@ -111,10 +117,9 @@ export const macOsX: ThemeDefinition = {
   },
   taskbar: {
     edge: "top",
-    bar: `${pinstripes} text-black shadow-[0_1px_0_#00000066,0_2px_5px_#00000055]`,
-    startButton:
-      "text-[13px] font-bold text-black focus-visible:outline-2 focus-visible:outline-[#5a9ae0]",
-    startButtonOpen: "bg-[#2f69c6] text-[13px] font-bold text-white",
+    bar: `${pinstripes} text-[15px] text-black shadow-[0_1px_0_#00000066,0_2px_5px_#00000055]`,
+    startButton: "font-bold text-black focus-visible:outline-2 focus-visible:outline-[#5a9ae0]",
+    startButtonOpen: "bg-[#2f69c6] font-bold text-white",
     startLabel: "",
     separator: "hidden",
     windowButton: "text-black hover:bg-[#dfe9f6]",
@@ -123,7 +128,7 @@ export const macOsX: ThemeDefinition = {
     tray: "text-black",
   },
   startMenu: {
-    panel: `${pinstripes} rounded-b-[6px] text-[13px] text-black shadow-[0_0_0_1px_#00000033,0_6px_14px_#00000070]`,
+    panel: `${pinstripes} rounded-b-[6px] text-black shadow-[0_0_0_1px_#00000033,0_6px_14px_#00000070]`,
     bannerSide: "none",
     banner: "",
     list: "",

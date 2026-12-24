@@ -7,6 +7,7 @@ const focus =
 const buttonShape =
   "rounded-[3px] border bg-[linear-gradient(180deg,#f2f2f2_45%,#ebebeb_45%,#cfcfcf)] text-black shadow-[inset_0_0_0_1px_#ffffffcc] enabled:hover:border-[#3c7fb1] enabled:hover:bg-[linear-gradient(180deg,#eaf6fd_45%,#bee6fd_45%,#a7d9f5)] enabled:active:border-[#2c628b] enabled:active:bg-[linear-gradient(180deg,#e5f4fc,#c4e5f6_30%,#98d1ef_50%,#68b3db)] enabled:active:shadow-[inset_0_1px_3px_#00000055] disabled:text-[#606060]";
 const button = `${buttonShape} ${focus} border-[#8e8f8f]`;
+const option = `rounded-[3px] border text-black shadow-[inset_0_0_0_1px_#ffffffcc] ${focus}`;
 const titleButton =
   "self-start border border-t-0 border-[#33475c] text-white shadow-[inset_0_0_0_1px_#ffffff88] [&>svg]:drop-shadow-[0_0_1px_#1c2b3a] focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-white focus-visible:outline-offset-[-3px]";
 const glassButton =
@@ -14,6 +15,7 @@ const glassButton =
 const field = "border border-t-[#abadb3] border-x-[#dbdfe6] border-b-[#e3e9ef] bg-white text-black";
 
 export const win7: ThemeDefinition = {
+  system: { name: "Windows 7" },
   metrics: {
     "--taskbar-height": "40px",
     "--taskbar-padding": "0 0 0 6px",
@@ -98,6 +100,10 @@ export const win7: ThemeDefinition = {
     next: { width: 6, height: 10, path: "M0 0l6 5-6 5z" },
     play: { width: 9, height: 10, path: "M0 0l9 5-9 5z" },
     stop: { width: 9, height: 9, path: "M0 0h9v9H0z" },
+  },
+  themeSwitcher: {
+    option: `${option} border-[#d5dfe8] bg-[#ffffff] hover:border-[#b8d6fb] hover:bg-[linear-gradient(180deg,#fafbfd,#ebf3fd)]`,
+    optionActive: `${option} border-[#7da2ce] bg-[linear-gradient(180deg,#dcebfc,#c1dbfc)]`,
   },
   project: {
     title: "text-[20px] text-[#003399]",

@@ -107,6 +107,25 @@ describe("Styles", () => {
     logFlowMetric("Styles: arrangement", start);
   });
 
+  it("has a bar that is large enough to use in every style", () => {
+    const start = performance.now();
+
+    themeNames.forEach((theme) => {
+      chooseTheme(theme);
+      cy.get('[data-cy="taskbar"]').should(($bar) =>
+        expect(rectOf($bar).height, `${theme} bar`).to.be.at.least(36),
+      );
+      cy.get('[data-cy="start-button"], [data-cy="taskbar-entry"]').should(($parts) => {
+        expect($parts.length, "parts").to.eq(3);
+        for (const part of $parts) {
+          const { height } = part.getBoundingClientRect();
+          expect(height, `${theme} ${part.dataset.cy}`).to.be.at.least(32);
+        }
+      });
+    });
+    logFlowMetric("Styles: size of the bar", start);
+  });
+
   it("draws every symbol inside its button and offers no maximize button", () => {
     const start = performance.now();
 

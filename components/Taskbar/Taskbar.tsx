@@ -33,7 +33,7 @@ export default function Taskbar({
   onCloseWindow,
   onOpenApp,
 }: Readonly<TaskbarProps>) {
-  const { name, definition } = useThemeDefinition();
+  const { definition } = useThemeDefinition();
 
   return (
     <footer
@@ -84,8 +84,8 @@ export default function Taskbar({
         ))}
       </div>
 
-      <div className={`${styles.tray} ${definition.taskbar.tray}`}>
-        <span>{name}</span>
+      <div data-cy="tray" className={`${styles.tray} ${definition.taskbar.tray}`}>
+        <span>{definition.system.name}</span>
       </div>
     </footer>
   );

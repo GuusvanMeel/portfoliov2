@@ -144,8 +144,8 @@ The schedule only runs from the `master` branch.
 
 ## Credits
 
-Most icons are the originals of each operating system and belong to their owners. The program icons
-(`Project.png`), all icons of Windows 7 and Mac OS X, the scrollbar arrows and all symbols on buttons were drawn for this project.
+The start logos of Windows 98, Windows XP and Mac OS 8 are the originals and belong to their owners. All other
+icons, the scrollbar arrows and all symbols on buttons were drawn for this project.
 
 - Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>
 - Classic Mac OS: © Apple, from

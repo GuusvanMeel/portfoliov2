@@ -4,6 +4,7 @@ import {
   chooseTheme,
   containerOf,
   dragWindow,
+  fullNames,
   menuItem,
   openApp,
   rectOf,
@@ -306,13 +307,15 @@ describe("Start menu", () => {
       windowOfType("theme-switcher")
         .find('[data-cy="theme-option"]')
         .then(($options) => {
-          expect([...$options].map((option) => option.textContent)).to.deep.eq([...themeNames]);
+          expect([...$options].map((option) => option.textContent)).to.deep.eq(
+            themeNames.map((theme) => fullNames[theme]),
+          );
         });
 
       themeNames.forEach((theme) => {
         chooseTheme(theme);
         windowOfType("theme-switcher")
-          .should("contain.text", `Current theme: ${theme}`)
+          .should("contain.text", `Current theme: ${fullNames[theme]}`)
           .find(".window-title-bar + div")
           .should(([content]) => {
             expect(content.scrollHeight, `${theme} height`).to.be.at.most(content.clientHeight);
@@ -320,6 +323,47 @@ describe("Start menu", () => {
           });
       });
       logFlowMetric("Desktop: every theme", start);
+    });
+
+    it("shows the logo and the full name of every theme and marks the chosen one", () => {
+      const start = performance.now();
+
+      themeNames.forEach((theme) => {
+        chooseTheme(theme);
+        cy.get('[data-cy="tray"]').should("have.text", fullNames[theme]);
+        cy.get('[data-cy="theme-option"][aria-pressed="true"]')
+          .should("have.length", 1)
+          .and("have.attr", "data-theme-option", theme);
+
+        cy.get<HTMLImageElement>('[data-cy="theme-option"] [data-cy="theme-logo"]').should(
+          ($logos) => {
+            const logos = [...$logos];
+            expect(new Set(logos.map((logo) => logo.src)).size, "logos").to.eq(themeNames.length);
+            for (const logo of logos) expect(logo.naturalWidth, logo.src).to.be.greaterThan(0);
+          },
+        );
+      });
+      logFlowMetric("Desktop: logos of every theme", start);
+    });
+
+    it("keeps space between the tiles of the themes", () => {
+      const start = performance.now();
+      const smallestGap = 8;
+
+      themeNames.forEach((theme) => {
+        chooseTheme(theme);
+        cy.get('[data-cy="theme-option"]').should(($options) => {
+          const tiles = [...$options].map((option) => option.getBoundingClientRect());
+          tiles.forEach((one, index) => {
+            for (const two of tiles.slice(index + 1)) {
+              const across = Math.max(two.left - one.right, one.left - two.right);
+              const down = Math.max(two.top - one.bottom, one.top - two.bottom);
+              expect(Math.max(across, down), `${theme} gap`).to.be.at.least(smallestGap);
+            }
+          });
+        });
+      });
+      logFlowMetric("Desktop: tiles of every theme", start);
     });
 
     it("opens the theme switcher again after a reload and after closing it", () => {
@@ -349,7 +393,7 @@ describe("Start menu", () => {
           },
         });
 
-        windowOfType("theme-switcher").should("contain.text", "Current theme: WinXP");
+        windowOfType("theme-switcher").should("contain.text", "Current theme: Windows XP");
         cy.get('[data-cy="desktop"]').should("have.attr", "data-theme", "WinXP");
         cy.get("@consoleError").should("not.have.been.called");
 

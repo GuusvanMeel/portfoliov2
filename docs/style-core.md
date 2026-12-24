@@ -20,16 +20,27 @@ this before you change a style or add one.
    depend on their order. Leave the property out of a shared constant instead.
 5. Write class names in full. Tailwind reads the source text, so `` `bg-[${color}]` `` gives no style. A
    constant that holds complete class names is fine.
-6. Text has a contrast of at least 4.5:1 with everything behind it, also in an inactive window.
+6. Text has a contrast of at least 4.5:1 with everything behind it, also in an inactive window. When an
+   original colour is too hard to read, readable wins. One exception: the icon names of Windows XP only have
+   a shadow, as in the original.
 7. Everything you can click shows that it has the keyboard focus (`focus-visible:`). Without a class of
    your own the browser draws its default outline.
 8. Only use material that was drawn for this project or whose licence allows it, and add it to the credits
-   in `README.md`.
+   in `README.md`. Exceptions for now: the start logos of Windows 98, Windows XP and Mac OS 8, and the
+   wallpaper of Windows XP.
+9. Windows and what is in them have the sizes of the original. The bar does not: it is at least 36 px high,
+   because the original bars are too small on a present screen.
 
 ## Parts
 
 The parts hold Tailwind classes unless the description says otherwise. An empty text is allowed when the
 original has nothing there; use `hidden` to leave a part out completely.
+
+### System
+
+| Part          | What it is                                                                        | States |
+| ------------- | --------------------------------------------------------------------------------- | ------ |
+| `system.name` | Not a class: the full name, as visitors see it in the theme switcher and the tray | –      |
 
 ### Desktop
 
@@ -59,7 +70,7 @@ original has nothing there; use `hidden` to leave a part out completely.
 
 | Part                            | What it is                                                                                       | States                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------ |
-| `controls.button`               | A normal button: the theme switcher and the picture controls                                     | hover, active, focus, disabled |
+| `controls.button`               | A normal button, such as the picture controls                                                    | hover, active, focus, disabled |
 | `controls.defaultButton`        | The button that Enter presses (Send). Most systems give it an extra edge                         | hover, active, focus, disabled |
 | `controls.windowButton`         | The minimize button in a title bar                                                               | hover, active, focus           |
 | `controls.maximizeButton`       | The maximize button. Windows have a fixed size, so draw it as not available, or `hidden`         | only disabled                  |
@@ -99,6 +110,16 @@ window and the tray.
 | `startMenu.item`       | An item: icon and text. Hover and focus look the same in the originals                      | hover, focus |
 | `startMenu.separator`  | An empty element before the last item. Give it a height                                     | –            |
 
+### Theme switcher
+
+A tile for every style, with its start logo above its full name. The logos come from `icons.files`, so a new
+style appears by itself.
+
+| Part                         | What it is                                                        | States               |
+| ---------------------------- | ----------------------------------------------------------------- | -------------------- |
+| `themeSwitcher.option`       | A tile                                                            | hover, active, focus |
+| `themeSwitcher.optionActive` | The tile of the style that is on. Replaces `themeSwitcher.option` | chosen, focus        |
+
 ### Project window
 
 | Part                  | What it is                                                                                | States               |
@@ -137,7 +158,7 @@ background, and is different from the others. Files that are drawn with sharp pi
 
 | Part                         | File                | Where                                                              |
 | ---------------------------- | ------------------- | ------------------------------------------------------------------ |
-| `icons.files.start-button`   | `TaskbarLogo.png`   | Start button                                                       |
+| `icons.files.start-button`   | `TaskbarLogo.png`   | Start button, and the tile of the style in the theme switcher      |
 | `icons.files.theme-switcher` | `ThemeSwitcher.png` | Menu, title bar and window entry of the theme switcher             |
 | `icons.files.about`          | `About.png`         | Menu, title bar and window entry of About me                       |
 | `icons.files.contact`        | `Contact.png`       | Menu, title bar and window entry of Contact                        |
@@ -149,36 +170,36 @@ background, and is different from the others. Files that are drawn with sharp pi
 
 Sizes as CSS values. They are CSS variables on the desktop, so every component can read them.
 
-| Part                                | What it sets                                                                        |
-| ----------------------------------- | ----------------------------------------------------------------------------------- |
-| `metrics.--taskbar-height`          | Height of the bar. Windows and icons get the rest                                   |
-| `metrics.--taskbar-padding`         | Space inside the bar                                                                |
-| `metrics.--taskbar-gap`             | Space between the parts of the bar                                                  |
-| `metrics.--taskbar-entry-height`    | Height of a window entry. Keep at least 22 px, better 24 px, so it is easy to click |
-| `metrics.--taskbar-entry-width`     | Largest width of a window entry; with many windows they become narrower             |
-| `metrics.--taskbar-icon-size`       | Icon in a window entry                                                              |
-| `metrics.--start-button-height`     | Height of the start button                                                          |
-| `metrics.--start-button-padding`    | Space inside the start button                                                       |
-| `metrics.--start-icon-size`         | Icon on the start button                                                            |
-| `metrics.--start-menu-width`        | Width of the menu                                                                   |
-| `metrics.--start-menu-padding`      | Space between the edge of the menu and its content                                  |
-| `metrics.--start-menu-item-padding` | Space inside a menu item                                                            |
-| `metrics.--start-menu-icon-size`    | Icon of a menu item. 32 px shows the icons at their real size                       |
-| `metrics.--window-padding`          | Thickness of the window frame                                                       |
-| `metrics.--window-content-margin`   | Space around the content area, for example under the title bar                      |
-| `metrics.--window-content-padding`  | Space inside the content area                                                       |
-| `metrics.--title-bar-height`        | Height of the title bar                                                             |
-| `metrics.--title-bar-margin`        | Negative at the sides when the title bar covers the frame                           |
-| `metrics.--title-bar-padding`       | Space inside the title bar                                                          |
-| `metrics.--title-bar-gap`           | Space between the icon, the title and the buttons                                   |
-| `metrics.--title-margin`            | `0 auto 0 0` puts the title on the left, `0 auto` in the middle                     |
-| `metrics.--title-icon-size`         | Icon in the title bar                                                               |
-| `metrics.--title-button-width`      | Width of the title bar buttons                                                      |
-| `metrics.--title-button-height`     | Height of the title bar buttons                                                     |
-| `metrics.--desktop-icon-size`       | Picture of a desktop icon                                                           |
-| `metrics.--button-height`           | Smallest height of a normal button                                                  |
-| `metrics.--button-min-width`        | Smallest width of a normal button                                                   |
-| `metrics.--field-height`            | Height of a text field with one line                                                |
+| Part                                | What it sets                                                            |
+| ----------------------------------- | ----------------------------------------------------------------------- |
+| `metrics.--taskbar-height`          | Height of the bar, at least 36 px. Windows and icons get the rest       |
+| `metrics.--taskbar-padding`         | Space inside the bar                                                    |
+| `metrics.--taskbar-gap`             | Space between the parts of the bar                                      |
+| `metrics.--taskbar-entry-height`    | Height of a window entry. At least 32 px, so it is easy to click        |
+| `metrics.--taskbar-entry-width`     | Largest width of a window entry; with many windows they become narrower |
+| `metrics.--taskbar-icon-size`       | Icon in a window entry                                                  |
+| `metrics.--start-button-height`     | Height of the start button                                              |
+| `metrics.--start-button-padding`    | Space inside the start button                                           |
+| `metrics.--start-icon-size`         | Icon on the start button                                                |
+| `metrics.--start-menu-width`        | Width of the menu                                                       |
+| `metrics.--start-menu-padding`      | Space between the edge of the menu and its content                      |
+| `metrics.--start-menu-item-padding` | Space inside a menu item                                                |
+| `metrics.--start-menu-icon-size`    | Icon of a menu item. 32 px shows the icons at their real size           |
+| `metrics.--window-padding`          | Thickness of the window frame                                           |
+| `metrics.--window-content-margin`   | Space around the content area, for example under the title bar          |
+| `metrics.--window-content-padding`  | Space inside the content area                                           |
+| `metrics.--title-bar-height`        | Height of the title bar                                                 |
+| `metrics.--title-bar-margin`        | Negative at the sides when the title bar covers the frame               |
+| `metrics.--title-bar-padding`       | Space inside the title bar                                              |
+| `metrics.--title-bar-gap`           | Space between the icon, the title and the buttons                       |
+| `metrics.--title-margin`            | `0 auto 0 0` puts the title on the left, `0 auto` in the middle         |
+| `metrics.--title-icon-size`         | Icon in the title bar                                                   |
+| `metrics.--title-button-width`      | Width of the title bar buttons                                          |
+| `metrics.--title-button-height`     | Height of the title bar buttons                                         |
+| `metrics.--desktop-icon-size`       | Picture of a desktop icon                                               |
+| `metrics.--button-height`           | Smallest height of a normal button                                      |
+| `metrics.--button-min-width`        | Smallest width of a normal button                                       |
+| `metrics.--field-height`            | Height of a text field with one line                                    |
 
 ## Adding a style
 
@@ -214,22 +235,24 @@ Sizes are the pixels of the original at 100%.
 - **Letter**: MS Sans Serif 11 px, as the lookalike font in `public/fonts/ms-sans-serif/`. It is only sharp
   at 11 px and 22 px; descriptions use Arial, like a document.
 - **Sources**: [98.css](https://github.com/jdan/98.css) for the bevels and sizes.
-- **Different on purpose**: the bar is 30 px instead of 28 so the entries are 24 px; inactive title bars are
-  darker for contrast; the menu shows no banner text of Microsoft.
+- **Different on purpose**: the bar is 40 px instead of 28, with letters of 14 px; inactive title bars are
+  darker for contrast; the menu shows no banner text of Microsoft; all icons except the start logo were drawn
+  for this project.
 
 ### Windows XP
 
 - **Version**: Windows XP, Luna in blue.
 - **Recognisable by**: blue windows with round top corners and a 3 px frame; a title bar in several blue
   steps from `#0997ff` to `#003dd7` with a Trebuchet title and shadow; glossy 21 × 21 buttons, close in red;
-  the green Start button with a slanted label; a 30 px bar in blue steps with a lighter tray; the menu with
+  the green Start button with a slanted label; a bar in blue steps with a lighter tray; the menu with
   a blue header and an orange line; buttons with an orange edge on hover and a blue edge for the default one;
   a see-through window while dragging.
 - **Letter**: Tahoma 11 px; titles in Trebuchet MS 13 px bold; Start in Franklin Gothic.
 - **Sources**: [XP.css](https://github.com/botoxparty/XP.css) for windows, buttons, fields and scrollbars.
   The bar, the Start button and the menu header were matched by eye.
-- **Different on purpose**: inactive title bars and window entries are darker for contrast; descriptions are
-  13 px; the menu has one column, because there are four items.
+- **Different on purpose**: the bar is 40 px instead of 30, with letters of 13 px; inactive title bars and
+  window entries are darker for contrast; descriptions are 13 px; the menu has one column, because there are
+  four items; all icons except the start logo were drawn for this project.
 
 ### Windows 7
 
@@ -259,7 +282,8 @@ Sizes are the pixels of the original at 100%.
 - **Sources**: [new-dawn](https://github.com/npjg/new-dawn) for the frame, boxes and buttons, and Apple's
   Mac OS 8 Human Interface Guidelines for the arrangement.
 - **Different on purpose**: open windows are listed in the menu bar, because the site needs a place for
-  them; the bar is 24 px instead of 20; desktop icons are on the left, because the Contact window would
+  them; the bar is 36 px instead of 20, with letters of 15 px; all icons except the start logo were drawn for
+  this project; desktop icons are on the left, because the Contact window would
   cover them on the right; a window has no zoom box, because its size is fixed.
 
 ### Mac OS X
@@ -272,6 +296,6 @@ Sizes are the pixels of the original at 100%.
 - **Letter**: Lucida Grande 12 and 13 px, or Lucida Sans Unicode when it is not installed.
 - **Sources**: Apple's Aqua Human Interface Guidelines for the arrangement. Colours were matched by eye.
 - **Different on purpose**: open windows are in the menu bar instead of a Dock, because every style shows
-  them in the bar; the zoom button is grey, because windows have a fixed size; the start button has the G of
+  them in the bar; that bar is 36 px instead of 22, with letters of 15 px; the zoom button is grey, because windows have a fixed size; the start button has the G of
   GuusOS instead of the apple; desktop icons are on the left, as in the classic Mac style; icon names have a
   dark see-through background for contrast.

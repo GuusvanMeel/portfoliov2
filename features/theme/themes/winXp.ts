@@ -8,20 +8,23 @@ const titleButton =
   "rounded-[3px] border border-white text-white focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-white focus-visible:outline-offset-[-4px]";
 const blueGloss =
   "bg-[radial-gradient(circle_at_90%_90%,#0054e9_0%,#2263d5_55%,#4479e4_70%,#a3bbec_90%,#ffffff_100%)] shadow-[inset_0_-1px_2px_1px_#4646ff]";
+const option =
+  "rounded-[3px] border text-black focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-black focus-visible:outline-offset-[-4px]";
 const field = "border border-[#7f9db9] bg-white text-black";
 
 export const winXp: ThemeDefinition = {
+  system: { name: "Windows XP" },
   metrics: {
-    "--taskbar-height": "30px",
+    "--taskbar-height": "40px",
     "--taskbar-padding": "0",
-    "--taskbar-gap": "3px",
-    "--taskbar-entry-height": "24px",
-    "--taskbar-entry-width": "160px",
-    "--taskbar-icon-size": "16px",
-    "--start-button-height": "30px",
-    "--start-button-padding": "0 20px 2px 10px",
-    "--start-icon-size": "20px",
-    "--start-menu-width": "230px",
+    "--taskbar-gap": "4px",
+    "--taskbar-entry-height": "32px",
+    "--taskbar-entry-width": "200px",
+    "--taskbar-icon-size": "22px",
+    "--start-button-height": "40px",
+    "--start-button-padding": "0 26px 2px 12px",
+    "--start-icon-size": "26px",
+    "--start-menu-width": "250px",
     "--start-menu-padding": "0 2px 2px",
     "--start-menu-item-padding": "5px 8px",
     "--start-menu-icon-size": "32px",
@@ -96,6 +99,10 @@ export const winXp: ThemeDefinition = {
     play: { width: 9, height: 10, path: "M0 0l9 5-9 5z" },
     stop: { width: 9, height: 9, path: "M0 0h9v9H0z" },
   },
+  themeSwitcher: {
+    option: `${option} border-[#aca899] bg-[#ffffff] hover:border-[#316ac5] hover:bg-[#e3ebf8]`,
+    optionActive: `${option} border-[#316ac5] bg-[#c1d2ee] font-bold`,
+  },
   project: {
     title: "text-[18px] font-bold text-[#0b3d91] [font-family:'Trebuchet_MS',Tahoma,sans-serif]",
     label: "font-bold text-[#0b3d91]",
@@ -109,13 +116,13 @@ export const winXp: ThemeDefinition = {
   },
   taskbar: {
     edge: "bottom",
-    bar: "bg-[linear-gradient(180deg,#1f2f86_0%,#3165c4_3%,#3682e5_6%,#4490e6_10%,#3883e5_12%,#2b71e0_15%,#2663da_18%,#235bd6_20%,#2258d5_23%,#2157d6_38%,#245ddb_54%,#2562df_86%,#245fdc_89%,#2158d4_92%,#1d4ec0_95%,#1941a5_98%)] text-white",
+    bar: "bg-[linear-gradient(180deg,#1f2f86_0%,#3165c4_3%,#3682e5_6%,#4490e6_10%,#3883e5_12%,#2b71e0_15%,#2663da_18%,#235bd6_20%,#2258d5_23%,#2157d6_38%,#245ddb_54%,#2562df_86%,#245fdc_89%,#2158d4_92%,#1d4ec0_95%,#1941a5_98%)] text-[13px] text-white",
     startButton:
       "rounded-r-[10px] bg-[linear-gradient(180deg,#2f7a2b,#5eac56_5%,#37832f_12%,#38852f_45%,#358030_75%,#3c9136_88%,#256a22)] text-white shadow-[inset_0_-3px_4px_rgba(0,0,0,0.25),2px_0_5px_rgba(0,0,0,0.5)] hover:brightness-110 focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-white focus-visible:outline-offset-[-4px]",
     startButtonOpen:
       "rounded-r-[10px] bg-[linear-gradient(180deg,#1d5a1a,#2d7429_12%,#2c7027_45%,#2a6d26_80%,#1d5a1a)] text-white shadow-[inset_0_3px_6px_rgba(0,0,0,0.5)]",
     startLabel:
-      "text-[17px] font-bold italic [font-family:'Franklin_Gothic_Medium','Trebuchet_MS',sans-serif] [text-shadow:1px_1px_2px_rgba(0,0,0,0.6)]",
+      "text-[21px] font-bold italic [font-family:'Franklin_Gothic_Medium','Trebuchet_MS',sans-serif] [text-shadow:1px_1px_2px_rgba(0,0,0,0.6)]",
     separator: "w-[6px] flex-none",
     windowButton:
       "rounded-[2px] bg-[#2b6fe6] text-white shadow-[inset_-1px_0_rgba(0,0,0,0.3),inset_1px_1px_1px_rgba(255,255,255,0.35)] hover:bg-[#2f68d0]",

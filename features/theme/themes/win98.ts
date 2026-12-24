@@ -8,6 +8,8 @@ const raisedShape =
 const raised = `${raisedShape} text-black`;
 const pressedWhileActive =
   "active:shadow-[inset_-1px_-1px_#ffffff,inset_1px_1px_#0a0a0a,inset_-2px_-2px_#dfdfdf,inset_2px_2px_#808080]";
+const pressedIn =
+  "bg-[conic-gradient(#ffffff_25%,#c0c0c0_0_50%,#ffffff_0_75%,#c0c0c0_0)] bg-size-[2px_2px] font-bold text-black shadow-[inset_-1px_-1px_#ffffff,inset_1px_1px_#0a0a0a,inset_-2px_-2px_#dfdfdf,inset_2px_2px_#808080]";
 const windowEdge =
   "bg-[#c0c0c0] text-black shadow-[inset_-1px_-1px_#0a0a0a,inset_1px_1px_#dfdfdf,inset_-2px_-2px_#808080,inset_2px_2px_#ffffff]";
 const sunken =
@@ -18,17 +20,18 @@ const dottedFocus =
 const etchedLine = "h-[2px] border-t border-t-[#808080] border-b border-b-[#ffffff]";
 
 export const win98: ThemeDefinition = {
+  system: { name: "Windows 98" },
   metrics: {
-    "--taskbar-height": "30px",
-    "--taskbar-padding": "4px 2px 2px",
-    "--taskbar-gap": "3px",
-    "--taskbar-entry-height": "24px",
-    "--taskbar-entry-width": "160px",
-    "--taskbar-icon-size": "16px",
-    "--start-button-height": "24px",
-    "--start-button-padding": "0 6px 0 4px",
-    "--start-icon-size": "18px",
-    "--start-menu-width": "200px",
+    "--taskbar-height": "40px",
+    "--taskbar-padding": "5px 3px 3px",
+    "--taskbar-gap": "4px",
+    "--taskbar-entry-height": "32px",
+    "--taskbar-entry-width": "200px",
+    "--taskbar-icon-size": "24px",
+    "--start-button-height": "32px",
+    "--start-button-padding": "0 9px 0 6px",
+    "--start-icon-size": "24px",
+    "--start-menu-width": "220px",
     "--start-menu-padding": "3px",
     "--start-menu-item-padding": "4px 10px 4px 6px",
     "--start-menu-icon-size": "32px",
@@ -130,6 +133,10 @@ export const win98: ThemeDefinition = {
     ),
     stop: pixelGlyph("#######", "#######", "#######", "#######", "#######", "#######", "#######"),
   },
+  themeSwitcher: {
+    option: `${raised} ${pressedWhileActive} ${dottedFocus}`,
+    optionActive: `${pressedIn} ${dottedFocus}`,
+  },
   project: {
     title: "text-[18px] font-bold [font-family:Arial,sans-serif]",
     label: "font-bold",
@@ -142,16 +149,15 @@ export const win98: ThemeDefinition = {
   },
   taskbar: {
     edge: "bottom",
-    bar: "bg-[#c0c0c0] text-black shadow-[inset_0_1px_#dfdfdf,inset_0_2px_#ffffff]",
+    bar: "bg-[#c0c0c0] text-[14px] text-black shadow-[inset_0_1px_#dfdfdf,inset_0_2px_#ffffff]",
     startButton: `${raised} ${dottedFocus} font-bold`,
     startButtonOpen:
       "bg-[#c0c0c0] font-bold text-black shadow-[inset_-1px_-1px_#ffffff,inset_1px_1px_#0a0a0a,inset_-2px_-2px_#dfdfdf,inset_2px_2px_#808080]",
     startLabel: "",
     separator:
-      "h-[22px] w-[5px] flex-none border-l border-l-[#808080] shadow-[inset_1px_0_#ffffff,inset_-3px_0_#c0c0c0,inset_3px_0_#dfdfdf]",
+      "h-[30px] w-[5px] flex-none border-l border-l-[#808080] shadow-[inset_1px_0_#ffffff,inset_-3px_0_#c0c0c0,inset_3px_0_#dfdfdf]",
     windowButton: raised,
-    windowButtonActive:
-      "bg-[conic-gradient(#ffffff_25%,#c0c0c0_0_50%,#ffffff_0_75%,#c0c0c0_0)] bg-size-[2px_2px] font-bold text-black shadow-[inset_-1px_-1px_#ffffff,inset_1px_1px_#0a0a0a,inset_-2px_-2px_#dfdfdf,inset_2px_2px_#808080]",
+    windowButtonActive: pressedIn,
     windowCloseButton: "text-black [&>svg]:hover:text-[#8b0000]",
     tray: `bg-[#c0c0c0] text-black ${shallow}`,
   },

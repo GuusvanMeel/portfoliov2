@@ -121,8 +121,19 @@ A visitor can choose more systems. They are only added when the first three stor
 
 - The admin panel and the sign-in page do not imitate an OS and are out of scope.
 - "Classic Mac" means Mac OS 8 with the Platinum look, because the present icons are in colour.
-- Sizes follow the original pixels. Click areas in the bar are a little larger, so they can be used comfortably.
+- Sizes follow the original pixels, except for the bar. _Changed after the first review: see below._
 - Desktop icons stay on the left in the classic Mac style: on the right the Contact window would cover the projects at startup.
 - No clock, resizing, maximizing or sounds; those are other specs. No mobile look (constitution, mobile is separate).
-- The icons that are already in the repository stay; missing ones are drawn for this project.
+- The icons that are already in the repository stay; missing ones are drawn for this project. _Changed after the first review: see below._
 - The maintainer asked for a branch of its own and for no merge, which differs from the usual way of working on `Development`.
+
+## Decisions of the maintainer after the first review (2026-12-24)
+
+- The bar was too small in every style except Windows 7. It is now 40 px (Windows) and 36 px (Mac). Everything else
+  keeps the sizes of the originals.
+- When an original colour is hard to read, readable wins. The icon names of Windows XP stay as in the original.
+- The app icons of Windows 98, Windows XP and Mac OS 8 are drawn again for this project. The start logos and the
+  wallpapers stay for now.
+- Visitors see the full names of the systems.
+- The theme switcher shows a tile with the logo and the name of every style, with space between the tiles.
+- Undecided: a Dock for Mac OS X. Open windows stay in the menu bar.

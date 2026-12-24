@@ -11,20 +11,21 @@ const pressedBox = "active:from-[#555555] active:to-[#aaaaaa]";
 const inset = "shadow-[-1px_-1px_#999999,1px_1px_#ffffff]";
 
 export const classicMac: ThemeDefinition = {
+  system: { name: "Mac OS 8" },
   metrics: {
-    "--taskbar-height": "24px",
+    "--taskbar-height": "36px",
     "--taskbar-padding": "0 8px",
-    "--taskbar-gap": "2px",
-    "--taskbar-entry-height": "22px",
-    "--taskbar-entry-width": "160px",
-    "--taskbar-icon-size": "16px",
-    "--start-button-height": "22px",
-    "--start-button-padding": "0 10px 0 8px",
-    "--start-icon-size": "18px",
-    "--start-menu-width": "200px",
+    "--taskbar-gap": "4px",
+    "--taskbar-entry-height": "34px",
+    "--taskbar-entry-width": "210px",
+    "--taskbar-icon-size": "22px",
+    "--start-button-height": "34px",
+    "--start-button-padding": "0 14px 0 10px",
+    "--start-icon-size": "24px",
+    "--start-menu-width": "230px",
     "--start-menu-padding": "3px 0",
-    "--start-menu-item-padding": "3px 14px",
-    "--start-menu-icon-size": "20px",
+    "--start-menu-item-padding": "5px 14px",
+    "--start-menu-icon-size": "24px",
     "--window-padding": "0 5px 5px",
     "--window-content-margin": "0",
     "--window-content-padding": "12px",
@@ -129,6 +130,11 @@ export const classicMac: ThemeDefinition = {
     ),
     stop: pixelGlyph("#######", "#######", "#######", "#######", "#######", "#######", "#######"),
   },
+  themeSwitcher: {
+    option: button,
+    optionActive:
+      "rounded-[4px] border border-black bg-[#666666] text-white shadow-[inset_-1px_-1px_#888888,inset_-2px_-2px_#777777,inset_1px_1px_#444444,inset_2px_2px_#555555] focus-visible:outline-2 focus-visible:outline-[#333399] focus-visible:outline-offset-1",
+  },
   project: {
     title: "text-[18px] [font-family:'GuusOS_Chicago',Charcoal,Geneva,sans-serif]",
     label: "[font-family:'GuusOS_Chicago',Charcoal,Geneva,sans-serif]",
@@ -142,7 +148,7 @@ export const classicMac: ThemeDefinition = {
   },
   taskbar: {
     edge: "top",
-    bar: "border-b border-black bg-[#dddddd] text-black shadow-[inset_0_1px_#ffffff,inset_0_-1px_#aaaaaa]",
+    bar: "border-b border-black bg-[#dddddd] text-[15px] text-black shadow-[inset_0_1px_#ffffff,inset_0_-1px_#aaaaaa]",
     startButton:
       "text-black focus-visible:outline-2 focus-visible:outline-[#333399] focus-visible:outline-offset-[-2px]",
     startButtonOpen: "bg-[#333399] text-white",
