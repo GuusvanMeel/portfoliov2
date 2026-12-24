@@ -1,8 +1,11 @@
+import { themeNames } from "../../features/theme/themeNames";
 import { logFlowMetric } from "../support/logFlowMetric";
 import {
+  barSpace,
   chooseTheme,
   containerOf,
   dragWindow,
+  fullNames,
   menuItem,
   openApp,
   rectOf,
@@ -13,7 +16,6 @@ import {
 } from "../support/windows";
 
 // The start menu, the windows that are open after loading and the themes, as visitors see them.
-const themes = ["Win98", "WinXP", "classicMac"] as const;
 const apps = ["theme-switcher", "about", "contact"] as const;
 
 const visitDesktop = (width: number, height: number) => {
@@ -182,14 +184,15 @@ describe("Start menu", () => {
   describe("desktop", () => {
     it("shows only project icons on the desktop", () => {
       const start = performance.now();
-      themes.forEach((theme) => {
+      themeNames.forEach((theme) => {
         chooseTheme(theme);
         cy.get('[data-cy="desktop-icon"]').should(($icons) => {
           for (const icon of $icons) {
             expect(icon.dataset.iconId).to.match(/^project-/);
           }
+          // The same place in every theme, wherever the bar is.
           const { left, top } = $icons[0].getBoundingClientRect();
-          expect([left, top], "first icon").to.deep.eq([0, 0]);
+          expect([left, top], "first icon").to.deep.eq([0, barSpace]);
         });
         cy.get('[data-cy="theme-option"]').each(($option) => {
           expect($option.closest('[data-window-type="theme-switcher"]')).to.have.length(1);
@@ -206,7 +209,7 @@ describe("Start menu", () => {
       const start = performance.now();
       const addresses: string[] = [];
 
-      themes.forEach((theme) => {
+      themeNames.forEach((theme) => {
         chooseTheme(theme);
         startButton().click();
         cy.get('[data-cy="start-menu-item"] [data-cy="theme-icon"]').should("have.length", 4);
@@ -225,8 +228,8 @@ describe("Start menu", () => {
       });
 
       cy.then(() => {
-        expect(addresses).to.have.length(15);
-        expect(new Set(addresses).size, "different icons").to.eq(15);
+        expect(addresses).to.have.length(5 * themeNames.length);
+        expect(new Set(addresses).size, "different icons").to.eq(addresses.length);
       });
       logFlowMetric("Desktop: icons of every theme", start);
     });
@@ -235,7 +238,7 @@ describe("Start menu", () => {
       const start = performance.now();
       openApp("about");
 
-      themes.forEach((theme) => {
+      themeNames.forEach((theme) => {
         chooseTheme(theme);
         startButton().click();
         apps.forEach((app) => {
@@ -299,25 +302,68 @@ describe("Start menu", () => {
   });
 
   describe("themes", () => {
-    it("offers exactly three themes that fit in the window", () => {
+    it("offers every theme, and they fit in the window", () => {
       const start = performance.now();
       windowOfType("theme-switcher")
         .find('[data-cy="theme-option"]')
         .then(($options) => {
-          expect([...$options].map((option) => option.textContent)).to.deep.eq([...themes]);
+          expect([...$options].map((option) => option.textContent)).to.deep.eq(
+            themeNames.map((theme) => fullNames[theme]),
+          );
         });
 
-      themes.forEach((theme) => {
+      themeNames.forEach((theme) => {
         chooseTheme(theme);
         windowOfType("theme-switcher")
-          .should("contain.text", `Current theme: ${theme}`)
+          .should("contain.text", `Current theme: ${fullNames[theme]}`)
           .find(".window-title-bar + div")
           .should(([content]) => {
             expect(content.scrollHeight, `${theme} height`).to.be.at.most(content.clientHeight);
             expect(content.scrollWidth, `${theme} width`).to.be.at.most(content.clientWidth);
           });
       });
-      logFlowMetric("Desktop: three themes", start);
+      logFlowMetric("Desktop: every theme", start);
+    });
+
+    it("shows the logo and the full name of every theme and marks the chosen one", () => {
+      const start = performance.now();
+
+      themeNames.forEach((theme) => {
+        chooseTheme(theme);
+        cy.get('[data-cy="tray"]').should("have.text", fullNames[theme]);
+        cy.get('[data-cy="theme-option"][aria-pressed="true"]')
+          .should("have.length", 1)
+          .and("have.attr", "data-theme-option", theme);
+
+        cy.get<HTMLImageElement>('[data-cy="theme-option"] [data-cy="theme-logo"]').should(
+          ($logos) => {
+            const logos = [...$logos];
+            expect(new Set(logos.map((logo) => logo.src)).size, "logos").to.eq(themeNames.length);
+            for (const logo of logos) expect(logo.naturalWidth, logo.src).to.be.greaterThan(0);
+          },
+        );
+      });
+      logFlowMetric("Desktop: logos of every theme", start);
+    });
+
+    it("keeps space between the tiles of the themes", () => {
+      const start = performance.now();
+      const smallestGap = 8;
+
+      themeNames.forEach((theme) => {
+        chooseTheme(theme);
+        cy.get('[data-cy="theme-option"]').should(($options) => {
+          const tiles = [...$options].map((option) => option.getBoundingClientRect());
+          tiles.forEach((one, index) => {
+            for (const two of tiles.slice(index + 1)) {
+              const across = Math.max(two.left - one.right, one.left - two.right);
+              const down = Math.max(two.top - one.bottom, one.top - two.bottom);
+              expect(Math.max(across, down), `${theme} gap`).to.be.at.least(smallestGap);
+            }
+          });
+        });
+      });
+      logFlowMetric("Desktop: tiles of every theme", start);
     });
 
     it("opens the theme switcher again after a reload and after closing it", () => {
@@ -347,7 +393,7 @@ describe("Start menu", () => {
           },
         });
 
-        windowOfType("theme-switcher").should("contain.text", "Current theme: WinXP");
+        windowOfType("theme-switcher").should("contain.text", "Current theme: Windows XP");
         cy.get('[data-cy="desktop"]').should("have.attr", "data-theme", "WinXP");
         cy.get("@consoleError").should("not.have.been.called");
 

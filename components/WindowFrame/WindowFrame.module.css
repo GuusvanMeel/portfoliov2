@@ -1,57 +1,58 @@
 .window {
-  padding: 3px;
+  padding: var(--window-padding);
   height: 100%;
   display: flex;
   flex-direction: column;
 }
 
 .titleBar {
-  height: 28px;
-  padding: 0 6px 0 8px;
+  flex: none;
+  height: var(--title-bar-height);
+  margin: var(--title-bar-margin);
+  padding: var(--title-bar-padding);
 
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: var(--title-bar-gap);
 
   user-select: none;
   /* A touch on the title bar drags the window instead of scrolling the page. */
   touch-action: none;
+
+  --icon-size: var(--title-icon-size);
 }
 
+/* The margin decides where the title stands: next to the icon or in the middle. */
 .title {
+  min-width: 0;
+  margin: var(--title-margin);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.buttons {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .controlButton {
-  width: 22px;
-  height: 22px;
+  flex: none;
+  width: var(--title-button-width);
+  height: var(--title-button-height);
+  /* A button does this by itself, but the maximize button is not a real one. */
+  align-content: center;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  font-size: 12px;
-  font-weight: 700;
   line-height: 1;
+}
 
+.controlButton > svg {
+  margin: auto;
+}
+
+button.controlButton {
   cursor: pointer;
 }
 
 .content {
-  margin-top: 3px;
-  padding: 12px;
+  margin: var(--window-content-margin);
+  padding: var(--window-content-padding);
   flex: 1;
+  min-height: 0;
   overflow: auto;
 }

@@ -35,7 +35,8 @@ vi.mock("@/app/admin/_components/ProjectFormDialog", () => ({
             description: project?.description ?? "Created description",
             tags: project?.tags ?? ["created"],
             duration: project?.duration ?? "1 week",
-            imageSrc: project?.imageSrc ?? "",
+            layout: project?.layout ?? "landscape",
+            pictures: project?.pictures ?? [],
             githubLink: project?.githubLink ?? "",
             isVisible: project?.isVisible ?? true,
             desktopIconSrc: project?.desktopIconSrc ?? "",
@@ -58,7 +59,8 @@ const mockProject: Project = {
   description: "This is a test project",
   tags: ["nextjs", "supabase", "testing"],
   duration: "2 weeks",
-  imageSrc: "/test-image.png",
+  layout: "landscape",
+  pictures: [{ url: "/test-image.png", description: "" }],
   githubLink: "https://github.com/test/project",
   isVisible: true,
   updatedAt: "2026-06-17T00:00:00.000Z",
@@ -159,12 +161,24 @@ describe("ProjectListItem", () => {
     await expect.element(page.getByTestId("edit-project-form")).not.toBeInTheDocument();
   });
 
-  test("shows fallback image when imageSrc is empty", async () => {
+  test.each(["list", "grid"] as const)(
+    "shows the first picture as the cover in %s",
+    async (view) => {
+      const pictures = ["/cover.png", "/second.png"].map((url) => ({ url, description: "" }));
+      render(<ProjectListItem project={{ ...mockProject, pictures }} view={view} />);
+
+      await expect
+        .element(page.getByAltText("Project preview"))
+        .toHaveAttribute("src", "/cover.png");
+    },
+  );
+
+  test("shows fallback image when there are no pictures", async () => {
     render(
       <ProjectListItem
         project={{
           ...mockProject,
-          imageSrc: "",
+          pictures: [],
         }}
       />,
     );

@@ -3,9 +3,17 @@
 import Image from "next/image";
 import type { ThemeIconName } from "@/features/theme/types";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
+import styles from "./ThemeIcon.module.css";
+
+type ThemeIconProps = Readonly<{
+  name: ThemeIconName;
+  /** Drawn smaller than the picture is: sharp pixels would drop lines then. */
+  small?: boolean;
+  className?: string;
+}>;
 
 /** An icon of the current theme. The text next to it is its name, so the picture has none. */
-export default function ThemeIcon({ name }: Readonly<{ name: ThemeIconName }>) {
+export default function ThemeIcon({ name, small = false, className = "" }: ThemeIconProps) {
   const { icons } = useThemeDefinition().definition;
 
   return (
@@ -18,7 +26,7 @@ export default function ThemeIcon({ name }: Readonly<{ name: ThemeIconName }>) {
       draggable={false}
       data-cy="theme-icon"
       data-icon={name}
-      className={icons.className}
+      className={`${styles.icon} ${small ? "" : icons.className} ${className}`}
     />
   );
 }

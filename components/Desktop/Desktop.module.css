@@ -1,13 +1,28 @@
 /*
- * The desktop without the taskbar: the area windows are placed in. It has no z-index, so windows
- * keep their place between the icons and the taskbar.
+ * The area of the icons and the windows. It keeps space for a bar at the top and at the bottom,
+ * also where a theme has none, so nothing moves when the theme changes. It has no z-index, so
+ * windows keep their place between the icons and the taskbar.
  */
+.icons,
 .windowLayer {
+  /* The largest height a bar can have. */
+  --bar-space: 40px;
+
   position: absolute;
-  top: 0;
+  top: var(--bar-space);
+  bottom: var(--bar-space);
   left: 0;
   right: 0;
-  bottom: var(--taskbar-height);
+}
 
+/* Columns that start at the top left of that area. */
+.icons {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+
+.windowLayer {
   pointer-events: none;
 }

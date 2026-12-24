@@ -5,8 +5,14 @@ export const contactStartupId = "Contact-startup";
 
 export const initialWindowManagerState: WindowManagerState = {
   windows: [
-    { id: themeSwitcherStartupId, type: "theme-switcher", minimized: false, zIndex: 1 },
-    { id: contactStartupId, type: "contact", minimized: false, zIndex: 0 },
+    {
+      id: themeSwitcherStartupId,
+      type: "theme-switcher",
+      minimized: false,
+      zIndex: 1,
+      pictureIndex: 0,
+    },
+    { id: contactStartupId, type: "contact", minimized: false, zIndex: 0, pictureIndex: 0 },
   ],
   activeWindowId: themeSwitcherStartupId,
   highestZIndex: 1,
@@ -37,6 +43,7 @@ export function windowReducer(state: WindowManagerState, action: WindowAction): 
             type: action.appType,
             minimized: false,
             project: action.appType === "projects" ? action.project : undefined,
+            pictureIndex: 0,
             zIndex: state.highestZIndex + 1,
           },
         ],
@@ -71,6 +78,14 @@ export function windowReducer(state: WindowManagerState, action: WindowAction): 
         ),
       };
     }
+
+    case "show-picture":
+      return {
+        ...state,
+        windows: state.windows.map((window) =>
+          window.id === action.id ? { ...window, pictureIndex: action.index } : window,
+        ),
+      };
 
     case "minimize":
       return {

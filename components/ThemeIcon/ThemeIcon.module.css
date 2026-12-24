@@ -1,0 +1,7 @@
+/* The place where the icon is used sets the size. */
+.icon {
+  flex: none;
+  width: var(--icon-size, 32px);
+  height: var(--icon-size, 32px);
+  object-fit: contain;
+}

@@ -1,10 +1,17 @@
+import { themeNames } from "../../features/theme/themeNames";
 import { logFlowMetric } from "../support/logFlowMetric";
 import { seedProjects } from "../support/testData";
-import { chooseTheme, openApp, taskbarEntryFor, windowOfType, zIndexOf } from "../support/windows";
+import {
+  chooseTheme,
+  fullNames,
+  openApp,
+  taskbarEntryFor,
+  windowOfType,
+  zIndexOf,
+} from "../support/windows";
 
 // Desktop behaviour as visitors experience it. These tests never write data; projects come
 // from the test database seed.
-const themes = ["Win98", "WinXP", "classicMac"] as const;
 
 describe("Desktop", () => {
   beforeEach(() => {
@@ -103,9 +110,9 @@ describe("Desktop", () => {
 
   it("applies every theme to the desktop and the taskbar", () => {
     const start = performance.now();
-    themes.forEach((theme) => {
+    themeNames.forEach((theme) => {
       chooseTheme(theme);
-      cy.get('[data-cy="taskbar"]').should("contain.text", theme);
+      cy.get('[data-cy="taskbar"]').should("contain.text", fullNames[theme]);
     });
     logFlowMetric("Desktop: switch themes", start);
   });

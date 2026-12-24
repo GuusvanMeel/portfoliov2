@@ -21,6 +21,13 @@ Spec 004 (window dragging) resolves #23 and F-7 (#47); see `specs/004-window-dra
 Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); see
 `specs/005-start-menu-apps/`.
 
+Spec 006 (project layouts and pictures) resolves F-13 (#51); see `specs/006-project-pictures/`. It is
+built on `Development`; the release needs a change of the live database first.
+
+Spec 007 (style core) is built on the branch `007-style-core`: `docs/style-core.md` describes every part of a
+theme, and the three themes follow their originals more closely. It does the active and inactive title bars
+of #11; see `specs/007-style-core/`. The numbers in the list below were given before this spec.
+
 ## Recommended spec order
 
 1. ~~**003 Theme and preferences in cookies** — #20, #22.~~ Done in spec 003; later specs that add
@@ -30,16 +37,18 @@ Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); 
    theme, and windows that keep their place when minimized.
 4. ~~**005 Apps in the start menu** — F-9 (#49), F-10 (#50), F-1 (#41).~~ Done in spec 005: apps open from the
    menu, each has one window, and every theme has its own icons.
-5. **006 About Me and contact content** — #16, F-12. Replaces the visible placeholder.
-6. **007 Mobile OS** — #30. Reuses the chrome-free apps from spec 001.
-7. **008 Window chrome** — #11 (active/inactive title bars, maximize), #32. Depends on 002.
-8. **009 Drag library experiment** — #21 (its own spec, constitution XI). Before or with 008.
-9. **010 More themes** — #11 (Vista, 7, Netscape). Depends on 008 for button variants.
-10. **011 Boot screen** — #19.
-11. **012 Project versions** — #15 (v1/v2 windows).
-12. **013 Space marine pinball** — #12.
-13. **Tech debt, any time** — F-2 (#42), F-8 (#48), F-11, F-13 (#51), F-14 (#52), F-16.
-14. **Needs a decision first** — #24.
+5. ~~**006 Project layouts and pictures** — F-13 (#51).~~ Built in spec 006: the layout is chosen per project in
+   the admin panel, and a project can have several pictures, also GIFs, in a carousel.
+6. **007 About Me and contact content** — #16, F-12. Replaces the visible placeholder.
+7. **008 Mobile OS** — #30. Reuses the chrome-free apps from spec 001.
+8. **009 Window chrome** — #11 (active/inactive title bars, maximize), #32. Depends on 002.
+9. **010 Drag library experiment** — #21 (its own spec, constitution XI). Before or with 009.
+10. **011 More themes** — #11 (Vista, 7, Netscape). Depends on 009 for button variants.
+11. **012 Boot screen** — #19.
+12. **013 Project versions** — #15 (v1/v2 windows).
+13. **014 Space marine pinball** — #12.
+14. **Tech debt, any time** — F-2 (#42), F-8 (#48), F-11, F-14 (#52), F-16.
+15. **Needs a decision first** — #24.
 
 ## Items
 
@@ -60,7 +69,7 @@ Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); 
   window with a working contact form; content styled through the theme
 - Remaining: real About Me content, social links (in About and Contact)
 - Depends on: –
-- Source: GitHub #16 · Suggested spec: 006
+- Source: GitHub #16 · Suggested spec: 007
 
 ### #30 Mobile OS
 
@@ -70,7 +79,7 @@ Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); 
 - Remaining: mobile launcher, fullscreen/card panels with back/close, device detection that is
   hydration-safe
 - Depends on: –
-- Source: GitHub #30 · Suggested spec: 007
+- Source: GitHub #30 · Suggested spec: 008
 
 ### #11 Configurable theme system for Window frames
 
@@ -80,17 +89,17 @@ Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); 
 - Remaining: Windows Vista, Windows 7 and Netscape-style themes; inactive title bar styling
   (`titleBarInactive` is defined in every theme but never used); maximize button
 - Depends on: #20 (storage moves to cookies)
-- Source: GitHub #11 · Suggested spec: 008 (chrome), 010 (new themes)
+- Source: GitHub #11 · Suggested spec: 009 (chrome), 011 (new themes)
 
 ### #15 Show project data In windows on the front page
 
 - Type: feature · Priority: medium · Status: partly done
-- Done: custom project window with landscape/block/mobile layouts; visible projects on the
-  desktop as `.exe` icons; project opens in a window with title, description, tags, image and
+- Done: custom project window with a landscape, block or mobile layout, chosen per project in the admin
+  panel (spec 006); visible projects on the desktop as `.exe` icons; project opens in a window with title, description, tags, image and
   GitHub link; hidden projects are filtered out
 - Remaining: multiple version windows (v1/v2 of a project)
 - Depends on: –
-- Source: GitHub #15 · Suggested spec: 012
+- Source: GitHub #15 · Suggested spec: 013
 
 ### #19 Custom Boot screen
 
@@ -98,7 +107,7 @@ Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); 
 - Done: –
 - Remaining: boot screen that also hides any loading time (issue text is in Dutch)
 - Depends on: –
-- Source: GitHub #19 · Suggested spec: 011
+- Source: GitHub #19 · Suggested spec: 012
 
 ### #22 Persist admin project view preference using cookies
 
@@ -126,7 +135,7 @@ Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); 
   window content scale. `react-rnd` is kept as the window container for this; the limits in
   `features/windows/windowPlacement.ts` measure the drawn window, so they follow a new size
 - Depends on: #21
-- Source: GitHub #32 · Suggested spec: 008
+- Source: GitHub #32 · Suggested spec: 009
 
 ### #17 Add Taskbar
 
@@ -144,7 +153,7 @@ Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); 
   `features/windows/useWindowDrag.ts`
 - Remaining: compare react-rnd, react-moveable and react-draggable on speed and usability
 - Depends on: –
-- Source: GitHub #21 · Suggested spec: 009
+- Source: GitHub #21 · Suggested spec: 010
 
 ### #24 Styling mismatch between components
 
@@ -162,7 +171,7 @@ Spec 005 (apps in the start menu) resolves F-1 (#41), F-9 (#49) and F-10 (#50); 
 - Remaining: playable in the browser, draggable window, keyboard and mouse controls, global and
   local scoreboard
 - Depends on: –
-- Source: GitHub #12 · Suggested spec: 013
+- Source: GitHub #12 · Suggested spec: 014
 
 ## Follow-ups from spec 001
 
@@ -180,6 +189,8 @@ Left out of spec 001 because it allowed no visible, database, authentication or 
 
 - Type: tech-debt · Priority: low
 - Inconsistent column names; mapped in `features/projects/mappers.ts`.
+- Since spec 006 `imagesrc` only follows the first picture of `pictures`, so the previous version of the site
+  keeps working. It can be removed instead of renamed once going back is no longer needed.
 - Left out because: no database changes in spec 001 (needs a migration).
 
 ### F-3 (#43) Separate test database for end-to-end tests
@@ -252,7 +263,8 @@ Left out of spec 001 because it allowed no visible, database, authentication or 
 
 ### F-13 (#51) Project window layout buttons
 
-- Type: enhancement · Priority: low · Needs decision
+- Type: enhancement · Priority: low · Status: **resolved by spec 006** (built; closes when the PR is
+  merged) — the buttons are gone, and the admin chooses the layout per project
 - Visitors see Landscape/Block/Mobile buttons that look like a development tool; decide whether the
   layout should follow the image instead.
 - Left out because: visible change.

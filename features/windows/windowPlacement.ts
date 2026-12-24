@@ -3,7 +3,10 @@ import type { Position } from "@/features/windows/types";
 export type WindowGeometry = {
   width: number;
   height: number;
-  /** Distances from the top left of the window. The grab area is the title bar without its buttons. */
+  /**
+   * Distances from the top left of the window. The grab area is the part of the title bar between
+   * the buttons on its left and those on its right.
+   */
   titleBarBottom: number;
   grabLeft: number;
   grabRight: number;
@@ -19,7 +22,8 @@ export const minVisibleShare = 0.5;
 /** Pixels of the grab area that always stay on screen, so a window can be dragged back. */
 export const minVisibleGrabWidth = 24;
 
-const startTop = 40;
+/** A project window just fits on a screen of 720 px. */
+const startTop = 12;
 
 /** `width` is the width the window is drawn with, which can be more than its definition says. */
 export function getStartPosition(place: StartPlace, width: number, area: WorkArea): Position {
@@ -70,14 +74,19 @@ export function measureWindow(element: HTMLElement): WindowGeometry {
   const frame = element.getBoundingClientRect();
   const titleBar = element.querySelector(".window-title-bar")!;
   const bar = titleBar.getBoundingClientRect();
-  const firstButton = titleBar.querySelector("button")?.getBoundingClientRect();
+  const middle = (bar.left + bar.right) / 2;
+  const buttons = [...titleBar.querySelectorAll("button")].map((button) =>
+    button.getBoundingClientRect(),
+  );
+  const onLeft = buttons.filter((button) => button.right <= middle).map((button) => button.right);
+  const onRight = buttons.filter((button) => button.right > middle).map((button) => button.left);
 
   return {
     width: frame.width,
     height: frame.height,
     titleBarBottom: bar.bottom - frame.top,
-    grabLeft: bar.left - frame.left,
-    grabRight: (firstButton?.left ?? bar.right) - frame.left,
+    grabLeft: Math.max(bar.left, ...onLeft) - frame.left,
+    grabRight: Math.min(bar.right, ...onRight) - frame.left,
   };
 }
 

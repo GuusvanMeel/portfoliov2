@@ -9,6 +9,7 @@ describe("Cloudinary transformations", () => {
     ["grid", "f_auto,q_auto,w_800,h_450,c_fill"],
     ["formPreview", "f_auto,q_auto,w_600,h_300,c_fill"],
     ["window", "f_auto,q_auto,w_1000,c_limit"],
+    ["windowGif", "f_webp,fl_awebp,q_auto,w_1000,c_limit"],
   ] as const)("%s inserts its transformation after /image/upload/", (size, transformation) => {
     expect(projectImage[size](cloudinaryUrl)).toBe(
       `https://res.cloudinary.com/demo/image/upload/${transformation}/v1/portfolio.png`,
@@ -17,6 +18,7 @@ describe("Cloudinary transformations", () => {
 
   test("leaves non-Cloudinary URLs unchanged", () => {
     expect(projectImage.window("/local/image.png")).toBe("/local/image.png");
+    expect(projectImage.windowGif("/local/demo.gif")).toBe("/local/demo.gif");
   });
 });
 

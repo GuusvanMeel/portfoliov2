@@ -1,14 +1,13 @@
 "use client";
 
 import { Eye, EyeOff, FolderGit2, Pencil, Trash2 } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import ProjectFormDialog from "@/app/admin/_components/ProjectFormDialog";
 import ProjectThumb from "@/app/admin/_components/ProjectThumb";
 import { messages } from "@/content/en";
 import { projectImage } from "@/features/images/imageUrls";
 import { deleteProject, updateProjectVisibility } from "@/features/projects/actions";
 import type { Project } from "@/features/projects/types";
-import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 type View = "list" | "grid";
 
@@ -24,9 +23,6 @@ export default function ProjectListItem({
   const [localProject, setLocalProject] = useState<Project>(project);
   const [open, setOpen] = useState(false);
   const [isDeleted, setIsDeleted] = useState(false);
-
-  const closeForm = useCallback(() => setOpen(false), []);
-  useEscapeKey(closeForm);
 
   async function handleToggle() {
     const nextIsVisible = !localProject.isVisible;
@@ -53,6 +49,7 @@ export default function ProjectListItem({
 
   if (isDeleted) return null;
 
+  const cover = localProject.pictures[0]?.url ?? "";
   const hasGithub = Boolean(localProject.githubLink);
 
   const VisibilityPill = (
@@ -116,7 +113,7 @@ export default function ProjectListItem({
         setLocalProject(updated);
         setOpen(false);
       }}
-      onClose={closeForm}
+      onClose={() => setOpen(false)}
     />
   );
 
@@ -128,7 +125,7 @@ export default function ProjectListItem({
         className="group flex flex-col bg-neutral-900/60 border border-neutral-800 rounded-lg overflow-hidden hover:border-neutral-700 transition"
       >
         <ProjectThumb
-          imageSrc={projectImage.grid(localProject.imageSrc)}
+          imageSrc={projectImage.grid(cover)}
           className="w-full aspect-video object-cover border-b border-neutral-800"
         />
 
@@ -172,7 +169,7 @@ export default function ProjectListItem({
       className="w-full bg-neutral-900/60 border border-neutral-800 hover:border-neutral-700 rounded-lg px-7 py-5 flex items-center gap-4 transition"
     >
       <ProjectThumb
-        imageSrc={projectImage.list(localProject.imageSrc)}
+        imageSrc={projectImage.list(cover)}
         className="w-16 h-16 rounded-md object-cover shrink-0 border border-neutral-800"
       />
       <div className="flex flex-col gap-1 min-w-0 flex-1">

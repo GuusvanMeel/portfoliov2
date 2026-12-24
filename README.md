@@ -1,7 +1,7 @@
 # GuusOS
 
 The developer portfolio of Guus van Meel, built as a retro desktop operating system. Visitors switch
-between Windows 98, Windows XP and classic Mac OS; projects appear as `.exe` icons on
+between Windows 98, Windows XP, Windows 7, classic Mac OS and Mac OS X; projects appear as `.exe` icons on
 the desktop and open in draggable windows. A protected admin area manages the projects.
 
 Live: <https://portfoliov2-brown-theta.vercel.app>
@@ -20,27 +20,29 @@ Live: <https://portfoliov2-brown-theta.vercel.app>
 ```text
 app/                 routes: home page, login, admin (with route-private _components/)
 components/          shared UI: Desktop, DesktopIcon, DraggableWindow, WindowFrame, Taskbar,
-                     StartMenu, ThemeIcon, ThemeSwitcher; window content in components/apps/
+                     StartMenu, ThemeIcon, ThemeSwitcher, PictureCarousel, ProjectPicture;
+                     window content in components/apps/
 features/            logic and data
   theme/             theme names, theme definitions (one file per theme), ThemeProvider
   windows/           window reducer, useWindowManager, app definitions
   desktop/           desktop icon selection, start menu
-  projects/          server actions, types, database mappers
-  images/            image URL helpers (Cloudinary, Supabase storage)
-hooks/               generic hooks (useEscapeKey, useClickOutside)
+  projects/          server actions and their input check, types, database mappers, project form
+  images/            image URL helpers (Cloudinary, Supabase storage), address check, stopping GIFs
+hooks/               generic hooks (useEscapeKey, useClickOutside, useReducedMotion)
 content/en.ts        all user-facing text
 config/site.ts       site URL, contact form endpoint, social links
+config/pictureHosts.ts  the only list of places project pictures may come from
 lib/supabase/        Supabase clients for browser, server and proxy
 cypress/             end-to-end tests
 specs/               Spec Kit specifications
 docs/backlog.md      backlog and planned specs
 ```
 
-Adding a theme only needs a name in `features/theme/themeNames.ts`, a definition in
-`features/theme/themes/` and five icons in `public/icons/<theme>/`: `TaskbarLogo.png`,
-`ThemeSwitcher.png`, `About.png`, `Contact.png` and `Login.png`. Each is a PNG of at least 32 × 32
-pixels and at most 30 KB; a test checks this. The rules behind this structure are in
-`.specify/memory/constitution.md`.
+[docs/style-core.md](docs/style-core.md) describes everything a theme provides (every bar, button, field,
+symbol, icon and size), the steps to add one, and a reference sheet of each original system. A test keeps
+it equal to the theme definitions. Adding a theme needs a name in `features/theme/themeNames.ts`, a
+definition in `features/theme/themes/` and its icons; no component changes. The rules behind this
+structure are in `.specify/memory/constitution.md`.
 
 ## Getting started
 
@@ -78,15 +80,16 @@ Requirements: Node.js 22.
 
 Tests never touch the live database. Everything that reads or writes data uses a separate
 Supabase **test project**, reset to the committed seed (`supabase/seed/projects.ts`) before every
-end-to-end run. The schema lives in `supabase/migrations/`.
+end-to-end run. The schema lives in `supabase/migrations/`. A change of the live database is made by
+hand, before the release that needs it; `supabase/README.md` has the steps.
 
-| Layer                 | What it covers                                                                                                                                                                                                | Where                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers                                                                                                                                           | `*.test.ts(x)` next to the code                   |
-| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call                                                                                            | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
-| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons, project windows), contact form, admin flows and their error paths, sign-in and admin access | `cypress/e2e/`                                    |
-| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                   | `lighthouserc.js`                                 |
-| SonarCloud            | quality gate fed by Vitest and Cypress coverage                                                                                                                                                               | `sonar-project.properties`                        |
+| Layer                 | What it covers                                                                                                                                                                                                                                                                  | Where                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project form                                                                                                                                                          | `*.test.ts(x)` next to the code                   |
+| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call                                                                                                                                                              | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
+| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, carousel, GIFs, missing pictures), contact form, admin flows with the picture list and their error paths, sign-in and admin access | `cypress/e2e/`                                    |
+| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                     | `lighthouserc.js`                                 |
+| SonarCloud            | quality gate fed by Vitest and Cypress coverage                                                                                                                                                                                                                                 | `sonar-project.properties`                        |
 
 ### Run the tests locally
 
@@ -106,7 +109,9 @@ npm run coverage:report     # Cypress coverage summary
 Run Cypress against `build:test` + `start:test`, like CI does; the development server compiles
 pages on first visit, which makes clicks land before the page is ready. The tests refuse to start
 when `.env.test.local` is missing or points at the live database.
-Cypress runs without retries, so a flaky test fails visibly.
+Cypress runs without retries, so a flaky test fails visibly. Supabase allows about 30 sign-ins in five
+minutes: sign in through `logIn` of `cypress/support/admin.ts`, which does it once per file.
+The pipeline uses the same test database with its own passwords, so do not run Cypress while it is running.
 
 ## CI pipeline
 
@@ -139,8 +144,16 @@ The schedule only runs from the `master` branch.
 
 ## Credits
 
-The icons are the originals of each operating system and belong to their owners.
+The start logos of Windows 98, Windows XP and Mac OS 8 are the originals and belong to their owners. All other
+icons, the scrollbar arrows and all symbols on buttons were drawn for this project.
 
 - Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>
 - Classic Mac OS: © Apple, from
   [robbiebyrd/classicy](https://github.com/robbiebyrd/classicy/tree/a8d0744d3d070c8b4a89fa8c5f86c8542e593c0e)
+
+Fonts, with their licences next to the files in `public/fonts/`:
+
+- MS Sans Serif and MS Sans Serif Bold by "lou", [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/),
+  as converted by [98.css](https://github.com/jdan/98.css)
+- ChicagoFLF by Robin Casady, public domain, as converted by
+  [system.css](https://github.com/sakofchit/system.css)

@@ -1,0 +1,6 @@
+.picture {
+  flex: none;
+  width: var(--icon-size, 32px);
+  height: var(--icon-size, 32px);
+  object-fit: contain;
+}

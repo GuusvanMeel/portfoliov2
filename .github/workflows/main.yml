@@ -276,10 +276,11 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "Tested flows (against the test database):" >> $GITHUB_STEP_SUMMARY
           echo "- Desktop: startup, open window, bring to front, minimize and restore, close (window and taskbar), switch themes, theme after reload, taskbar entries, open project" >> $GITHUB_STEP_SUMMARY
+          echo "- Project windows: layouts, carousel with mouse and keyboard, GIFs, less motion, broken and missing pictures, loading only what is needed" >> $GITHUB_STEP_SUMMARY
           echo "- Start menu: open, bring forward and restore apps, keyboard, startup windows, icons per theme, saved debug theme" >> $GITHUB_STEP_SUMMARY
           echo "- Contact form: send succeeds, send fails (requests intercepted)" >> $GITHUB_STEP_SUMMARY
           echo "- Sign in, sign out, failed sign-in, non-admin refused" >> $GITHUB_STEP_SUMMARY
-          echo "- Admin: create, edit, toggle visibility, delete" >> $GITHUB_STEP_SUMMARY
+          echo "- Admin: create, edit, toggle visibility, delete, choose a layout, manage pictures (mouse and keyboard), wrong addresses, closing a changed form" >> $GITHUB_STEP_SUMMARY
           echo "- Admin errors: failed save, failed delete, failed visibility toggle" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "Videos (and screenshots on failure) are in the cypress-videos and cypress-screenshots artifacts of [this run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})." >> $GITHUB_STEP_SUMMARY

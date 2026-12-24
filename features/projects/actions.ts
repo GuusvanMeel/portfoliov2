@@ -4,6 +4,7 @@ import { createServer } from "@/lib/supabase/server";
 import { requireAdmin } from "@/features/auth/requireAdmin";
 import { Project, ProjectInputData } from "@/features/projects/types";
 import { mapProjectRowToProject, mapUpdateProjectInputToRow } from "@/features/projects/mappers";
+import { checkProjectInput } from "@/features/projects/projectInput";
 
 type ProjectFilter = { visibleOnly: boolean };
 
@@ -45,11 +46,12 @@ export async function updateProjectVisibility(id: number, isVisible: boolean) {
 }
 export async function updateProject(id: number, input: ProjectInputData): Promise<Project> {
   await requireAdmin();
+  const checkedInput = checkProjectInput(input);
   const supabase = await createServer();
 
   const { data, error } = await supabase
     .from("projects")
-    .update(mapUpdateProjectInputToRow(input))
+    .update(mapUpdateProjectInputToRow(checkedInput))
     .eq("id", id)
     .select()
     .single();
@@ -62,10 +64,11 @@ export async function updateProject(id: number, input: ProjectInputData): Promis
 }
 export async function createProject(input: ProjectInputData): Promise<Project> {
   await requireAdmin();
+  const checkedInput = checkProjectInput(input);
   const supabase = await createServer();
   const { data, error } = await supabase
     .from("projects")
-    .insert(mapUpdateProjectInputToRow(input))
+    .insert(mapUpdateProjectInputToRow(checkedInput))
     .select()
     .single();
 

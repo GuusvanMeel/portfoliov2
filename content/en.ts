@@ -73,12 +73,20 @@ export const messages = {
     },
     project: {
       title: "Projects",
-      layoutLandscape: "Landscape",
-      layoutBlock: "Block",
-      layoutMobile: "Mobile",
       techUsed: "Tech used",
       timeSpent: "Time spent",
       viewSource: "◈ View source on GitHub",
+      pictureFailed: "This picture could not be loaded.",
+      previousPicture: "Previous picture",
+      nextPicture: "Next picture",
+      playGif: "Play GIF",
+      stopGif: "Stop GIF",
+      // For screen readers.
+      picturesOf: (title: string) => `Pictures of ${title}`,
+      pictureName: (title: string, position: number, total: number) =>
+        `${title}, picture ${position} of ${total}`,
+      pictureShown: (description: string, position: number, total: number) =>
+        `Picture ${position} of ${total}: ${description}`,
       description: "Description",
     },
   },
@@ -117,9 +125,30 @@ export const messages = {
       description: "Description",
       tags: "Tags (comma-separated)",
       duration: "Duration",
-      imageUrl: "Image URL",
-      imageFailed: "Image could not be loaded",
-      imageAlt: "Project preview",
+      layout: "Layout",
+      layouts: {
+        landscape: "Landscape (wide pictures)",
+        block: "Block (square pictures)",
+        mobile: "Mobile (tall phone screenshots)",
+      },
+      pictures: "Pictures",
+      picturesHint: "Visitors see them in this order. The first one is the cover.",
+      addPicture: "Add picture",
+      pictureUrl: (position: number) => `Address of picture ${position}`,
+      pictureDescription: (position: number) =>
+        `Description of picture ${position} for screen readers (optional)`,
+      picturePreview: (position: number) => `Preview of picture ${position}`,
+      movePictureUp: (position: number) => `Move picture ${position} up`,
+      movePictureDown: (position: number) => `Move picture ${position} down`,
+      removePicture: (position: number) => `Remove picture ${position}`,
+      pictureNotLoaded:
+        "This picture does not load, so visitors will not see it. You can still save.",
+      pictureProblems: {
+        empty: () => "Fill in an address, or remove this picture.",
+        invalid: () => "This address is not complete. It must start with https://",
+        notAllowed: (hosts: readonly string[]) =>
+          `The site cannot load pictures from this place. It can only use ${hosts.join(" and ")}.`,
+      },
       githubLink: "GitHub Link",
       visibility: "Visibility",
       visibleOnPortfolio: "Visible on portfolio",
@@ -127,6 +156,7 @@ export const messages = {
       save: "Save Changes",
       saving: "Saving...",
       saveFailed: "Could not save the project. Please try again.",
+      confirmDiscard: "Close without saving? Your changes will be lost.",
     },
   },
   login: {

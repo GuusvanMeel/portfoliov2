@@ -1,4 +1,21 @@
+import type { ThemeName } from "../../features/theme/themeNames";
+
 // Finding, opening and dragging windows on the desktop.
+
+/** What visitors read, not taken from the definitions. */
+export const fullNames: Record<ThemeName, string> = {
+  Win98: "Windows 98",
+  WinXP: "Windows XP",
+  Win7: "Windows 7",
+  classicMac: "Mac OS 8",
+  macOSX: "Mac OS X",
+};
+
+/** Space that every theme keeps free at the top and at the bottom of the screen for a bar. */
+export const barSpace = 40;
+
+/** Where a window opens, from the top of the screen. */
+export const startTop = barSpace + 12;
 
 export type Point = { x: number; y: number };
 

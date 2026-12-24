@@ -2,7 +2,7 @@
 // imports and no app dependencies. Tests must never reach the live database: when anything is
 // missing or points at the live project, this throws instead of falling back.
 
-/** Project ref of the live Supabase project (already public in next.config.ts). */
+/** Project ref of the live Supabase project (already public in config/pictureHosts.ts). */
 export const LIVE_SUPABASE_PROJECT_REF = "nstelphunkyedurxjmey";
 
 export type TestEnvironment = {

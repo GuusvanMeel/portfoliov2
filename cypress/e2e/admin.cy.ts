@@ -1,22 +1,8 @@
+import { addPicture, adminProject, logIn, typeInPicture } from "../support/admin";
 import { logFlowMetric } from "../support/logFlowMetric";
 import { editedProject, seedProjects, testProject } from "../support/testData";
 
 // Admin flows against the TEST database, reset to the seed before every test.
-
-const logIn = () => {
-  cy.visit("/admin");
-  cy.env(["TEST_ADMIN_EMAIL", "TEST_ADMIN_PASSWORD"]).then(
-    ({ TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD }) => {
-      cy.get('[name="email"]').type(TEST_ADMIN_EMAIL);
-      cy.get('[name="password"]').type(TEST_ADMIN_PASSWORD, { log: false });
-    },
-  );
-  cy.get('button[type="submit"]').click();
-  cy.location("pathname").should("eq", "/admin");
-  cy.get('[data-cy="create-project"]').should("be.visible");
-};
-
-const adminProject = (title: string) => cy.contains('[data-cy="admin-project"]', title);
 
 /** Makes the next server action on /admin fail, as if the database refused it. */
 const failNextServerAction = () => {
@@ -45,8 +31,12 @@ describe("Admin project management", () => {
       cy.get("#project-description").type(testProject.description);
       cy.get('[name="tags"]').type(testProject.tags);
       cy.get('[name="duration"]').type(testProject.duration);
-      cy.get('[name="image"]').clear().type(testProject.imageUrl);
       cy.get('[name="git"]').type(testProject.githubUrl);
+    });
+    addPicture();
+    typeInPicture(1, "url", testProject.imageUrl);
+
+    cy.get('[data-cy="edit-project-form"]').within(() => {
       // New projects are visible by default.
       cy.get('[data-cy="form-visibility-checkbox"]').should("be.checked");
       cy.get('[data-cy="save-project"]').click();
@@ -63,7 +53,11 @@ describe("Admin project management", () => {
     adminProject(testProject.title).should("be.visible");
 
     cy.visit("/");
-    desktopIcon(testProject.title).should("be.visible");
+    // Without a picture of its own it gets the program icon of the theme.
+    desktopIcon(testProject.title)
+      .should("be.visible")
+      .find<HTMLImageElement>('[data-icon="project"]')
+      .should(($icon) => expect($icon[0].naturalWidth, "program icon").to.be.greaterThan(0));
     logFlowMetric("Admin: create project", start);
   });
 
@@ -158,7 +152,9 @@ describe("Admin project management", () => {
 
       cy.wait("@failedAction");
       cy.get('[data-cy="save-error"]').should("contain.text", "Could not save the project");
-      cy.get('[data-cy="edit-project-form"]').should("be.visible");
+      // The form is longer than the screen, so look at the button that was used.
+      cy.get('[data-cy="edit-project-form"] [data-cy="save-project"]').should("be.visible");
+      cy.get('[name="title"]').should("have.value", "Title that must not be saved");
 
       cy.reload();
       adminProject(title).should("be.visible");

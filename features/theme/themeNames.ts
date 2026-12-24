@@ -1,5 +1,5 @@
 /** The only list of theme names; the type and validation are derived from it. */
-export const themeNames = ["Win98", "WinXP", "classicMac"] as const;
+export const themeNames = ["Win98", "WinXP", "Win7", "classicMac", "macOSX"] as const;
 
 export type ThemeName = (typeof themeNames)[number];
 

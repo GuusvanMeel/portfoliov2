@@ -1,0 +1,103 @@
+// Contrast between a text and what is painted behind it, calculated from the page only.
+
+type Rgb = [number, number, number];
+
+/** WCAG AA for normal text. */
+export const minContrast = 4.5;
+
+const colourPattern = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)(?: ([\d.]+)%)?/g;
+
+/** The colours in a CSS value that cover what is behind them, with their place in a gradient. */
+const solidColours = (css: string) =>
+  [...css.matchAll(colourPattern)]
+    .filter((match) => match[4] === undefined || Number(match[4]) === 1)
+    .map((match) => ({
+      colour: match.slice(1, 4).map(Number) as Rgb,
+      place: match[5] === undefined ? undefined : Number(match[5]) / 100,
+    }));
+
+function luminance(colour: Rgb) {
+  const [r, g, b] = colour.map((value) => {
+    const part = value / 255;
+    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(one: Rgb, two: Rgb) {
+  const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** The part of an element's height that the letters of a text take, from 0 to 1. */
+function lettersWithin(text: Element, element: Element) {
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const letters = range.getBoundingClientRect();
+  const box = element.getBoundingClientRect();
+  const middle = (letters.top + letters.bottom) / 2;
+  const half = parseFloat(getComputedStyle(text).fontSize) / 2;
+
+  return [middle - half, middle + half].map((y) => (y - box.top) / box.height);
+}
+
+/** The colours of a gradient from top to bottom that are behind the letters. */
+function verticalColours(gradient: string, from: number, to: number): Rgb[] {
+  const steps = solidColours(gradient);
+  const stops = steps.map(({ colour, place }, index) => ({
+    colour,
+    place: place ?? index / (steps.length - 1),
+  }));
+
+  const colourAt = (place: number): Rgb => {
+    const after = stops.find((stop) => stop.place >= place) ?? stops[stops.length - 1];
+    const before = [...stops].reverse().find((stop) => stop.place <= place) ?? stops[0];
+    const share = after === before ? 0 : (place - before.place) / (after.place - before.place || 1);
+    return before.colour.map((v, i) => Math.round(v + (after.colour[i] - v) * share)) as Rgb;
+  };
+
+  const between = stops.filter(({ place }) => place > from && place < to);
+  return [colourAt(from), ...between.map(({ colour }) => colour), colourAt(to)];
+}
+
+/** The colour of a see-through layer with another colour behind it. */
+const throughLayer = (layer: Rgb, opacity: number, behind: Rgb) =>
+  behind.map((value, i) => Math.round(value * (1 - opacity) + layer[i] * opacity)) as Rgb;
+
+/**
+ * Every colour behind the letters: of the first element around them that paints something. A
+ * see-through background colour is mixed with what is behind it.
+ */
+function coloursBehind(text: Element, element: Element | null = text): Rgb[] {
+  if (!element) return [];
+  const { backgroundImage, backgroundColor } = getComputedStyle(element);
+
+  // Without a direction a gradient runs from top to bottom.
+  if (backgroundImage.startsWith("linear-gradient(rgb")) {
+    const [from, to] = lettersWithin(text, element);
+    return verticalColours(backgroundImage, from, to);
+  }
+
+  const gradient = solidColours(backgroundImage);
+  const colours = gradient.length > 0 ? gradient : solidColours(backgroundColor);
+  if (colours.length > 0) return colours.map(({ colour }) => colour);
+
+  const behind = coloursBehind(text, element.parentElement);
+  const [layer] = [...backgroundColor.matchAll(colourPattern)];
+  return layer
+    ? behind.map((colour) =>
+        throughLayer(layer.slice(1, 4).map(Number) as Rgb, Number(layer[4]), colour),
+      )
+    : behind;
+}
+
+/** Checks the text colour of an element against every colour of the background behind it. */
+export function expectReadable(element: Element, name: string) {
+  const [{ colour: text }] = solidColours(getComputedStyle(element).color);
+  const behind = coloursBehind(element);
+
+  expect(behind, `${name} background`).not.to.have.length(0);
+  for (const colour of behind) {
+    expect(contrast(text, colour), `${name} on ${colour}`).to.be.at.least(minContrast);
+  }
+}

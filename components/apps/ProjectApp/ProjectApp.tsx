@@ -1,58 +1,38 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
-import { projectImage } from "@/features/images/imageUrls";
+import PictureCarousel from "@/components/PictureCarousel/PictureCarousel";
 import type { DisplayProject } from "@/features/projects/types";
 import { messages } from "@/content/en";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
 import styles from "./ProjectApp.module.css";
 
-type ProjectLayout = "landscape" | "block" | "mobile";
-
 const text = messages.apps.project;
 
-const layoutButtons: { layout: ProjectLayout; label: string }[] = [
-  { layout: "landscape", label: text.layoutLandscape },
-  { layout: "block", label: text.layoutBlock },
-  { layout: "mobile", label: text.layoutMobile },
-];
+type ProjectAppProps = Readonly<{
+  project: DisplayProject;
+  pictureIndex: number;
+  onPictureChange: (index: number) => void;
+}>;
 
-export default function ProjectApp({
-  title,
-  description,
-  tags,
-  imageSrc,
-  duration,
-  githubLink,
-}: Readonly<DisplayProject>) {
+export default function ProjectApp({ project, pictureIndex, onPictureChange }: ProjectAppProps) {
+  const { title, description, tags, layout, pictures, duration, githubLink } = project;
   const { definition } = useThemeDefinition();
-  const [layout, setLayout] = useState<ProjectLayout>("landscape");
+  const hasPictures = pictures.length > 0;
 
-  const imageClass = {
-    landscape: styles.landscapeImage,
-    block: styles.blockImage,
-    mobile: styles.mobileImage,
-  }[layout];
-
-  const image = (
-    <section>
-      <div className={`${styles.imageWrapper} ${imageClass} ${definition.project.image}`}>
-        <Image
-          src={projectImage.window(imageSrc)}
-          alt={title}
-          fill
-          sizes="(max-width: 1200px) 100vw, 900px"
-          className={styles.image}
-        />
-      </div>
-    </section>
+  const carousel = hasPictures && (
+    <PictureCarousel
+      title={title}
+      pictures={pictures}
+      layout={layout}
+      index={pictureIndex}
+      onIndexChange={onPictureChange}
+    />
   );
 
   const meta = (
     <div className={styles.meta}>
       <div className={styles.metaGroup}>
-        <span className={styles.metaLabel}>{text.techUsed}</span>
+        <span className={definition.project.label}>{text.techUsed}</span>
 
         <div className={styles.chipList}>
           {tags.map((tag) => (
@@ -64,7 +44,7 @@ export default function ProjectApp({
       </div>
 
       <div className={styles.metaGroup}>
-        <span className={styles.metaLabel}>{text.timeSpent}</span>
+        <span className={definition.project.label}>{text.timeSpent}</span>
 
         <span className={`${styles.duration} ${definition.project.duration}`}>{duration}</span>
       </div>
@@ -83,73 +63,66 @@ export default function ProjectApp({
   );
 
   const descriptionBlock = (
-    <div className={`${styles.descriptionBlock} ${definition.project.description}`}>
-      <div>
-        <span className={styles.sectionTitle}>{text.description}</span>
-
-        <div className={`${styles.descriptionBlock} ${definition.project.description}`}>
-          <p className={styles.description}>{description}</p>
-        </div>
-      </div>
+    <div
+      className={`${styles.descriptionBlock} ${definition.project.description} ${definition.controls.scrollbar}`}
+    >
+      <p className={styles.description}>{description}</p>
     </div>
   );
 
   return (
-    <article className={styles.project}>
-      <div className={styles.layoutControls}>
-        {layoutButtons.map((button) => (
-          <button
-            key={button.layout}
-            type="button"
-            className={`${styles.layoutButton} ${definition.controls.button}`}
-            onClick={() => setLayout(button.layout)}
-          >
-            {button.label}
-          </button>
-        ))}
-      </div>
+    <article data-cy="project" data-layout={layout} className={styles.project}>
+      {!hasPictures && (
+        <section className={styles.textLayout}>
+          <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
+          {meta}
 
-      {layout === "landscape" && (
+          <span className={definition.project.label}>{text.description}</span>
+          {descriptionBlock}
+        </section>
+      )}
+
+      {hasPictures && layout === "landscape" && (
         <section className={styles.landscapeLayout}>
-          <h2 className={styles.title}>{title}</h2>
+          <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
 
           <div className={styles.landscapeGrid}>
-            {image}
+            {carousel}
 
             <div className={styles.sideInfo}>
               {meta}
 
-              <span className={styles.sectionTitle}>{text.description}</span>
+              <span className={definition.project.label}>{text.description}</span>
               {descriptionBlock}
             </div>
           </div>
         </section>
       )}
 
-      {layout === "block" && (
+      {hasPictures && layout === "block" && (
         <section className={styles.blockLayout}>
           <div className={styles.mediaColumn}>
-            {image}
+            {carousel}
             {meta}
           </div>
 
           <div className={styles.contentColumn}>
-            <h2 className={styles.title}>{title}</h2>
-            <span className={styles.sectionTitle}>{text.description}</span>
+            <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
+            <span className={definition.project.label}>{text.description}</span>
             {descriptionBlock}
           </div>
         </section>
       )}
 
-      {layout === "mobile" && (
+      {hasPictures && layout === "mobile" && (
         <section className={styles.mobileLayout}>
-          <div className={styles.mobileMediaColumn}>{image}</div>
+          <div className={styles.mobileMediaColumn}>{carousel}</div>
 
           <div className={styles.contentColumn}>
-            <h2 className={styles.title}>{title}</h2>
+            <h2 className={`${styles.title} ${definition.project.title}`}>{title}</h2>
             {meta}
 
-            <span className={styles.sectionTitle}>{text.description}</span>
+            <span className={definition.project.label}>{text.description}</span>
             {descriptionBlock}
           </div>
         </section>
