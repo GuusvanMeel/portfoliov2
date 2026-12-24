@@ -83,7 +83,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
         })}
       </div>
 
-      <div data-cy="window-layer" className={styles.windowLayer}>
+      <div data-cy="window-layer" data-window-layer="" className={styles.windowLayer}>
         {windows
           .filter((window) => !window.minimized)
           .map((window) => {

@@ -41,11 +41,11 @@ original has nothing there; use `hidden` to leave a part out completely.
 
 ### System
 
-| Part            | What it is                                                                               | States |
-| --------------- | ---------------------------------------------------------------------------------------- | ------ |
-| `system.name`   | Not a class: the full name, as visitors see it in the theme switcher and the tray        | –      |
-| `system.family` | Not a class: the group in the theme switcher: `windows`, `macintosh`, `linux` or `other` | –      |
-| `system.year`   | Not a class: the year in which this version came out. The groups are ordered by it       | –      |
+| Part            | What it is                                                                                | States |
+| --------------- | ----------------------------------------------------------------------------------------- | ------ |
+| `system.name`   | Not a class: the full name, as visitors see it in the theme switcher and the tray         | –      |
+| `system.family` | Not a class: the button in the theme switcher: `windows`, `macintosh`, `linux` or `other` | –      |
+| `system.year`   | Not a class: the year in which this version came out. The menus are ordered by it         | –      |
 
 ### Desktop
 
@@ -117,20 +117,25 @@ window and the tray.
 
 ### Theme switcher
 
-A tile for every style, with its start logo above its full name and its year, in a group for its family. The logos
-come from `icons.files`, so a new style appears by itself. The headings of the groups look like `project.label`.
+Four buttons, one for every kind of system (`system.family`), with a logo above its name. The logos are the same in
+every style and are in `features/theme/themeFamilies.ts`. A button opens a menu with the styles of that kind. The menu
+looks like the start menu: `startMenu.panel` and `startMenu.list` without the banner, and `startMenu.item` for every
+line, with the start logo, the full name and the year of the style. A new style appears by itself.
 
-| Part                         | What it is                                                        | States               |
-| ---------------------------- | ----------------------------------------------------------------- | -------------------- |
-| `themeSwitcher.option`       | A tile                                                            | hover, active, focus |
-| `themeSwitcher.optionActive` | The tile of the style that is on. Replaces `themeSwitcher.option` | chosen, focus        |
+An open button differs from the others by more than colour: in form, such as a thicker edge, a bevel turned in or
+bold letters, or by at least 3:1 in lightness. Do not make it wider or higher.
+
+| Part                     | What it is                                                   | States               |
+| ------------------------ | ------------------------------------------------------------ | -------------------- |
+| `themeSwitcher.kind`     | A button                                                     | hover, active, focus |
+| `themeSwitcher.kindOpen` | The button whose menu is open. Replaces `themeSwitcher.kind` | open, focus          |
 
 ### Project window
 
 | Part                  | What it is                                                                                | States               |
 | --------------------- | ----------------------------------------------------------------------------------------- | -------------------- |
 | `project.title`       | The name of the project                                                                   | –                    |
-| `project.label`       | A small heading: Tech used, Time spent, Description, and the groups of the theme switcher | –                    |
+| `project.label`       | A small heading: Tech used, Time spent, Description                                       | –                    |
 | `project.image`       | The area behind the pictures. Small pictures do not fill it                               | –                    |
 | `project.pictureBar`  | The bar with the picture controls. A test measures the contrast of its text               | –                    |
 | `project.tag`         | One technique in the list                                                                 | –                    |
@@ -170,6 +175,7 @@ pixel art an even size in an even button and an odd size in an odd one; otherwis
 | `glyphs.next`         | Picture controls, and the row of versions |
 | `glyphs.play`         | Picture controls, play a GIF              |
 | `glyphs.stop`         | Picture controls, stop a GIF              |
+| `glyphs.check`        | Menu of the theme switcher, chosen style  |
 
 ### Icons
 
@@ -179,7 +185,7 @@ background, and is different from the others. Files that are drawn with sharp pi
 
 | Part                         | File                | Where                                                              |
 | ---------------------------- | ------------------- | ------------------------------------------------------------------ |
-| `icons.files.start-button`   | `TaskbarLogo.png`   | Start button, and the tile of the style in the theme switcher      |
+| `icons.files.start-button`   | `TaskbarLogo.png`   | Start button, and the line of the style in the theme switcher      |
 | `icons.files.theme-switcher` | `ThemeSwitcher.png` | Menu, title bar and window entry of the theme switcher             |
 | `icons.files.about`          | `About.png`         | Menu, title bar and window entry of About me                       |
 | `icons.files.contact`        | `Contact.png`       | Menu, title bar and window entry of Contact                        |
@@ -239,6 +245,7 @@ Sizes as CSS values. They are CSS variables on the desktop, so every component c
 5. Look at it in the browser: two windows (active and inactive), the open menu, a project window with
    pictures, a long description, a selected icon, the Contact form, and everything with Tab.
 6. Say in `originals` of `cypress/e2e/styles.cy.ts` where the original has its bar, close button, minimize button and title.
+   Add the full name to `fullNames` and the year to `kinds` in `cypress/support/windows.ts`.
    All other tests go through every style by themselves: `npx vitest run features/theme` and
    `npx cypress run --spec cypress/e2e/styles.cy.ts`.
 

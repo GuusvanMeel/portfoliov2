@@ -1,3 +1,4 @@
+import { smoothCheck } from "@/features/theme/themes/shared";
 import type { ThemeDefinition } from "@/features/theme/types";
 
 // Reference sheet: docs/style-core.md, "Mac OS X".
@@ -8,7 +9,7 @@ const gel =
   "rounded-full border shadow-[inset_0_1px_2px_#ffffff,0_1px_2px_#00000040] text-black enabled:active:brightness-85 disabled:text-[#606060]";
 const button = `${gel} ${focus} border-[#8a8a8a] bg-[linear-gradient(180deg,#ffffff,#f0f0f0_45%,#dcdcdc_50%,#ffffff)]`;
 const light = "rounded-full border text-[#3d0000] [&>svg]:opacity-0 [&>svg]:hover:opacity-100";
-const option = `rounded-[8px] border text-black shadow-[0_1px_2px_#00000040] ${focus}`;
+const kind = `rounded-[8px] border text-black ${focus}`;
 const pinstripes = "bg-[repeating-linear-gradient(180deg,#ffffff_0_2px,#f1f1f1_2px_4px)]";
 const field = "border border-[#a8a8a8] border-t-[#7d7d7d] bg-white text-black";
 
@@ -93,6 +94,7 @@ export const macOsX: ThemeDefinition = {
       "[&::-webkit-scrollbar]:w-[15px] [&::-webkit-scrollbar-track]:bg-[linear-gradient(90deg,#c4c4c4,#f4f4f4_40%,#ffffff)] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border [&::-webkit-scrollbar-thumb]:border-[#3a6fb5] [&::-webkit-scrollbar-thumb]:bg-[linear-gradient(90deg,#8fc2f5,#d3eafd_25%,#5b9fe6_50%,#a8dcff)] [&::-webkit-scrollbar-button:single-button]:block [&::-webkit-scrollbar-button:single-button]:h-[16px] [&::-webkit-scrollbar-button:single-button:vertical:decrement]:bg-[url('/scrollbars/macOSX/up.svg')] [&::-webkit-scrollbar-button:single-button:vertical:increment]:bg-[url('/scrollbars/macOSX/down.svg')] supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-color:#5b9fe6_#eeeeee]",
   },
   glyphs: {
+    check: smoothCheck,
     minimize: { width: 8, height: 8, path: "M0 3h8v2H0z" },
     maximize: { width: 8, height: 8, path: "M3 0h2v3h3v2H5v3H3V5H0V3h3z" },
     close: {
@@ -111,8 +113,8 @@ export const macOsX: ThemeDefinition = {
     stop: { width: 9, height: 9, path: "M0 0h9v9H0z" },
   },
   themeSwitcher: {
-    option: `${option} border-[#a8a8a8] bg-[linear-gradient(180deg,#ffffff,#f0f0f0_45%,#e4e4e4_50%,#ffffff)] hover:border-[#5a9ae0]`,
-    optionActive: `${option} border-[#2d5f9e] bg-[linear-gradient(180deg,#d9ebfc,#9fcbf5_45%,#69aef0_50%,#b5e4ff)]`,
+    kind: `${kind} border-[#a8a8a8] bg-[linear-gradient(180deg,#ffffff,#f0f0f0_45%,#e4e4e4_50%,#ffffff)] shadow-[0_1px_2px_#00000040] hover:border-[#5a9ae0] active:bg-[linear-gradient(180deg,#d6d6d6,#c8c8c8_45%,#bcbcbc_50%,#d6d6d6)]`,
+    kindOpen: `${kind} border-[#2d5f9e] bg-[linear-gradient(180deg,#d9ebfc,#9fcbf5_45%,#69aef0_50%,#b5e4ff)] shadow-[inset_0_0_0_1px_#2d5f9e,inset_0_2px_4px_1px_#00000040]`,
   },
   project: {
     title: "text-[19px] font-bold",

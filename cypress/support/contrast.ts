@@ -93,6 +93,92 @@ function coloursBehind(text: Element, element: Element | null = text): Rgb[] {
 
 const textColour = (element: Element) => solidColours(getComputedStyle(element).color)[0].colour;
 
+const colourList = (css: string) => solidColours(css).map(({ colour }) => colour);
+
+/** Every colour of the first element from here outwards that paints something. */
+function coloursAround(element: Element | null): Rgb[] {
+  if (!element) return [];
+  const { backgroundImage, backgroundColor } = getComputedStyle(element);
+  const gradient = colourList(backgroundImage);
+  const colours = gradient.length > 0 ? gradient : colourList(backgroundColor);
+  return colours.length > 0 ? colours : coloursAround(element.parentElement);
+}
+
+/** The form of a button: its edges and letters, where an edge is only lighter or darker. */
+function formOf(button: Element) {
+  const { boxShadow, borderWidth, borderStyle, borderRadius, fontWeight } =
+    getComputedStyle(button);
+  const surface = luminance(coloursAround(button)[0]);
+  const edges = boxShadow.replace(colourPattern, (...match) => {
+    const colour = match.slice(1, 4).map(Number) as Rgb;
+    return luminance(colour) > surface ? "light" : "dark";
+  });
+  return [edges, borderWidth, borderStyle, borderRadius, fontWeight].join("|");
+}
+
+/** WCAG AA for everything that is not text. */
+const minPartContrast = 3;
+
+/** Pixels of a picture of 96 x 96 that belong to its edge. */
+const edgeWidth = 12;
+
+/** Whether two buttons can be told apart without seeing colours: by form, or by light and dark. */
+export function differsWithoutColour(one: Element, two: Element) {
+  const [first, second] = [one, two].map(coloursAround);
+  return (
+    formOf(one) !== formOf(two) ||
+    first.every((a) => second.every((b) => contrast(a, b) >= minPartContrast))
+  );
+}
+
+/**
+ * The colours at the edge of a picture, read from its pixels. For every row, from both sides: the
+ * first solid colour, and the colour just inside it when that stands out against it. A row without
+ * such a second colour only counts when no row has one: it is the top or the bottom of an outline.
+ */
+export function edgesOf(image: HTMLImageElement): Rgb[][] {
+  const canvas = document.createElement("canvas");
+  const { naturalWidth: width, naturalHeight: height } = image;
+  Object.assign(canvas, { width, height });
+  const context = canvas.getContext("2d")!;
+  context.drawImage(image, 0, 0);
+  const { data } = context.getImageData(0, 0, width, height);
+
+  const rows = Array.from({ length: height }, (_, y) =>
+    Array.from({ length: width }, (_, x) => [
+      ...data.slice((y * width + x) * 4, (y * width + x) * 4 + 4),
+    ])
+      .filter(([, , , alpha]) => alpha === 255)
+      .map((pixel) => pixel.slice(0, 3) as Rgb),
+  );
+
+  const edges = rows
+    .filter((row) => row.length > 0)
+    .flatMap((row) => [row, [...row].reverse()])
+    .map(([outer, ...others]) => {
+      // Close to the edge, and the one that stands out most: between two colours the pixels are mixed.
+      const [inner] = others
+        .slice(0, edgeWidth)
+        .sort((one, two) => contrast(two, outer) - contrast(one, outer));
+      return inner && contrast(inner, outer) >= minPartContrast ? [outer, inner] : [outer];
+    });
+  const withInner = edges.filter((edge) => edge.length > 1);
+  return withInner.length > 0 ? withInner : edges;
+}
+
+/** Rows that run along an edge have mixed pixels, so not every single row has to stand out. */
+const minVisibleEdge = 0.95;
+
+/** The colours behind a picture that too much of its edge does not stand out against. */
+export function hiddenOn(edges: Rgb[][], picture: Element) {
+  return coloursAround(picture.parentElement).filter((behind) => {
+    const visible = edges.filter((edge) =>
+      edge.some((colour) => contrast(colour, behind) >= minPartContrast),
+    );
+    return visible.length < edges.length * minVisibleEdge;
+  });
+}
+
 /** Checks the text colour of an element against every colour of the background behind it. */
 export function expectReadable(element: Element, name: string) {
   const text = textColour(element);

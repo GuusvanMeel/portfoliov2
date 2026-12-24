@@ -20,7 +20,15 @@ export type Glyph = {
 };
 
 export type GlyphName =
-  "minimize" | "maximize" | "close" | "taskbarClose" | "previous" | "next" | "play" | "stop";
+  | "minimize"
+  | "maximize"
+  | "close"
+  | "taskbarClose"
+  | "previous"
+  | "next"
+  | "play"
+  | "stop"
+  | "check";
 
 export type ThemeIconName = MenuApp | "start-button" | "admin-login" | "project";
 
@@ -60,7 +68,7 @@ export type MetricName =
   | "--version-list-margin"
   | "--version-page-padding";
 
-/** The groups of the theme switcher, in the order in which it shows them. */
+/** The kinds of systems, in the order of their buttons in the theme switcher. */
 export const themeFamilies = ["windows", "macintosh", "linux", "other"] as const;
 
 export type ThemeFamily = (typeof themeFamilies)[number];
@@ -112,10 +120,11 @@ export type ThemeDefinition = {
     scrollbar: string;
   };
   glyphs: Record<GlyphName, Glyph>;
-  /** The choices in the theme switcher: a tile with the logo and the name of a system. */
+  /** The buttons of the theme switcher: the logo of a kind of systems above its name. */
   themeSwitcher: {
-    option: string;
-    optionActive: string;
+    kind: string;
+    /** The button whose menu is open. Differs by more than colour. */
+    kindOpen: string;
   };
   project: {
     title: string;

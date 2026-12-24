@@ -512,7 +512,7 @@ describe("Projects with many versions", () => {
     clickArrowToTheEnd(rowForward);
     tab(last).click({ scrollBehavior: false });
     openApp("theme-switcher");
-    for (const theme of ["classicMac", "macOSX", "Win7", "WinXP"]) {
+    for (const theme of ["classicMac", "macOSX", "Win7", "WinXP"] as const) {
       chooseTheme(theme);
       inMany(chosenTab).should("have.text", last);
       expectTabInView(many, last);

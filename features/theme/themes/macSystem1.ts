@@ -85,8 +85,8 @@ export const macSystem1: ThemeDefinition = {
     close: { width: 1, height: 1, path: "" },
   },
   themeSwitcher: {
-    option: `${box} ${focus} hover:shadow-[0_0_0_1px_#000000]`,
-    optionActive: `border border-black bg-black text-white ${focus}`,
+    kind: `${box} ${focus} hover:shadow-[0_0_0_1px_#000000] active:bg-black active:text-white`,
+    kindOpen: `border border-black bg-black text-white ${focus}`,
   },
   project: {
     title: "text-[17px] [font-family:'GuusOS_Chicago',Charcoal,Geneva,sans-serif]",

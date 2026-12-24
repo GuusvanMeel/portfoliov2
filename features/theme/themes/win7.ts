@@ -1,3 +1,4 @@
+import { smoothCheck } from "@/features/theme/themes/shared";
 import type { ThemeDefinition } from "@/features/theme/types";
 
 // Reference sheet: docs/style-core.md, "Windows 7".
@@ -7,7 +8,7 @@ const focus =
 const buttonShape =
   "rounded-[3px] border bg-[linear-gradient(180deg,#f2f2f2_45%,#ebebeb_45%,#cfcfcf)] text-black shadow-[inset_0_0_0_1px_#ffffffcc] enabled:hover:border-[#3c7fb1] enabled:hover:bg-[linear-gradient(180deg,#eaf6fd_45%,#bee6fd_45%,#a7d9f5)] enabled:active:border-[#2c628b] enabled:active:bg-[linear-gradient(180deg,#e5f4fc,#c4e5f6_30%,#98d1ef_50%,#68b3db)] enabled:active:shadow-[inset_0_1px_3px_#00000055] disabled:text-[#606060]";
 const button = `${buttonShape} ${focus} border-[#8e8f8f]`;
-const option = `rounded-[3px] border text-black shadow-[inset_0_0_0_1px_#ffffffcc] ${focus}`;
+const kind = `rounded-[3px] border text-black ${focus}`;
 const titleButton =
   "self-start border border-t-0 border-[#33475c] text-white shadow-[inset_0_0_0_1px_#ffffff88] [&>svg]:drop-shadow-[0_0_1px_#1c2b3a] focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-white focus-visible:outline-offset-[-3px]";
 const glassButton =
@@ -93,6 +94,7 @@ export const win7: ThemeDefinition = {
       "[&::-webkit-scrollbar]:w-[17px] [&::-webkit-scrollbar-track]:bg-linear-to-r [&::-webkit-scrollbar-track]:from-[#e3e3e3] [&::-webkit-scrollbar-track]:to-[#f7f7f7] [&::-webkit-scrollbar-thumb]:rounded-[3px] [&::-webkit-scrollbar-thumb]:border [&::-webkit-scrollbar-thumb]:border-[#8e8f8f] [&::-webkit-scrollbar-thumb]:bg-[url('/scrollbars/Win7/grip.svg'),linear-gradient(90deg,#f5f5f5_45%,#e3e3e3_45%,#cfcfcf)] [&::-webkit-scrollbar-thumb]:bg-center [&::-webkit-scrollbar-thumb]:bg-no-repeat [&::-webkit-scrollbar-button:single-button]:block [&::-webkit-scrollbar-button:single-button]:h-[17px] [&::-webkit-scrollbar-button:single-button:vertical:decrement]:bg-[url('/scrollbars/Win7/up.svg')] [&::-webkit-scrollbar-button:single-button:vertical:increment]:bg-[url('/scrollbars/Win7/down.svg')] supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-color:#b4b4b4_#f0f0f0]",
   },
   glyphs: {
+    check: smoothCheck,
     minimize: { width: 11, height: 9, path: "M0 5h11v3H0z" },
     maximize: { width: 11, height: 9, path: "M0 0h11v9H0zM2 3v4h7V3z" },
     close: {
@@ -111,8 +113,8 @@ export const win7: ThemeDefinition = {
     stop: { width: 9, height: 9, path: "M0 0h9v9H0z" },
   },
   themeSwitcher: {
-    option: `${option} border-[#d5dfe8] bg-[#ffffff] hover:border-[#b8d6fb] hover:bg-[linear-gradient(180deg,#fafbfd,#ebf3fd)]`,
-    optionActive: `${option} border-[#7da2ce] bg-[linear-gradient(180deg,#dcebfc,#c1dbfc)]`,
+    kind: `${kind} border-[#d5dfe8] bg-[#ffffff] shadow-[inset_0_0_0_1px_#ffffffcc] hover:border-[#b8d6fb] hover:bg-[linear-gradient(180deg,#fafbfd,#ebf3fd)] active:bg-[linear-gradient(180deg,#dcebfc,#c1dbfc)]`,
+    kindOpen: `${kind} border-[#3c7fb1] bg-[linear-gradient(180deg,#dcebfc,#c1dbfc)] shadow-[inset_0_0_0_1px_#3c7fb1,inset_0_2px_4px_1px_#00000030]`,
   },
   project: {
     title: "text-[20px] text-[#003399]",

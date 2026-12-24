@@ -91,8 +91,8 @@ export const nextStep: ThemeDefinition = {
     },
   },
   themeSwitcher: {
-    option: `bg-[#aaaaaa] ${raised} hover:bg-[#b8b8b8] ${focus}`,
-    optionActive: `bg-white text-black shadow-[inset_1px_1px_#000000,inset_-1px_-1px_#ffffff,inset_2px_2px_#555555] ${focus}`,
+    kind: `bg-[#aaaaaa] ${raised} hover:bg-[#b8b8b8] active:bg-white active:shadow-[inset_1px_1px_#000000,inset_-1px_-1px_#ffffff] ${focus}`,
+    kindOpen: `bg-white text-black shadow-[inset_1px_1px_#000000,inset_-1px_-1px_#ffffff,inset_2px_2px_#555555] ${focus}`,
   },
   project: {
     title: "text-[20px] font-bold",

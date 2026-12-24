@@ -1,7 +1,19 @@
 import { themeNames, type ThemeName } from "../../features/theme/themeNames";
-import { expectAllReadable } from "../support/contrast";
+import { differsWithoutColour, edgesOf, expectAllReadable, hiddenOn } from "../support/contrast";
+import { hover, pressDown, releaseOver } from "../support/hover";
 import { logFlowMetric } from "../support/logFlowMetric";
-import { barSpace, chooseTheme, rectOf, startButton, windowOfType } from "../support/windows";
+import {
+  barSpace,
+  chooseTheme,
+  kindButton,
+  kindNames,
+  kindOf,
+  openKind,
+  rectOf,
+  startButton,
+  themeMenu,
+  windowOfType,
+} from "../support/windows";
 
 // What makes each style look like its original (docs/style-core.md). These tests never write data.
 
@@ -58,13 +70,21 @@ function lookOf($bar: JQuery<HTMLElement>) {
   return [bar.backgroundImage, bar.backgroundColor, title.color, title.backgroundColor].join("|");
 }
 
-/** Everything that can show that an element has the focus. */
-function focusLookOf(element: Element) {
+/** Everything that can show the state of a button: focus, pointed at, pressed or open. */
+function stateLookOf(element: Element) {
   const look = getComputedStyle(element);
   const outline = look.outlineStyle === "none" || look.outlineWidth === "0px" ? "" : look.outline;
   const { boxShadow, backgroundColor, backgroundImage, borderColor, color } = look;
   return [outline, boxShadow, backgroundColor, backgroundImage, borderColor, color].join("|");
 }
+
+/** A look that changes slowly would still be the old one when it is read. */
+const stopTransitions = () =>
+  cy.document().then((page) => {
+    const style = page.createElement("style");
+    style.textContent = "* { transition: none !important; }";
+    page.head.append(style);
+  });
 
 describe("Styles", () => {
   beforeEach(() => {
@@ -240,40 +260,146 @@ describe("Styles", () => {
       '[data-cy="taskbar-entry"] button',
       '[data-cy="window-close"]',
       '[data-cy="window-minimize"]',
-      '[data-cy="theme-option"][aria-pressed="false"]',
-      '[data-cy="theme-option"][aria-pressed="true"]',
       '[data-window-type="contact"] input',
       '[data-window-type="contact"] textarea',
       '[data-window-type="contact"] [data-cy="window-content"] button',
     ];
-    // A look that changes slowly would still be the old one when it is read.
-    cy.document().then((page) => {
-      const style = page.createElement("style");
-      style.textContent = "* { transition: none !important; }";
-      page.head.append(style);
-    });
+    const switcherParts = [
+      '[data-cy="theme-kind"][aria-expanded="false"]',
+      '[data-cy="theme-kind"][aria-expanded="true"]',
+      '[data-cy="theme-option"][aria-pressed="false"]',
+      '[data-cy="theme-option"][aria-pressed="true"]',
+    ];
+    const expectVisibleFocus = (theme: ThemeName, wanted: string[]) => {
+      // After a key the browser shows the focus, also when a script moves it.
+      cy.press(Cypress.Keyboard.Keys.TAB);
+
+      cy.document().then((page) => {
+        const invisible = wanted.filter((part) => {
+          const element = page.querySelector<HTMLElement>(part)!;
+          (page.activeElement as HTMLElement | null)?.blur();
+          const without = stateLookOf(element);
+          element.focus();
+          expect(element.matches(":focus-visible"), `${theme} focus on ${part}`).to.eq(true);
+          return stateLookOf(element) === without;
+        });
+        expect(invisible, `${theme}: no visible focus`).to.deep.eq([]);
+      });
+    };
+    stopTransitions();
 
     themeNames.forEach((theme) => {
       chooseTheme(theme);
       startButton().click();
       cy.get('[data-cy="start-menu"]').should("be.visible");
-      // After a key the browser shows the focus, also when a script moves it.
-      cy.press(Cypress.Keyboard.Keys.TAB);
+      expectVisibleFocus(theme, parts);
 
-      cy.document().then((page) => {
-        const invisible = parts.filter((part) => {
-          const element = page.querySelector<HTMLElement>(part)!;
-          (page.activeElement as HTMLElement | null)?.blur();
-          const without = focusLookOf(element);
-          element.focus();
-          expect(element.matches(":focus-visible"), `${theme} focus on ${part}`).to.eq(true);
-          return focusLookOf(element) === without;
-        });
-        expect(invisible, `${theme}: no visible focus`).to.deep.eq([]);
-      });
-      startButton().click();
+      // Opening this menu closes the other one.
+      openKind(kindOf(theme));
+      expectVisibleFocus(theme, switcherParts);
+      kindButton(kindOf(theme)).click();
     });
     logFlowMetric("Styles: keyboard focus", start);
+  });
+
+  it("shows the names in the theme switcher on one line and completely in every style", () => {
+    const start = performance.now();
+
+    /** The parts whose text is cut off, takes two lines or sticks out of its button. */
+    const faultsOf = (texts: HTMLElement[]) =>
+      texts
+        .filter((text) => {
+          const button = text.closest("button")!.getBoundingClientRect();
+          const { left, right, height } = text.getBoundingClientRect();
+          const oneLine = parseFloat(getComputedStyle(text).fontSize) * 1.6;
+          return left < button.left || right > button.right || height > oneLine;
+        })
+        .map((text) => text.textContent);
+
+    themeNames.forEach((theme) => {
+      chooseTheme(theme);
+      cy.get('[data-cy="kind-name"]').should(($names) => {
+        expect($names).to.have.length(kindNames.length);
+        expect(faultsOf([...$names]), `${theme} buttons`).to.deep.eq([]);
+      });
+      kindNames.forEach((kind) => {
+        openKind(kind);
+        cy.get('[data-cy="theme-option"] > span').should(($texts) => {
+          const texts = [...$texts].filter((text) => text.textContent !== "");
+          expect(faultsOf(texts), `${theme} menu of ${kind}`).to.deep.eq([]);
+          const list = $texts[0].closest("button")!.parentElement!;
+          expect(list.scrollWidth, `${theme} width of ${kind}`).to.be.at.most(list.clientWidth);
+        });
+      });
+      kindButton("other").click();
+    });
+    logFlowMetric("Styles: names in the theme switcher", start);
+  });
+
+  it("shows the state of every part of the theme switcher in every style", () => {
+    const start = performance.now();
+    let edges: ReturnType<typeof edgesOf>[] = [];
+    cy.get<HTMLImageElement>('[data-cy="kind-logo"]').should(($logos) => {
+      expect($logos).to.have.length(kindNames.length);
+      for (const logo of $logos) expect(logo.naturalWidth, logo.src).to.eq(96);
+      edges = [...$logos].map(edgesOf);
+    });
+    stopTransitions();
+
+    themeNames.forEach((theme) => {
+      const looks: Record<string, string> = {};
+      /** Checks a state of the button of Mac, and that it looks different from the normal one. */
+      const checkMac = (state: string) =>
+        kindButton("macintosh").then(($mac) => {
+          looks[state] = stateLookOf($mac[0]);
+          expectAllReadable($mac.find('[data-cy="kind-name"]'), `${theme} ${state} button`);
+          expect(hiddenOn(edges[1], $mac.find("img")[0]), `${theme} ${state} logo`).to.deep.eq([]);
+          if (state !== "normal") {
+            expect(looks[state], `${theme} ${state} button`).not.to.eq(looks.normal);
+          }
+        });
+
+      chooseTheme(theme);
+      windowOfType("theme-switcher").find("p").then(hover);
+      checkMac("normal");
+      kindButton("macintosh").then(hover);
+      checkMac("pointed at");
+      kindButton("macintosh").then(pressDown);
+      checkMac("pressed");
+      windowOfType("theme-switcher").find("p").then(releaseOver);
+
+      // The other three logos on the colours that a button can have.
+      cy.get('[data-cy="kind-logo"]').should(($logos) => {
+        const hidden = [...$logos].flatMap((logo, index) => hiddenOn(edges[index], logo));
+        expect(hidden, `${theme} logos`).to.deep.eq([]);
+      });
+
+      openKind("macintosh");
+      windowOfType("theme-switcher").find("p").then(hover);
+      checkMac("open");
+      cy.get('[data-cy="theme-kind"]').should(($kinds) => {
+        const [windows, mac] = $kinds;
+        expect(differsWithoutColour(mac, windows), `${theme} open without colour`).to.eq(true);
+        const hidden = edges.flatMap((edge) => hiddenOn(edge, mac.querySelector("img")!));
+        expect(hidden, `${theme} logos on an open button`).to.deep.eq([]);
+      });
+
+      const line = () => themeMenu().find('[data-cy="theme-option"]').eq(1);
+      cy.get('[data-cy="theme-option"] > span').should(($texts) => {
+        const texts = [...$texts].filter((text) => text.textContent !== "");
+        expectAllReadable(texts, `${theme} menu`);
+      });
+      line().then(($line) => {
+        const normal = stateLookOf($line[0]);
+        hover($line);
+        line().should(($pointedAt) => {
+          expect(stateLookOf($pointedAt[0]), `${theme} line`).not.to.eq(normal);
+          expectAllReadable($pointedAt.children("[data-cy='theme-name']"), `${theme} line`);
+        });
+      });
+      kindButton("macintosh").click();
+    });
+    logFlowMetric("Styles: states of the theme switcher", start);
   });
 
   it("has readable names under the desktop icons, also for the chosen icon", () => {

@@ -57,9 +57,9 @@ export const messages = {
       currentTheme: "Current theme:",
       families: {
         windows: "Windows",
-        macintosh: "Macintosh",
+        macintosh: "Mac",
         linux: "Linux",
-        other: "Other systems",
+        other: "Various",
       },
     },
     about: {

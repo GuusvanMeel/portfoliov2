@@ -100,8 +100,8 @@ export const atariTos: ThemeDefinition = {
     ),
   },
   themeSwitcher: {
-    option: `${box} hover:bg-[#b8f5b8] ${focus}`,
-    optionActive: `border border-black bg-black text-white ${focus}`,
+    kind: `${box} hover:bg-[#b8f5b8] active:bg-black active:text-white ${focus}`,
+    kindOpen: `border border-black bg-black text-white ${focus}`,
   },
   project: {
     title: "text-[18px]",

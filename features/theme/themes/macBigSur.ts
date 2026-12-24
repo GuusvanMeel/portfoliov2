@@ -57,8 +57,8 @@ export const macBigSur: ThemeDefinition = {
     statusError: "rounded-[8px] border border-[#d0413a] bg-white text-[#a8201a]",
   },
   themeSwitcher: {
-    option: `${card} hover:bg-[#ececec] ${focus}`,
-    optionActive: `rounded-[8px] border border-[#0a5fce] bg-[#0a64d8] text-white ${focus}`,
+    kind: `${card} hover:bg-[#ececec] active:bg-[#d6d6d6] ${focus}`,
+    kindOpen: `rounded-[8px] border border-[#0a5fce] bg-[#0a64d8] text-white ${focus}`,
   },
   project: {
     title: "text-[20px] font-bold text-[#262626]",

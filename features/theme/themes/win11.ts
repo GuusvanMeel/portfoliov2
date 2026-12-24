@@ -88,8 +88,8 @@ export const win11: ThemeDefinition = {
     },
   },
   themeSwitcher: {
-    option: `${card} hover:bg-[#f0f0f0] ${focus}`,
-    optionActive: `rounded-[4px] border border-[#005fb8] bg-[#dcebf9] text-[#1a1a1a] shadow-[inset_0_0_0_1px_#005fb8] ${focus}`,
+    kind: `${card} hover:bg-[#f0f0f0] active:bg-[#dfdfdf] ${focus}`,
+    kindOpen: `rounded-[4px] border border-[#005fb8] bg-[#dcebf9] text-[#1a1a1a] shadow-[inset_0_0_0_1px_#005fb8] ${focus}`,
   },
   project: {
     title: "text-[20px] font-semibold text-[#1a1a1a]",

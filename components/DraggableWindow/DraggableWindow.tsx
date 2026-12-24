@@ -15,7 +15,8 @@ import styles from "./DraggableWindow.module.css";
 type DraggableWindowProps = {
   children: ReactNode;
   width: number;
-  height: number;
+  /** "auto": as high as the content. */
+  height: number | "auto";
   zIndex: number;
   /** Undefined until the window has reported its first position through `onMove`. */
   position?: Position;
@@ -44,7 +45,10 @@ export default function DraggableWindow({
   const { definition } = useThemeDefinition();
   const { ghost } = definition.window;
   const container = useRef<Rnd>(null);
-  const size = { width: Math.max(width, minWidth), height: Math.max(height, minHeight) };
+  const size = {
+    width: Math.max(width, minWidth),
+    height: height === "auto" ? height : Math.max(height, minHeight),
+  };
   const [startPosition] = useState(() =>
     getStartPosition(startPlace, size.width, {
       width: window.innerWidth,
@@ -52,7 +56,7 @@ export default function DraggableWindow({
     }),
   );
   const restingPosition = position ?? startPosition;
-  const { dragPosition, onPointerDown } = useWindowDrag({
+  const { dragBox, onPointerDown } = useWindowDrag({
     position: restingPosition,
     onDragEnd: onMove,
   });
@@ -74,16 +78,16 @@ export default function DraggableWindow({
     // Another theme has other title bars, and the limits depend on those.
   }, [definition]);
 
-  const isGhost = dragPosition !== null && ghost.kind === "translucent";
+  const isGhost = dragBox !== null && ghost.kind === "translucent";
 
   return (
     <>
       <Rnd
         ref={container}
         data-cy="draggable-window"
-        data-dragging={dragPosition ? "" : undefined}
+        data-dragging={dragBox ? "" : undefined}
         size={size}
-        position={isGhost ? dragPosition : restingPosition}
+        position={isGhost ? dragBox : restingPosition}
         style={{ zIndex }}
         className={`${styles.window} ${isGhost ? ghost.className : ""}`}
         onPointerDown={(event: React.PointerEvent<HTMLElement>) => {
@@ -96,12 +100,16 @@ export default function DraggableWindow({
         {children}
       </Rnd>
 
-      {dragPosition && ghost.kind === "outline" && (
+      {dragBox && ghost.kind === "outline" && (
         <div
           data-cy="window-ghost"
           aria-hidden="true"
           className={`${styles.outline} ${ghost.className}`}
-          style={{ ...size, transform: `translate(${dragPosition.x}px, ${dragPosition.y}px)` }}
+          style={{
+            width: dragBox.width,
+            height: dragBox.height,
+            transform: `translate(${dragBox.x}px, ${dragBox.y}px)`,
+          }}
         />
       )}
     </>

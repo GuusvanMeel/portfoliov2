@@ -14,7 +14,7 @@ const documentedParts = [...styleCore.matchAll(/^\| `([a-zA-Z]+\.[^`]+)`/gm)].ma
 function partsOf(value: object, prefix = ""): string[] {
   return Object.entries(value).flatMap(([name, part]) => {
     const isGroup =
-      typeof part === "object" && part !== null && !("path" in part) && !("kind" in part);
+      typeof part === "object" && part !== null && !("path" in part) && name !== "ghost";
     return isGroup ? partsOf(part, `${prefix}${name}.`) : [`${prefix}${name}`];
   });
 }

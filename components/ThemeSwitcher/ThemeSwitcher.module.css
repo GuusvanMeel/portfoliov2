@@ -1,42 +1,28 @@
-.group {
-  margin-top: 14px;
-}
-
-/* Tiles of the same size, three next to each other. */
-.options {
-  margin-top: 6px;
+/* Four buttons of the same size next to each other. */
+.kinds {
+  margin-top: 10px;
 
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
 
-.option {
-  min-width: 0;
-  padding: 10px 2px 8px;
-  /* Not against the edge of the window when it is scrolled into view. */
-  scroll-margin: 10px;
+.kind {
+  width: 100%;
+  padding: 8px 2px 6px;
 
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 
   line-height: 1.2;
-  text-align: center;
+  white-space: nowrap;
   cursor: pointer;
   user-select: none;
 }
 
-/* The size of the smallest logos, so their pixels stay sharp. */
 .logo {
-  width: 32px;
-  height: 32px;
-  margin-bottom: 4px;
-  object-fit: contain;
-}
-
-/* At the bottom of the tile, also when the name of its neighbour takes two lines. */
-.year {
-  margin-top: auto;
+  width: 36px;
+  height: 36px;
 }

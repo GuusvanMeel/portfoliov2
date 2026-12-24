@@ -85,8 +85,8 @@ export const ubuntu804: ThemeDefinition = {
     },
   },
   themeSwitcher: {
-    option: `${button} hover:border-[#6d3a10]`,
-    optionActive: `rounded-[4px] border border-[#6d3a10] bg-[linear-gradient(180deg,#fbe3cb,#f2c79c)] text-[#1a1a1a] ${focus}`,
+    kind: `${button} hover:border-[#6d3a10]`,
+    kindOpen: `rounded-[4px] border border-[#6d3a10] bg-[linear-gradient(180deg,#fbe3cb,#f2c79c)] text-[#1a1a1a] shadow-[inset_0_0_0_1px_#6d3a10,inset_0_2px_4px_1px_#00000040] ${focus}`,
   },
   project: {
     title: "text-[19px] font-bold",

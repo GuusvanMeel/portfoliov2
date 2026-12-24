@@ -38,6 +38,68 @@ export const fullNames: Record<ThemeName, string> = {
   chromeOs: "ChromeOS 117",
 };
 
+/** The four buttons of the theme switcher, each with its styles from old to new and their years. */
+export const kinds = {
+  windows: {
+    name: "Windows",
+    styles: [
+      ["Win1", 1985],
+      ["Win31", 1992],
+      ["Win95", 1995],
+      ["Win98", 1998],
+      ["Win2000", 2000],
+      ["WinXP", 2001],
+      ["WinVista", 2007],
+      ["Win7", 2009],
+      ["Win8", 2012],
+      ["Win10", 2015],
+      ["Win11", 2021],
+    ],
+  },
+  macintosh: {
+    name: "Mac",
+    styles: [
+      ["macSystem1", 1984],
+      ["classicMac", 1997],
+      ["macOSX", 2002],
+      ["macLeopard", 2007],
+      ["macYosemite", 2014],
+      ["macBigSur", 2020],
+    ],
+  },
+  linux: {
+    name: "Linux",
+    styles: [
+      ["ubuntu804", 2008],
+      ["ubuntu2404", 2024],
+      ["fedora", 2024],
+      ["kubuntu", 2024],
+      ["linuxMint", 2024],
+    ],
+  },
+  other: {
+    name: "Various",
+    styles: [
+      ["amiga", 1985],
+      ["atariTos", 1985],
+      ["geos", 1988],
+      ["riscOs", 1992],
+      ["irix", 1994],
+      ["nextStep", 1995],
+      ["os2Warp", 1996],
+      ["beOs", 2000],
+      ["solarisCde", 2002],
+      ["chromeOs", 2023],
+    ],
+  },
+} as const satisfies Record<string, { name: string; styles: [ThemeName, number][] }>;
+
+export type Kind = keyof typeof kinds;
+export const kindNames = Object.keys(kinds) as Kind[];
+
+export const kindOf = (theme: ThemeName) =>
+  kindNames.find((kind) => kinds[kind].styles.some(([style]) => style === theme))!;
+
 /** Space that every theme keeps free at the top and at the bottom of the screen for a bar. */
 export const barSpace = 40;
 
@@ -67,8 +129,21 @@ export const openApp = (app: string) => {
   menuItem(app).click();
 };
 
-export const chooseTheme = (theme: string) => {
-  windowOfType("theme-switcher").find(`[data-theme-option="${theme}"]`).click();
+export const kindButton = (kind: Kind) =>
+  windowOfType("theme-switcher").find(`[data-cy="theme-kind"][data-kind="${kind}"]`);
+
+export const themeMenu = () => cy.get('[data-cy="theme-menu"]');
+
+/** Opens the menu of a kind of systems in the theme switcher. */
+export const openKind = (kind: Kind) => {
+  kindButton(kind).click();
+  themeMenu().should("be.visible").and("have.attr", "aria-label", kinds[kind].name);
+};
+
+/** Chooses a style in the theme switcher, as a visitor does: its kind, and then the style. */
+export const chooseTheme = (theme: ThemeName) => {
+  openKind(kindOf(theme));
+  themeMenu().find(`[data-theme-option="${theme}"]`).click();
   cy.get('[data-cy="desktop"]').should("have.attr", "data-theme", theme);
 };
 
@@ -78,16 +153,28 @@ export const containerOf = (type: string) =>
 
 export const rectOf = ($element: JQuery<HTMLElement>) => $element[0].getBoundingClientRect();
 
-/** Middle of the part of the title bar that is on screen and left of the buttons. */
+/**
+ * Middle of a part of the title bar that is on screen and free of buttons: left of the first button,
+ * or the widest part when that is narrow, as in styles with their buttons on the left.
+ */
 export function grabPoint($window: JQuery<HTMLElement>): Point {
   const bar = $window.find(".window-title-bar")[0].getBoundingClientRect();
-  const button = $window.find(".window-title-bar button")[0].getBoundingClientRect();
+  const buttons = [...$window.find(".window-title-bar button")]
+    .map((button) => button.getBoundingClientRect())
+    .sort((one, two) => one.left - two.left);
   const screenWidth = $window[0].ownerDocument.documentElement.clientWidth;
 
-  return {
-    x: (Math.max(bar.left, 0) + Math.min(button.left, screenWidth)) / 2,
-    y: bar.top + bar.height / 2,
-  };
+  const starts = [bar.left, ...buttons.map(({ right }) => right)];
+  const ends = [...buttons.map(({ left }) => left), bar.right];
+  const parts = starts.map((start, index) => {
+    const left = Math.max(start, 0);
+    const right = Math.min(ends[index], screenWidth);
+    return { middle: (left + right) / 2, width: right - left };
+  });
+  const [widest] = [...parts].sort((one, two) => two.width - one.width);
+  const { middle } = parts[0].width >= 24 ? parts[0] : widest;
+
+  return { x: middle, y: bar.top + bar.height / 2 };
 }
 
 /**

@@ -1,26 +1,72 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import Image from "next/image";
+import ThemeMenu from "@/components/ThemeSwitcher/ThemeMenu";
 import { messages } from "@/content/en";
-import { themeGroups } from "@/features/theme/themeFamilies";
-import { useTheme } from "@/features/theme/ThemeProvider";
-import { themes } from "@/features/theme/themes";
+import { themeGroups, type ThemeGroup } from "@/features/theme/themeFamilies";
+import type { ThemeFamily } from "@/features/theme/types";
 import { useThemeDefinition } from "@/features/theme/useThemeDefinition";
+import { useMenu } from "@/hooks/useMenu";
 import styles from "./ThemeSwitcher.module.css";
 
 const text = messages.apps.themeSwitcher;
 
-export default function ThemeSwitcher() {
-  const { setTheme } = useTheme();
-  const { name, definition } = useThemeDefinition();
-  const chosenRef = useRef<HTMLButtonElement>(null);
-  const look = definition.themeSwitcher;
+type KindProps = {
+  group: ThemeGroup;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
 
-  // The sizes of the letters differ between styles, so the chosen tile could move out of view.
-  useEffect(() => {
-    chosenRef.current?.scrollIntoView({ block: "nearest" });
-  }, [name]);
+/** A kind of systems: its button, directly followed by the menu with its styles. */
+function Kind({ group, open, onOpenChange }: Readonly<KindProps>) {
+  const look = useThemeDefinition().definition.themeSwitcher;
+  const { areaRef, buttonRef, onBlur, toggle, close, closeAndReturn } = useMenu({
+    open,
+    onOpenChange,
+  });
+
+  return (
+    <div ref={areaRef} onBlur={onBlur}>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        data-cy="theme-kind"
+        data-kind={group.family}
+        className={`${styles.kind} ${open ? look.kindOpen : look.kind}`}
+        onClick={toggle}
+      >
+        <Image
+          src={group.logo}
+          alt=""
+          width={36}
+          height={36}
+          unoptimized // a small file already
+          loading="eager"
+          draggable={false}
+          data-cy="kind-logo"
+          className={styles.logo}
+        />
+        <span data-cy="kind-name">{text.families[group.family]}</span>
+      </button>
+
+      {open && (
+        <ThemeMenu
+          group={group}
+          buttonRef={buttonRef}
+          onChosen={closeAndReturn}
+          onScreenChange={close}
+        />
+      )}
+    </div>
+  );
+}
+
+export default function ThemeSwitcher() {
+  const { definition } = useThemeDefinition();
+  // One value, so there is never more than one menu.
+  const [openKind, setOpenKind] = useState<ThemeFamily | null>(null);
 
   return (
     <div>
@@ -28,44 +74,16 @@ export default function ThemeSwitcher() {
         {text.currentTheme} {definition.system.name}
       </p>
 
-      {themeGroups.map(({ family, names }) => (
-        <section key={family} data-cy="theme-family" data-family={family} className={styles.group}>
-          <h2 className={definition.project.label}>{text.families[family]}</h2>
-
-          <div className={styles.options}>
-            {names.map((themeName) => {
-              const { system, icons } = themes[themeName];
-              const chosen = themeName === name;
-
-              return (
-                <button
-                  key={themeName}
-                  ref={chosen ? chosenRef : undefined}
-                  type="button"
-                  aria-pressed={chosen}
-                  data-cy="theme-option"
-                  data-theme-option={themeName}
-                  className={`${styles.option} ${chosen ? look.optionActive : look.option}`}
-                  onClick={() => setTheme(themeName)}
-                >
-                  <Image
-                    src={icons.files["start-button"]}
-                    alt=""
-                    width={32}
-                    height={32}
-                    unoptimized // the original pixels, not a resized copy
-                    draggable={false}
-                    data-cy="theme-logo"
-                    className={`${styles.logo} ${icons.className}`}
-                  />
-                  <span data-cy="theme-name">{system.name}</span>
-                  <span className={styles.year}>{system.year}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+      <div className={styles.kinds}>
+        {themeGroups.map((group) => (
+          <Kind
+            key={group.family}
+            group={group}
+            open={openKind === group.family}
+            onOpenChange={(open) => setOpenKind(open ? group.family : null)}
+          />
+        ))}
+      </div>
     </div>
   );
 }

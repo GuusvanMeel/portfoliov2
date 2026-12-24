@@ -341,7 +341,7 @@ describe("Window dragging", () => {
         const { left, top } = rectOf($contact);
 
         // Also in a theme with the bar at the top.
-        for (const theme of [...themeNames, "WinXP"]) {
+        for (const theme of [...themeNames, "WinXP"] as const) {
           chooseTheme(theme);
           expectPosition("contact", left, top);
         }
