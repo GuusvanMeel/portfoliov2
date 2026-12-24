@@ -137,3 +137,10 @@ A visitor can choose more systems. They are only added when the first three stor
 - Visitors see the full names of the systems.
 - The theme switcher shows a tile with the logo and the name of every style, with space between the tiles.
 - Undecided: a Dock for Mac OS X. Open windows stay in the menu bar.
+
+After the second review:
+
+- The desktop always keeps 40 px free at the top and at the bottom, so icons and windows stay in place when the bar
+  moves to the other side. The icons therefore start below that space, which replaces "at the top left without a
+  gap" of FR-006 in spec 005.
+- The symbol of the maximize button is in the middle of its button.

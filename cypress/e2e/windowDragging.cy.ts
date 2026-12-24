@@ -1,6 +1,7 @@
 import { themeNames } from "../../features/theme/themeNames";
 import { logFlowMetric } from "../support/logFlowMetric";
 import {
+  barSpace,
   chooseTheme,
   containerOf,
   dragWindow,
@@ -10,6 +11,7 @@ import {
   openApp,
   rectOf,
   startDrag,
+  startTop,
   taskbarEntryFor,
   visibleShare,
   windowOfType,
@@ -36,7 +38,7 @@ function expectAtLimit(type: string) {
     expect(visibleShare($container), "visible share").to.be.closeTo(0.5, 0.005);
     const bar = $container.find(".window-title-bar")[0].getBoundingClientRect();
     const taskbar = Cypress.$('[data-cy="taskbar"]')[0].getBoundingClientRect();
-    expect(bar.top, "title bar top").to.be.at.least(0);
+    expect(bar.top, "title bar top").to.be.at.least(barSpace);
     expect(bar.bottom, "title bar bottom").to.be.at.most(taskbar.top + 0.5);
   });
 }
@@ -83,7 +85,7 @@ describe("Window dragging", () => {
       }
 
       dragWindow("contact", 0, -far);
-      expectPosition("contact", 500, 0);
+      expectPosition("contact", 500, barSpace);
       logFlowMetric("Desktop: drag to every edge", start);
     });
 
@@ -143,7 +145,7 @@ describe("Window dragging", () => {
       expectAtLimit("contact");
 
       dragWindow("contact", -300, 0);
-      expectPosition("contact", 900 - 180 - 300, 40);
+      expectPosition("contact", 900 - 180 - 300, startTop);
       logFlowMetric("Desktop: smaller browser", start);
     });
   });
@@ -333,17 +335,15 @@ describe("Window dragging", () => {
     it("keeps windows in place when the theme changes", () => {
       const start = performance.now();
       dragWindow("contact", -400, 120);
-      expectPosition("contact", 640, 160);
+      expectPosition("contact", 640, startTop + 120);
 
       containerOf("contact").then(($contact) => {
         const { left, top } = rectOf($contact);
 
-        // The place on the desktop stays the same; a bar at the top moves the whole desktop down.
+        // Also in a theme with the bar at the top.
         for (const theme of [...themeNames, "WinXP"]) {
           chooseTheme(theme);
-          cy.get('[data-cy="window-layer"]').then(($layer) => {
-            expectPosition("contact", left, top + rectOf($layer).top);
-          });
+          expectPosition("contact", left, top);
         }
       });
       logFlowMetric("Desktop: theme keeps positions", start);
@@ -359,13 +359,13 @@ describe("Window dragging", () => {
       const start = performance.now();
       openApp("about");
       dragWindow("contact", -500, 130);
-      expectPosition("contact", 1440 - 360 - 40 - 500, 170);
+      expectPosition("contact", 1440 - 360 - 40 - 500, startTop + 130);
 
       minimize();
       windowOfType("contact").should("not.exist");
       restore();
 
-      expectPosition("contact", 1440 - 360 - 40 - 500, 170);
+      expectPosition("contact", 1440 - 360 - 40 - 500, startTop + 130);
       windowOfType("contact").then(($contact) => {
         windowOfType("about").then(($about) => {
           expect(zIndexOf($contact)).to.be.greaterThan(zIndexOf($about));
@@ -377,7 +377,7 @@ describe("Window dragging", () => {
     it("restores a minimized window within a smaller browser", () => {
       const start = performance.now();
       dragWindow("contact", 0, 200);
-      expectPosition("contact", 1040, 240);
+      expectPosition("contact", 1040, startTop + 200);
 
       minimize();
       windowOfType("contact").should("not.exist");
@@ -391,13 +391,13 @@ describe("Window dragging", () => {
     it("opens a closed window at its starting position", () => {
       const start = performance.now();
       dragWindow("contact", -500, 130);
-      expectPosition("contact", 540, 170);
+      expectPosition("contact", 540, startTop + 130);
 
       windowOfType("contact").find('[data-cy="window-close"]').click();
       windowOfType("contact").should("not.exist");
       openApp("contact");
 
-      expectPosition("contact", 1040, 40);
+      expectPosition("contact", 1040, startTop);
       logFlowMetric("Desktop: reopen a window", start);
     });
   });

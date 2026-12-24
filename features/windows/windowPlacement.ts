@@ -22,7 +22,8 @@ export const minVisibleShare = 0.5;
 /** Pixels of the grab area that always stay on screen, so a window can be dragged back. */
 export const minVisibleGrabWidth = 24;
 
-const startTop = 40;
+/** A project window just fits on a screen of 720 px. */
+const startTop = 12;
 
 /** `width` is the width the window is drawn with, which can be more than its definition says. */
 export function getStartPosition(place: StartPlace, width: number, area: WorkArea): Position {

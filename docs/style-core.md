@@ -30,6 +30,8 @@ this before you change a style or add one.
    wallpaper of Windows XP.
 9. Windows and what is in them have the sizes of the original. The bar does not: it is at least 36 px high,
    because the original bars are too small on a present screen.
+10. The desktop always keeps 40 px free at the top and at the bottom, also on the side without a bar. Icons and
+    windows stay in the same place when the style changes. A bar is therefore never higher than 40 px.
 
 ## Parts
 
@@ -88,7 +90,7 @@ window and the tray.
 
 | Part                         | What it is                                                                             | States               |
 | ---------------------------- | -------------------------------------------------------------------------------------- | -------------------- |
-| `taskbar.edge`               | Not a class: `bottom` or `top`. Windows and icons get the rest of the screen           | –                    |
+| `taskbar.edge`               | Not a class: `bottom` or `top`. The space on the other side stays free                 | –                    |
 | `taskbar.bar`                | The bar itself. Its text colour is used by everything on it                            | –                    |
 | `taskbar.startButton`        | The button that opens the start menu                                                   | hover, focus, closed |
 | `taskbar.startButtonOpen`    | The same button while the menu is open. Replaces `taskbar.startButton`                 | open                 |
@@ -137,7 +139,8 @@ style appears by itself.
 
 The symbols on buttons. Not classes: draw them with `pixelGlyph("##..", "..##")` (one text per row, `#` is a
 pixel) or give a `path`. They get the colour of the text around them, so a hover or disabled colour works
-by itself.
+by itself. A symbol is put in the middle of its button; empty rows or space in the drawing move it. Give
+pixel art an even size in an even button and an odd size in an odd one; otherwise it falls between two pixels.
 
 | Part                  | Where                                     |
 | --------------------- | ----------------------------------------- |
@@ -172,7 +175,7 @@ Sizes as CSS values. They are CSS variables on the desktop, so every component c
 
 | Part                                | What it sets                                                            |
 | ----------------------------------- | ----------------------------------------------------------------------- |
-| `metrics.--taskbar-height`          | Height of the bar, at least 36 px. Windows and icons get the rest       |
+| `metrics.--taskbar-height`          | Height of the bar, from 36 to 40 px                                     |
 | `metrics.--taskbar-padding`         | Space inside the bar                                                    |
 | `metrics.--taskbar-gap`             | Space between the parts of the bar                                      |
 | `metrics.--taskbar-entry-height`    | Height of a window entry. At least 32 px, so it is easy to click        |

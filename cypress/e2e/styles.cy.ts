@@ -1,7 +1,7 @@
 import { themeNames, type ThemeName } from "../../features/theme/themeNames";
 import { expectReadable } from "../support/contrast";
 import { logFlowMetric } from "../support/logFlowMetric";
-import { chooseTheme, rectOf, startButton, windowOfType } from "../support/windows";
+import { barSpace, chooseTheme, rectOf, startButton, windowOfType } from "../support/windows";
 
 // What makes each style look like its original (docs/style-core.md). These tests never write data.
 
@@ -68,22 +68,24 @@ describe("Styles", () => {
       const original = originals[theme];
       chooseTheme(theme);
 
-      cy.get('[data-cy="window-layer"]').then(($layer) => {
-        cy.get('[data-cy="taskbar"]').should(($bar) => {
-          const bar = rectOf($bar);
-          const layer = rectOf($layer);
-          expect(bar.top, `${theme} bar`).to.eq(original.bar === "top" ? 0 : 720 - bar.height);
-          expect(bar.height + layer.height, `${theme} fills the screen`).to.eq(720);
-          expect(layer.top, `${theme} windows`).to.eq(original.bar === "top" ? bar.height : 0);
-        });
+      // The space for both bars is always free, so nothing moves when the theme changes.
+      cy.get('[data-cy="window-layer"]').should(($layer) => {
+        const { top, bottom } = rectOf($layer);
+        expect([top, bottom], `${theme} windows`).to.deep.eq([barSpace, 720 - barSpace]);
+      });
+      cy.get('[data-cy="taskbar"]').then(($bar) => {
+        const bar = rectOf($bar);
+        expect(bar.top, `${theme} bar`).to.eq(original.bar === "top" ? 0 : 720 - bar.height);
 
         startButton().click();
         // The menu touches the button, which lies a few pixels inside the bar.
         cy.get('[data-cy="start-menu"]').should(($menu) => {
           const menu = rectOf($menu);
-          const layer = rectOf($layer);
-          expect(menu.top, `${theme} menu top`).to.be.at.least(layer.top - 5);
-          expect(menu.bottom, `${theme} menu bottom`).to.be.at.most(layer.bottom + 5);
+          if (original.bar === "top") {
+            expect(menu.top, `${theme} menu`).to.be.closeTo(bar.bottom, 5);
+          } else {
+            expect(menu.bottom, `${theme} menu`).to.be.closeTo(bar.top, 5);
+          }
         });
         startButton().click();
       });
@@ -113,7 +115,7 @@ describe("Styles", () => {
     themeNames.forEach((theme) => {
       chooseTheme(theme);
       cy.get('[data-cy="taskbar"]').should(($bar) =>
-        expect(rectOf($bar).height, `${theme} bar`).to.be.at.least(36),
+        expect(rectOf($bar).height, `${theme} bar`).to.be.within(36, barSpace),
       );
       cy.get('[data-cy="start-button"], [data-cy="taskbar-entry"]').should(($parts) => {
         expect($parts.length, "parts").to.eq(3);
@@ -126,7 +128,7 @@ describe("Styles", () => {
     logFlowMetric("Styles: size of the bar", start);
   });
 
-  it("draws every symbol inside its button and offers no maximize button", () => {
+  it("draws every symbol in the middle of its button and offers no maximize button", () => {
     const start = performance.now();
 
     themeNames.forEach((theme) => {
@@ -147,6 +149,19 @@ describe("Styles", () => {
           expect(glyph.right, `${name} right`).to.be.at.most(around.right);
           expect(glyph.top, `${name} top`).to.be.at.least(around.top);
           expect(glyph.bottom, `${name} bottom`).to.be.at.most(around.bottom);
+
+          // Half a pixel off is normal: an odd symbol in an even button, or an edge without a border.
+          if (button.closest(".window-title-bar").length > 0) {
+            const down = (glyph.top + glyph.bottom - around.top - around.bottom) / 2;
+            expect(middleOf(glyph), `${name} across`).to.be.closeTo(middleOf(around), 1);
+            expect(down, `${name} down`).to.be.closeTo(0, 1);
+
+            // Pixel art looks crooked when it lies between the pixels of the screen.
+            if ($glyph.attr("shape-rendering") === "crispEdges") {
+              const away = [glyph.left - around.left, glyph.top - around.top];
+              expect(away, `${name} on whole pixels`).to.deep.eq(away.map(Math.round));
+            }
+          }
         });
 
       cy.get('[data-cy="window-maximize"]').each(($maximize) => {

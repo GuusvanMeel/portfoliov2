@@ -35,6 +35,8 @@
   flex: none;
   width: var(--title-button-width);
   height: var(--title-button-height);
+  /* A button does this by itself, but the maximize button is not a real one. */
+  align-content: center;
 
   line-height: 1;
 }

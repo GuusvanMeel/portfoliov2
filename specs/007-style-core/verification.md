@@ -83,3 +83,21 @@ The two failures: the switcher was 2 px too low in Windows 7 (its height is now 
 | Start menu: space between the tiles                | no space                               | 0 instead of at least 8       |
 | Styles: bar that is large enough                   | Mac OS X with a bar of 24 px           | 24 instead of at least 36     |
 | Desktop: applies every theme to the bar            | not on purpose: the old name in the test | the bar has another name    |
+
+## After the second review
+
+Changed: 40 px stay free at the top and at the bottom in every style, and the symbols of the title buttons are in the
+middle, in Windows 98 on whole pixels.
+
+Types, ESLint, Prettier, the production build, Vitest (419 of 419) and the complete Cypress suite (93 of 93) pass.
+
+| Test                                         | Broken on purpose                              | Failure                             |
+| -------------------------------------------- | ---------------------------------------------- | ----------------------------------- |
+| Styles: bar, menu and title bar parts        | the free space at the top follows the bar      | windows from 32 instead of 40       |
+| Start menu: only project icons               | the same                                       | first icon at 32 instead of 40      |
+| Window dragging: windows in place            | the same                                       | top 164 instead of 172              |
+| Styles: symbols in the middle                | the maximize symbol not centred                | 2.5 px too high in Windows 98       |
+| Styles: symbols on whole pixels              | the version before the fix                     | 3.5 and 2.5 instead of 4 and 3      |
+
+The other changed numbers in `windowDragging.cy.ts` and `projectPictures.cy.ts` follow from the new place where windows
+open; those tests were not broken on purpose again.

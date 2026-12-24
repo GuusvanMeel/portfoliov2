@@ -1,6 +1,7 @@
 import { themeNames } from "../../features/theme/themeNames";
 import { logFlowMetric } from "../support/logFlowMetric";
 import {
+  barSpace,
   chooseTheme,
   containerOf,
   dragWindow,
@@ -189,10 +190,9 @@ describe("Start menu", () => {
           for (const icon of $icons) {
             expect(icon.dataset.iconId).to.match(/^project-/);
           }
-          // A bar at the top of the screen pushes the icons down, and nothing else does.
-          const bar = Cypress.$('[data-cy="taskbar"]')[0].getBoundingClientRect();
+          // The same place in every theme, wherever the bar is.
           const { left, top } = $icons[0].getBoundingClientRect();
-          expect([left, top], "first icon").to.deep.eq([0, bar.top === 0 ? bar.bottom : 0]);
+          expect([left, top], "first icon").to.deep.eq([0, barSpace]);
         });
         cy.get('[data-cy="theme-option"]').each(($option) => {
           expect($option.closest('[data-window-type="theme-switcher"]')).to.have.length(1);

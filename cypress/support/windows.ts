@@ -11,6 +11,12 @@ export const fullNames: Record<ThemeName, string> = {
   macOSX: "Mac OS X",
 };
 
+/** Space that every theme keeps free at the top and at the bottom of the screen for a bar. */
+export const barSpace = 40;
+
+/** Where a window opens, from the top of the screen. */
+export const startTop = barSpace + 12;
+
 export type Point = { x: number; y: number };
 
 export const windowOfType = (type: string) =>

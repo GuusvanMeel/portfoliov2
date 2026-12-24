@@ -312,8 +312,8 @@ describe("Project pictures", () => {
 
     containerOf("projects").then(($container) => {
       const { left, top } = rectOf($container);
-      dragWindow("projects", 60, -20);
-      expectAt(left + 60, top - 20);
+      dragWindow("projects", 60, 20);
+      expectAt(left + 60, top + 20);
       expectPosition(2);
 
       for (const part of [nextButton, picturePosition, pictureArea]) {
@@ -323,7 +323,7 @@ describe("Project pictures", () => {
           moveDrag({ x: from.x - 80, y: from.y - 40 });
           endDrag({ x: from.x - 80, y: from.y - 40 });
         });
-        expectAt(left + 60, top - 20);
+        expectAt(left + 60, top + 20);
       }
     });
     logFlowMetric("Project: drag a window with pictures", start);

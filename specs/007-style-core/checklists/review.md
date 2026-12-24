@@ -18,6 +18,8 @@ Go through this once for each style. The theme switcher is open at startup.
 - [ ] A chosen desktop icon is clearly chosen, and its name is easy to read
 - [ ] With only Tab, Enter and Escape you always see where you are
 - [ ] The bar is large enough now: 40 px in Windows, 36 px on the Macs
+- [ ] Icons and windows stay in place when you switch between Windows and Mac
+- [ ] The symbols are in the middle of the title buttons
 - [ ] The theme switcher: tiles with logo and full name, the chosen one stands out
 
 ## 2. Windows 98 (redone)

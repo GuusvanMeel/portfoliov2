@@ -56,7 +56,6 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
     type: window.type,
     iconSrc: getProjectIcon(window),
   }));
-  const area = definition.taskbar.edge === "top" ? styles.taskbarTop : styles.taskbarBottom;
 
   return (
     <div
@@ -65,7 +64,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
       className={`absolute inset-0 overflow-clip ${definition.desktop.background} ${definition.desktop.text}`}
       style={definition.metrics as CSSProperties}
     >
-      <div className={`${styles.icons} ${area}`}>
+      <div className={styles.icons}>
         {projects.map((project) => {
           const iconId = `project-${project.id}`;
 
@@ -83,7 +82,7 @@ export default function Desktop({ projects }: Readonly<{ projects: Project[] }>)
         })}
       </div>
 
-      <div data-cy="window-layer" className={`${styles.windowLayer} ${area}`}>
+      <div data-cy="window-layer" className={styles.windowLayer}>
         {windows
           .filter((window) => !window.minimized)
           .map((window) => {

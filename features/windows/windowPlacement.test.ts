@@ -33,18 +33,18 @@ describe("getStartPosition", () => {
   test("starts at a quarter of the width, or 40 px from the right", () => {
     expect(getStartPosition({ from: "left", share: 0.25 }, 360, desktop)).toEqual({
       x: 360,
-      y: 40,
+      y: 12,
     });
     expect(getStartPosition({ from: "right", distance: 40 }, 360, desktop)).toEqual({
       x: 1040,
-      y: 40,
+      y: 12,
     });
   });
 
   test("does not start left of a small browser window", () => {
     expect(getStartPosition({ from: "right", distance: 40 }, 360, tinyBrowser)).toEqual({
       x: 0,
-      y: 40,
+      y: 12,
     });
   });
 

@@ -88,17 +88,17 @@ export const win98: ThemeDefinition = {
       "[&::-webkit-scrollbar]:w-[16px] [&::-webkit-scrollbar-track]:bg-[conic-gradient(#ffffff_25%,#c0c0c0_0_50%,#ffffff_0_75%,#c0c0c0_0)] [&::-webkit-scrollbar-track]:bg-size-[2px_2px] [&::-webkit-scrollbar-thumb]:bg-[#c0c0c0] [&::-webkit-scrollbar-thumb]:shadow-[inset_-1px_-1px_#0a0a0a,inset_1px_1px_#dfdfdf,inset_-2px_-2px_#808080,inset_2px_2px_#ffffff] [&::-webkit-scrollbar-button:single-button]:block [&::-webkit-scrollbar-button:single-button]:h-[16px] [&::-webkit-scrollbar-button:single-button]:bg-[#c0c0c0] [&::-webkit-scrollbar-button:single-button]:shadow-[inset_-1px_-1px_#0a0a0a,inset_1px_1px_#dfdfdf,inset_-2px_-2px_#808080,inset_2px_2px_#ffffff] [&::-webkit-scrollbar-button:single-button:vertical:decrement]:bg-[url('/scrollbars/Win98/up.svg')] [&::-webkit-scrollbar-button:single-button:vertical:increment]:bg-[url('/scrollbars/Win98/down.svg')] supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-color:#808080_#dfdfdf]",
   },
   glyphs: {
-    minimize: pixelGlyph(".", ".", ".", ".", ".", ".", ".", "######...", "######..."),
+    // Even sizes in the even buttons, so no pixel falls between two pixels of the screen.
+    minimize: pixelGlyph(".", ".", ".", ".", ".", ".", "######..", "######.."),
     maximize: pixelGlyph(
-      "#########",
-      "#########",
-      "#.......#",
-      "#.......#",
-      "#.......#",
-      "#.......#",
-      "#.......#",
-      "#.......#",
-      "#########",
+      "########",
+      "########",
+      "#......#",
+      "#......#",
+      "#......#",
+      "#......#",
+      "#......#",
+      "########",
     ),
     close: pixelGlyph(
       "##....##",
@@ -108,6 +108,7 @@ export const win98: ThemeDefinition = {
       "..####..",
       ".##..##.",
       "##....##",
+      ".",
     ),
     taskbarClose: pixelGlyph(
       "##....##",
