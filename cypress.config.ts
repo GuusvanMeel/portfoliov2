@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import codeCoverageTask from "@cypress/code-coverage/task";
 import { loadLocalTestEnvFile, readTestEnvironment } from "./lib/testEnvironment";
-import { resetTestDatabase } from "./scripts/resetTestDatabase";
+import { resetTestDatabase, resetTestProjects } from "./scripts/resetTestDatabase";
 
 // Tests only ever use the separate test database. Locally the settings come from
 // .env.test.local; in CI they are secrets. readTestEnvironment() refuses to start when anything
@@ -26,6 +26,7 @@ export default defineConfig({
     setupNodeEvents(on, config) {
       const testEnvironment = readTestEnvironment();
       codeCoverageTask(on, config);
+      let usersAreReady = false;
 
       fs.mkdirSync(metricsDir, { recursive: true });
 
@@ -34,7 +35,12 @@ export default defineConfig({
 
       on("task", {
         async resetTestDatabase() {
+          // Checking the users signs in, and Supabase allows about 30 sign-ins in five minutes.
+          // No test changes the users, so once per run is enough.
+          if (usersAreReady) return resetTestProjects();
+
           const result = await resetTestDatabase();
+          usersAreReady = true;
           return result.projects;
         },
         logMetric({ name, ms }) {

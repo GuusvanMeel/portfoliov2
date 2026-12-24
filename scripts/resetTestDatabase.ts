@@ -18,9 +18,14 @@ const withoutSession = { auth: { persistSession: false, autoRefreshToken: false 
 async function canSignIn(config: TestEnvironment, email: string, password: string) {
   const visitor = createClient(config.supabaseUrl, config.anonKey, withoutSession);
   const { error } = await visitor.auth.signInWithPassword({ email, password });
-  if (!error) await visitor.auth.signOut({ scope: "local" });
+  if (!error) {
+    await visitor.auth.signOut({ scope: "local" });
+    return true;
+  }
+  if (error.code === "invalid_credentials") return false;
 
-  return !error;
+  // Such as too many sign-ins in a few minutes. That says nothing about the password.
+  throw new Error(`checking the password of ${email} failed: ${error.message}`);
 }
 
 async function ensureUser(
@@ -65,13 +70,11 @@ async function ensureTestUsers(config: TestEnvironment) {
   await ensureUser(admin, config, config.userEmail, config.userPassword);
 }
 
-export async function resetTestDatabase(
+/** Puts back the seed projects and leaves the test users alone. */
+export async function resetTestProjects(
   env: Record<string, string | undefined> = process.env,
-): Promise<{ projects: number; users: number }> {
-  const config = readTestEnvironment(env);
-  const admin = createAdminClient(config);
-
-  await ensureTestUsers(config);
+): Promise<number> {
+  const admin = createAdminClient(readTestEnvironment(env));
 
   const { error: deleteError } = await admin.from("projects").delete().not("id", "is", null);
   if (deleteError) throw new Error(`clearing projects failed: ${deleteError.message}`);
@@ -82,7 +85,15 @@ export async function resetTestDatabase(
     .select("id");
   if (insertError) throw new Error(`inserting seed projects failed: ${insertError.message}`);
 
-  return { projects: data?.length ?? 0, users: 2 };
+  return data?.length ?? 0;
+}
+
+export async function resetTestDatabase(
+  env: Record<string, string | undefined> = process.env,
+): Promise<{ projects: number; users: number }> {
+  await ensureTestUsers(readTestEnvironment(env));
+
+  return { projects: await resetTestProjects(env), users: 2 };
 }
 
 const isDirectRun = process.argv[1]?.replace(/\\/g, "/").endsWith("scripts/resetTestDatabase.ts");
