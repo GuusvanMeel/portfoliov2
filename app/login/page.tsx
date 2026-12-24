@@ -1,15 +1,18 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { useState } from "react";
+import { use, useState } from "react";
 import { messages } from "@/content/en";
 
 const text = messages.login;
 
-export default function LoginPage() {
-  const supabase = createClient();
+type LoginPageProps = { searchParams: Promise<{ reason?: string | string[] }> };
 
-  const [error, setError] = useState<string | null>(null);
+export default function LoginPage({ searchParams }: Readonly<LoginPageProps>) {
+  const supabase = createClient();
+  const { reason } = use(searchParams);
+
+  const [error, setError] = useState<string | null>(reason === "not-admin" ? text.notAdmin : null);
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleLogin(formData: FormData) {

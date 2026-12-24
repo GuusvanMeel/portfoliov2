@@ -22,9 +22,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminPage() {
-  // Signed-out visitors are sent to /login by the proxy; a signed-in non-admin goes to the desktop.
+  // Signed-out visitors are sent to /login by the proxy. A signed-in non-admin goes there too, so they
+  // can still choose another account.
   if (!(await isCurrentUserAdmin())) {
-    redirect("/");
+    redirect("/login?reason=not-admin");
   }
 
   const projects = await getAllProjects();

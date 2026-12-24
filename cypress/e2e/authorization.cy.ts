@@ -50,17 +50,24 @@ describe("Authorization", () => {
     logFlowMetric("Authorization: failed sign-in", start);
   });
 
-  it("sends a signed-in user who is not an admin from /admin to the desktop", () => {
+  it("lets a signed-in user who is not an admin switch to an admin account", () => {
     const start = performance.now();
     cy.visit("/admin");
     signIn("TEST_USER_EMAIL", "TEST_USER_PASSWORD");
-
-    cy.location("pathname").should("eq", "/");
-    cy.get('[data-cy="desktop"]').should("be.visible");
+    cy.contains("This account has no admin access.").should("be.visible");
+    cy.location("pathname").should("eq", "/login");
     cy.get('[data-cy="create-project"]').should("not.exist");
 
-    cy.visit("/admin");
-    cy.location("pathname").should("eq", "/");
-    logFlowMetric("Authorization: non-admin refused", start);
+    // The start menu leads to the login page again, not back to the desktop.
+    cy.visit("/");
+    cy.get('[data-cy="start-button"]').click();
+    cy.get('[data-cy="start-menu"]').contains("a", "Admin login").click();
+    cy.location("pathname").should("eq", "/login");
+    cy.contains("This account has no admin access.").should("be.visible");
+
+    signIn("TEST_ADMIN_EMAIL", "TEST_ADMIN_PASSWORD");
+    cy.location("pathname").should("eq", "/admin");
+    cy.get('[data-cy="create-project"]').should("be.visible");
+    logFlowMetric("Authorization: switch to admin", start);
   });
 });
