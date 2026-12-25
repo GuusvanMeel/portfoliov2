@@ -30,7 +30,7 @@ export type GlyphName =
   | "stop"
   | "check";
 
-export type ThemeIconName = MenuApp | "start-button" | "admin-login" | "project";
+export type ThemeIconName = MenuApp | "notepad" | "start-button" | "admin-login" | "project";
 
 /** Every size that differs between styles. CSS modules read them as CSS variables. */
 export type MetricName =
@@ -174,5 +174,9 @@ export type ThemeDefinition = {
     files: Record<ThemeIconName, string>;
     /** How the pictures are drawn at their full size, for example with sharp pixels. */
     className: string;
+  };
+  sounds: {
+    /** The address of the sound of an error message. */
+    error: string;
   };
 };

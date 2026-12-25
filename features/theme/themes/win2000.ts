@@ -95,4 +95,5 @@ export const win2000: ThemeDefinition = {
     item: "text-black hover:bg-[#0a246a] hover:text-white focus-visible:bg-[#0a246a] focus-visible:text-white focus-visible:outline-none",
   },
   icons: { files: iconFiles("Win2000"), className: "" },
+  sounds: { error: "/sounds/win95.mp3" },
 };

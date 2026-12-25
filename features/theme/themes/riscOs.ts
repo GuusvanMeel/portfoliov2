@@ -139,4 +139,5 @@ export const riscOs: ThemeDefinition = {
     separator: "my-[4px] border-t border-dashed border-[#777777]",
   },
   icons: { files: iconFiles("riscOs"), className: "[image-rendering:pixelated]" },
+  sounds: { error: "/sounds/riscOs.mp3" },
 };

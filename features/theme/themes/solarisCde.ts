@@ -125,4 +125,5 @@ export const solarisCde: ThemeDefinition = {
     separator: "my-[3px] h-[2px] border-t border-[#5d6069] border-b border-b-[#dcdee5]",
   },
   icons: { files: iconFiles("solarisCde"), className: "" },
+  sounds: { error: "/sounds/solarisCde.mp3" },
 };

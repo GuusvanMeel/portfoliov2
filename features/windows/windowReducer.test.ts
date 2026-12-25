@@ -315,3 +315,55 @@ describe("close", () => {
     expect(state.activeWindowId).toBe("about-1");
   });
 });
+
+describe("error windows", () => {
+  const message = { title: "Error", body: "Something happened." };
+  const place = { x: 30, y: 40 };
+  const openErrors = (state: WindowManagerState, ...ids: string[]) =>
+    ids.reduce(
+      (current, id) => windowReducer(current, { type: "open-error", id, message, position: place }),
+      state,
+    );
+  const three = openErrors(open(initialWindowManagerState, "about-1"), "e1", "e2", "e3");
+
+  test("open in front, in their own place, as many as needed", () => {
+    expect(three.windows.filter((window) => window.type === "error")).toHaveLength(3);
+    expect(find(three, "e3")).toMatchObject({ message, position: place, minimized: false });
+    expect(find(three, "e3").zIndex).toBeGreaterThan(find(three, "e2").zIndex);
+    expect(three.activeWindowId).toBe("e3");
+  });
+
+  test("closing the active one makes the front one of the others active", () => {
+    const e1InFront = windowReducer(three, { type: "focus", id: "e1" });
+    const closed = windowReducer(e1InFront, { type: "close", id: "e1" });
+
+    expect(closed.activeWindowId).toBe("e3");
+    expect(windowReducer(closed, { type: "close", id: "e3" }).activeWindowId).toBe("e2");
+  });
+
+  test("closing the last one leaves no window active", () => {
+    const one = openErrors(initialWindowManagerState, "e1");
+
+    expect(windowReducer(one, { type: "close", id: "e1" }).activeWindowId).toBeNull();
+  });
+
+  test("closing one behind another window keeps that window active", () => {
+    const contactInFront = windowReducer(three, { type: "focus", id: contactStartupId });
+
+    expect(windowReducer(contactInFront, { type: "close", id: "e2" }).activeWindowId).toBe(
+      contactStartupId,
+    );
+  });
+
+  test("close all together, without changing the others", () => {
+    const before = open(initialWindowManagerState, "about-1");
+    const after = windowReducer(three, { type: "close-errors" });
+
+    expect(after.windows).toEqual(before.windows);
+    expect(after.activeWindowId).toBeNull();
+    const contactInFront = windowReducer(three, { type: "focus", id: contactStartupId });
+    expect(windowReducer(contactInFront, { type: "close-errors" }).activeWindowId).toBe(
+      contactStartupId,
+    );
+  });
+});

@@ -94,4 +94,5 @@ export const macBigSur: ThemeDefinition = {
     separator: "mx-[9px] my-[5px] h-px bg-[#d5cbd2]",
   },
   icons: { files: iconFiles("macBigSur"), className: "" },
+  sounds: { error: "/sounds/macBigSur.mp3" },
 };

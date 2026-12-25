@@ -168,9 +168,11 @@ export const winXp: ThemeDefinition = {
       "theme-switcher": "/icons/WinXP/ThemeSwitcher.png",
       about: "/icons/WinXP/About.png",
       contact: "/icons/WinXP/Contact.png",
+      notepad: "/icons/WinXP/Notepad.png",
       "admin-login": "/icons/WinXP/Login.png",
       project: "/icons/WinXP/Project.png",
     },
     className: "",
   },
+  sounds: { error: "/sounds/winXp.mp3" },
 };

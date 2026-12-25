@@ -133,4 +133,5 @@ export const macYosemite: ThemeDefinition = {
     separator: "my-[5px] h-[2px] bg-[#dcdde0]",
   },
   icons: { files: iconFiles("macYosemite"), className: "" },
+  sounds: { error: "/sounds/macOsX.mp3" },
 };

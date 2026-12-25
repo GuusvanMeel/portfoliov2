@@ -141,4 +141,5 @@ export const atariTos: ThemeDefinition = {
     separator: "my-[4px] border-t-2 border-dashed border-[#808080]",
   },
   icons: { files: iconFiles("atariTos"), className: "[image-rendering:pixelated]" },
+  sounds: { error: "/sounds/atariTos.mp3" },
 };

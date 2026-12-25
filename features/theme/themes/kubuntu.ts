@@ -124,4 +124,5 @@ export const kubuntu: ThemeDefinition = {
     separator: "my-[5px] h-px bg-[#cfd1d2]",
   },
   icons: { files: iconFiles("kubuntu"), className: "" },
+  sounds: { error: "/sounds/kubuntu.mp3" },
 };

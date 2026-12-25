@@ -121,4 +121,5 @@ export const irix: ThemeDefinition = {
     separator: "mx-[4px] my-[3px] h-[2px] border-t border-[#808080] border-b border-b-[#f2f2f2]",
   },
   icons: { files: iconFiles("irix"), className: "" },
+  sounds: { error: "/sounds/irix.mp3" },
 };

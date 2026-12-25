@@ -3,6 +3,7 @@ import { appDefinitions, menuApps } from "@/features/windows/appDefinitions";
 import type { Position } from "@/features/windows/types";
 import {
   clampWindowPosition,
+  getCascade,
   getStartPosition,
   type WindowGeometry,
   type WorkArea,
@@ -29,6 +30,33 @@ function visibleShare({ x, y }: Position, window: WindowGeometry, area: WorkArea
   return visible / possible;
 }
 
+describe("getCascade", () => {
+  const size = { width: 340, height: 170 };
+
+  test("gives every next window the same step to the right and down", () => {
+    const places = getCascade(10, size, desktop);
+
+    expect(places).toHaveLength(10);
+    places.slice(1).forEach(({ x, y }, index) => {
+      expect([x - places[index].x, y - places[index].y]).toEqual([28, 28]);
+    });
+  });
+
+  test("puts the row in the middle, completely on the smallest desktop", () => {
+    const area = { width: 1280, height: 640 };
+    const places = getCascade(10, size, area);
+    const [first, last] = [places[0], places[9]];
+
+    expect(first.x).toBe(area.width - (last.x + size.width));
+    expect(first.y).toBe(area.height - (last.y + size.height));
+    expect(first.y).toBeGreaterThan(0);
+  });
+
+  test("starts at the top left when the browser is too small", () => {
+    expect(getCascade(10, size, tinyBrowser)[0]).toEqual({ x: 0, y: 0 });
+  });
+});
+
 describe("getStartPosition", () => {
   test("starts at a quarter of the width, or 40 px from the right", () => {
     expect(getStartPosition({ from: "left", share: 0.25 }, 360, desktop)).toEqual({
@@ -54,7 +82,7 @@ describe("getStartPosition", () => {
     const ranges = menuApps
       .map((app) => {
         const { startPlace, width: defined } = appDefinitions[app];
-        const drawn = Math.max(defined, minDrawnWidth);
+        const drawn = Math.max(Number(defined), minDrawnWidth);
         const { x } = getStartPosition(startPlace, drawn, { width, height: 660 });
 
         return { left: x, right: x + drawn };

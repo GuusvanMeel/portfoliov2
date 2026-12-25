@@ -135,4 +135,5 @@ export const nextStep: ThemeDefinition = {
     separator: "hidden",
   },
   icons: { files: iconFiles("nextStep"), className: "" },
+  sounds: { error: "/sounds/nextStep.mp3" },
 };

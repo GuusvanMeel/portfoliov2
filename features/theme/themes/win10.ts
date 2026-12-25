@@ -120,4 +120,5 @@ export const win10: ThemeDefinition = {
     separator: "mx-[12px] my-[5px] h-px bg-[#4a4a4a]",
   },
   icons: { files: iconFiles("Win10"), className: "" },
+  sounds: { error: "/sounds/win10.mp3" },
 };

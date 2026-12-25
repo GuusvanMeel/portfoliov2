@@ -26,8 +26,8 @@ this before you change a style or add one.
 7. Everything you can click shows that it has the keyboard focus (`focus-visible:`). Without a class of
    your own the browser draws its default outline.
 8. Only use material that was drawn for this project or whose licence allows it, and add it to the credits
-   in `README.md`. Exceptions for now: the start logos of Windows 98, Windows XP and Mac OS 8, and the
-   wallpaper of Windows XP.
+   in `README.md`. Exceptions for now: the start logos of Windows 98, Windows XP and Mac OS 8, the
+   wallpaper of Windows XP, and the table, pictures, sounds and icon of Pinball.
 9. Windows and what is in them have the sizes of the original. The bar does not: it is at least 36 px high,
    because the original bars are too small on a present screen. Systems with pixels that were not square, or that
    ran on a television, are drawn at twice their size.
@@ -189,9 +189,36 @@ background, and is different from the others. Files that are drawn with sharp pi
 | `icons.files.theme-switcher` | `ThemeSwitcher.png` | Menu, title bar and window entry of the theme switcher             |
 | `icons.files.about`          | `About.png`         | Menu, title bar and window entry of About me                       |
 | `icons.files.contact`        | `Contact.png`       | Menu, title bar and window entry of Contact                        |
+| `icons.files.notepad`        | `Notepad.png`       | Desktop, title bar and window entry of Notepad                     |
 | `icons.files.admin-login`    | `Login.png`         | Menu                                                               |
 | `icons.files.project`        | `Project.png`       | A project without a picture: desktop, title bar and window entry   |
 | `icons.className`            | –                   | How icons are drawn at full size; smaller ones are always smoothed |
+
+### Sounds
+
+MP3 files in `public/sounds/`. Each is at most 1.2 seconds and 20 KB, and about as loud as the others: ten of them play over
+each other. Styles of systems that sounded the same can share a file. A test checks this.
+
+| Part           | Where                                       |
+| -------------- | ------------------------------------------- |
+| `sounds.error` | Every error window of the DO NOT PRESS icon |
+
+### Games
+
+Space Cadet, Minesweeper and Snake need nothing from a style, and their icons in `public/icons/games/` are the same in every style.
+
+Space Cadet fills its window up to the border, and its menu has the colours of the table: they are part of the game, not of a style, so
+they are in the CSS module of `components/apps/PinballApp`. The small games are drawn with parts that a style already has. Changing
+one of these parts therefore also changes them:
+
+- `controls.button`: all buttons, and the closed squares of Minesweeper
+- `themeSwitcher.kind` and `themeSwitcher.kindOpen`: the levels of Minesweeper
+- `controls.textField`: the field of Snake; the snake has the colour of the text
+- `window.content`: the box of a pause, the lists, and what covers Minesweeper during a pause
+- `controls.scrollbar`: the lists
+
+The games are as large as their field, and Space Cadet needs 555 px below the title bar. A thicker title bar or border can make it
+too high at 1280 × 720: `cypress/e2e/games.cy.ts` checks all three games in every style.
 
 ### Metrics
 
@@ -240,7 +267,7 @@ Sizes as CSS values. They are CSS variables on the desktop, so every component c
 2. Add the name to `themeNames` in `features/theme/themeNames.ts`. The type check now lists what is missing.
 3. Copy the definition in `features/theme/themes/` that looks most like the new one, and add it to
    `features/theme/themes/index.ts`. Go through the tables above from top to bottom.
-4. Add the six icons to `public/icons/<style>/`, the arrows to `public/scrollbars/<style>/` when the
+4. Add the seven icons to `public/icons/<style>/`, an error sound to `public/sounds/` (or choose one that is there), the arrows to `public/scrollbars/<style>/` when the
    scrollbar has them, and a font to `app/globals.css` with its licence next to the file.
 5. Look at it in the browser: two windows (active and inactive), the open menu, a project window with
    pictures, a long description, a selected icon, the Contact form, and everything with Tab.

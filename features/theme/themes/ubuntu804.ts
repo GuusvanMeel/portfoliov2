@@ -128,4 +128,5 @@ export const ubuntu804: ThemeDefinition = {
     separator: "my-[3px] h-[2px] border-t border-[#cfc6bb] border-b border-b-white",
   },
   icons: { files: iconFiles("ubuntu804"), className: "" },
+  sounds: { error: "/sounds/ubuntu804.mp3" },
 };

@@ -54,4 +54,5 @@ export const winVista: ThemeDefinition = {
     list: "rounded-[4px] border border-[#0a1012] bg-white py-[4px]",
   },
   icons: { files: iconFiles("WinVista"), className: "" },
+  sounds: { error: "/sounds/win7.mp3" },
 };

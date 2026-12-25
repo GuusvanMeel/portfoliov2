@@ -66,4 +66,5 @@ export const macLeopard: ThemeDefinition = {
     separator: "my-[5px] h-px bg-[#d5d5d5]",
   },
   icons: { files: iconFiles("macLeopard"), className: "" },
+  sounds: { error: "/sounds/macOsX.mp3" },
 };

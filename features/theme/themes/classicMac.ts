@@ -193,9 +193,11 @@ export const classicMac: ThemeDefinition = {
       "theme-switcher": "/icons/classicMac/ThemeSwitcher.png",
       about: "/icons/classicMac/About.png",
       contact: "/icons/classicMac/Contact.png",
+      notepad: "/icons/classicMac/Notepad.png",
       "admin-login": "/icons/classicMac/Login.png",
       project: "/icons/classicMac/Project.png",
     },
     className: "[image-rendering:pixelated]",
   },
+  sounds: { error: "/sounds/classicMac.mp3" },
 };

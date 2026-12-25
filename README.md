@@ -34,6 +34,10 @@ features/            logic and data
   theme/             theme names, theme definitions (one file per theme), ThemeProvider
   windows/           window reducer, useWindowManager, app definitions
   desktop/           desktop icon selection, start menu
+  errors/            the error windows of the DO NOT PRESS icon and their sounds
+  notepad/           the text of Notepad, kept in the browser of the visitor
+  games/             what all games share: rounds, pausing, reporting a result, best results
+  pinball/, minesweeper/, snake/  the games themselves; their windows are in components/apps/
   projects/          server actions and their input check, types, database mappers, project form
                      and its draft, version names
   search/            what search engines and link previews get: the date of the last change, who the
@@ -44,6 +48,8 @@ hooks/               generic hooks (useEscapeKey, useClickOutside, useReducedMot
 content/en.ts        all user-facing text
 config/site.ts       site URL, contact form endpoint, public profiles
 config/pictureHosts.ts  the only list of places project pictures may come from
+config/games.ts      one switch that takes Pinball offline: no icon and no files
+public/pinball/      the program and data of Pinball; tools/pinball/ is how they are made
 lib/supabase/        Supabase clients for browser, server and proxy
 cypress/             end-to-end tests
 specs/               Spec Kit specifications
@@ -97,12 +103,12 @@ end-to-end run. The schema lives in `supabase/migrations/`. A change of the live
 hand, before the release that needs it; `supabase/README.md` has the steps. The newest one is
 `0003_project_versions.sql`, for the versions of a project.
 
-| Layer                 | What it covers                                                                                                                                                                                                                                                                                                                                                                          | Where                                             |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project versions, project form, readable project text, "not found" window                                                                                                                                                                                                     | `*.test.ts(x)` next to the code                   |
-| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call, the files for search engines                                                                                                                                                                                                                                        | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
-| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, versions, carousel, GIFs, missing pictures), contact form, admin flows with versions, the picture list and their error paths, sign-in and admin access, what search engines, link previews and the visitor counter get, "not found" window | `cypress/e2e/`                                    |
-| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                                                                                                                             | `lighthouserc.js`                                 |
+| Layer                 | What it covers                                                                                                                                                                                                                                                                                                                                                                                                                                              | Where                                             |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Vitest, browser group | components, hooks, window manager, start menu, theme names, mappers, project pictures (with real pixels), project versions, project form, readable project text, "not found" window, Notepad, error windows and their sounds, the rules, rounds and results of the games, the real Pinball program                                                                                                                                                          | `*.test.ts(x)` next to the code                   |
+| Vitest, node group    | server-only logic: admin check, project actions, test-environment guard, theme icon files, the daily database call, the files for search engines                                                                                                                                                                                                                                                                                                            | `*.server.test.ts`, `lib/testEnvironment.test.ts` |
+| Cypress               | desktop (windows, dragging, taskbar, start menu with mouse and keyboard, startup windows, themes and their icons), project windows (layouts, versions, carousel, GIFs, missing pictures), contact form, admin flows with versions, the picture list and their error paths, sign-in and admin access, what search engines, link previews and the visitor counter get, "not found" window, Notepad, DO NOT PRESS with its windows and sounds, the three games | `cypress/e2e/`                                    |
+| Lighthouse CI         | accessibility (hard gate), performance, best practices, SEO                                                                                                                                                                                                                                                                                                                                                                                                 | `lighthouserc.js`                                 |
 
 ### Run the tests locally
 
@@ -128,9 +134,10 @@ The pipeline uses the same test database with its own passwords, so do not run C
 
 ## CI pipeline
 
-`.github/workflows/main.yml` runs on pull requests into `Development` and `master` and on pushes to
-those two branches. A newer push cancels a run that is still going for the same pull request or
-branch.
+`.github/workflows/main.yml` runs on pushes to `Development` and `master` and on pull requests into
+`Development`. A pull request from `Development` into `master` starts no run of its own: it shows the
+checks of the push, which tested the same commit. A newer push cancels a run that is still going for
+the same pull request or branch.
 
 1. **Lint, typecheck and build**: `npm audit` (production dependencies, high and critical), Prettier,
    ESLint, TypeScript, Vitest with coverage, `next build`
@@ -139,7 +146,8 @@ branch.
    database. Accessibility must be at least 0.90
 
 Changes that only touch documentation (`docs/`, `specs/`, `.specify/`, `.claude/`, `*.md`) skip
-everything except the change detection.
+everything except the change detection. A push is compared with the last commit that passed on its
+branch, so documentation after a failed run does not hide the failure.
 
 ### Keeping the databases active
 
@@ -167,6 +175,21 @@ of the systems are trademarks of their owners, who have nothing to do with this 
 - Windows 98 and Windows XP: © Microsoft, from <https://windowsicons.alexmeub.com>
 - Classic Mac OS: © Apple, from
   [robbiebyrd/classicy](https://github.com/robbiebyrd/classicy/tree/a8d0744d3d070c8b4a89fa8c5f86c8542e593c0e)
+
+Space Cadet is the original pinball game, and parts of it are **not covered by a licence** of this project or of their owners:
+
+- **Table, pictures, sounds and icon** (`public/pinball/pinball.data`, `public/icons/games/pinball.png`): 3D Pinball for Windows - Space
+  Cadet, © Microsoft, Maxis and Cinematronics. They have nothing to do with this site. On their request Pinball goes offline
+  with `config/games.ts`.
+- **Program** (`pinball.js`, `pinball.wasm`): [SpaceCadetPinball](https://github.com/k4zmu2a/SpaceCadetPinball) by Andrey
+  Muzychenko, MIT licence (`public/pinball/LICENSE.txt`), changed as described in `tools/pinball/`.
+
+Minesweeper and Snake, with their icons, were made for this project.
+
+The error sounds in `public/sounds/` were made for this project and only recall the character of each system, except one:
+
+- `ubuntu2404.mp3`: `dialog-error` of [Yaru](https://github.com/ubuntu/yaru) by Mads Rosendahl, © 2018,
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: one channel, other loudness, saved as MP3.
 
 Fonts, with their licences next to the files in `public/fonts/`:
 

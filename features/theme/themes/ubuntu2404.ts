@@ -81,4 +81,5 @@ export const ubuntu2404: ThemeDefinition = {
     separator: "mx-[10px] my-[5px] h-px bg-[#d9d9d9]",
   },
   icons: { files: iconFiles("ubuntu2404"), className: "" },
+  sounds: { error: "/sounds/ubuntu2404.mp3" },
 };

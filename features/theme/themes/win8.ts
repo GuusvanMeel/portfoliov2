@@ -130,4 +130,5 @@ export const win8: ThemeDefinition = {
     separator: "hidden",
   },
   icons: { files: iconFiles("Win8"), className: "" },
+  sounds: { error: "/sounds/win10.mp3" },
 };

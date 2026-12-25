@@ -32,7 +32,7 @@ Spec 008 (project versions) is built on `Development`: a project can have severa
 window and managed in the admin panel; see `specs/008-project-versions/`. It does the last part of #15. The release
 needs a change of the live database first.
 
-The numbers in the list below were given before specs 007 to 011, so 007 to 011 are taken: open items get a new number
+The numbers in the list below were given before specs 007 to 013, so 007 to 013 are taken: open items get a new number
 when their spec starts.
 
 Spec 009 (more styles) is built on the branch `009-more-os-styles`: 27 more real systems, from Windows 1.0 to
@@ -48,7 +48,14 @@ counter without cookies stays, and is guarded by tests. The maintainer's own ste
 `specs/011-search-visibility/`. `public/profilepic.jpg` is not used now and
 stays, by decision of the maintainer: it can be used for About Me (#16).
 
-Four requests of the maintainer were added on 2026-12-24: `R-1` … `R-4`, under "Requests of the maintainer". They
+Spec 012 (DO NOT PRESS and Notepad) is built on `Development`: an icon that opens ten error windows, each with an error sound
+in the character of the style, and a notepad that keeps its text in the browser of the visitor; see
+`specs/012-easter-egg-notepad/`. It came from the maintainer and is not on GitHub.
+
+Spec 013 (games) is built on `Development`: Space Cadet (pinball), Minesweeper and Snake on the desktop, with the best results in the browser of
+the visitor; see `specs/013-desktop-games/`. It does #12 except the global scoreboard, which is `R-5` now.
+
+Six requests of the maintainer were added on 2026-12-24 and 2026-12-25: `R-1` … `R-6`, under "Requests of the maintainer". They
 are not on GitHub yet and not in the counts above.
 
 ## Recommended spec order
@@ -69,13 +76,15 @@ are not on GitHub yet and not in the counts above.
 10. ~~**011 More themes** — #11 (Vista, 7, Netscape).~~ Built in spec 009, without Netscape.
 11. **012 Boot screen** — #19.
 12. ~~**013 Project versions** — #15 (v1/v2 windows).~~ Built in spec 008, as tabs in one window.
-13. **014 Space marine pinball** — #12.
+13. ~~**014 Space marine pinball** — #12.~~ Built in spec 013, with Minesweeper and Snake; the global scoreboard is R-5.
 14. **Tech debt, any time** — F-2 (#42), F-8 (#48), F-11, F-14 (#52), F-16.
 15. **Needs a decision first** — #24.
 16. **Same size in every style** — R-1. Small, any time.
 17. **Modular admin panel** — R-2. Before R-3 and R-4, so those are built as modules from the start.
 18. **Picture upload and library** — R-3. After R-2.
 19. **Visitor statistics** — R-4. After R-2; needs a decision about privacy first.
+20. **Global leaderboards** — R-5. Any time; needs decisions about names, privacy and faked results first.
+21. **Better Minesweeper and Snake** — R-6. The maintainer makes them again.
 
 ## Items
 
@@ -193,12 +202,11 @@ are not on GitHub yet and not in the counts above.
 
 ### #12 space marine pinball
 
-- Type: feature · Priority: low · Status: not started
-- Done: –
-- Remaining: playable in the browser, draggable window, keyboard and mouse controls, global and
-  local scoreboard
+- Type: feature · Priority: low · Status: built in spec 013, except the global scoreboard
+- Done: playable in the browser, draggable window, keyboard and mouse controls, local scoreboard
+- Remaining: the global scoreboard, which is R-5
 - Depends on: –
-- Source: GitHub #12 · Suggested spec: 014
+- Source: GitHub #12 · Spec: 013
 
 ## Requests of the maintainer (2026-12-24)
 
@@ -261,6 +269,28 @@ The priorities are a proposal. None of these has a GitHub issue yet; see rows 30
   long, and whether that needs consent (GDPR); whether "what they did" is part of the first version
 - Depends on: R-2
 - Source: maintainer, 2026-12-24 · Suggested spec: –
+
+### R-5 Global leaderboards for the games
+
+- Type: feature · Priority: low · Status: not started
+- Done: groundwork only — every game reports a finished round in the same way to one place (`onRoundFinished` in
+  `features/games/finishedRounds.ts`), with the game, level, result, time played, end and version of the rules. A leaderboard is one
+  more receiver there; no game has to change
+- Remaining: a table in the database with its access rules, sending a result, showing the best results of everyone
+- To decide: what a visitor fills in as a name and how bad names are removed; whether visitors have to agree first (GDPR); how faked
+  results are kept out, because every game runs in the browser of the visitor
+- Depends on: –
+- Source: maintainer, 2026-12-24, and GitHub #12 · Suggested spec: –
+
+### R-6 Better Minesweeper and Snake
+
+- Type: enhancement · Priority: medium · Status: not started
+- Done: simple versions that work (spec 013), with rules, pause, high scores and tests
+- Remaining: make both games again, with a look and buttons that are a lot more interesting. The maintainer does this personally
+- Note: the rules are in `features/minesweeper/` and `features/snake/`, apart from the windows in `components/apps/`. The shared
+  buttons are in `components/GameFrame/`; Space Cadet shows how a game can do without them
+- Depends on: –
+- Source: maintainer, 2026-12-25 · Suggested spec: –
 
 ## Follow-ups from spec 001
 

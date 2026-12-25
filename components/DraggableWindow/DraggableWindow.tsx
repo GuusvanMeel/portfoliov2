@@ -14,7 +14,8 @@ import styles from "./DraggableWindow.module.css";
 
 type DraggableWindowProps = {
   children: ReactNode;
-  width: number;
+  /** "auto": as wide as the content. */
+  width: number | "auto";
   /** "auto": as high as the content. */
   height: number | "auto";
   zIndex: number;
@@ -46,11 +47,11 @@ export default function DraggableWindow({
   const { ghost } = definition.window;
   const container = useRef<Rnd>(null);
   const size = {
-    width: Math.max(width, minWidth),
+    width: width === "auto" ? width : Math.max(width, minWidth),
     height: height === "auto" ? height : Math.max(height, minHeight),
   };
   const [startPosition] = useState(() =>
-    getStartPosition(startPlace, size.width, {
+    getStartPosition(startPlace, width === "auto" ? minWidth : Math.max(width, minWidth), {
       width: window.innerWidth,
       height: window.innerHeight,
     }),
@@ -74,7 +75,13 @@ export default function DraggableWindow({
 
     onResize();
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    // A window that is as large as its content can grow.
+    const observer = new ResizeObserver(onResize);
+    observer.observe(container.current!.getSelfElement()!);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      observer.disconnect();
+    };
     // Another theme has other title bars, and the limits depend on those.
   }, [definition]);
 

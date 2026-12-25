@@ -1,0 +1,305 @@
+diff --git a/TPlunger.cpp b/TPlunger.cpp
+index 6f0f48e..4705853 100644
+--- a/TPlunger.cpp
++++ b/TPlunger.cpp
+@@ -133,7 +133,8 @@ int TPlunger::Message(MessageCode code, float value)
+ 			PullbackTimer_ = 0;
+ 			loader::play_sound(SoundIndexP2, this, "TPlunger3");
+ 			SpriteSet(0);
+-			timer::set(PullbackDelay, this, ReleasedTimer);
++			// 25 ms, as it was, often passes without touching a ball that lies still: then nothing is launched.
++			timer::set(0.1f, this, ReleasedTimer);
+ 		}
+ 		break;
+ 	case MessageCode::Reset:
+diff --git a/options.cpp b/options.cpp
+index e597e07..99f82e7 100644
+--- a/options.cpp
++++ b/options.cpp
+@@ -26,14 +26,14 @@ optionsStruct options::Options
+ 			Msg::KEYMAPPER_FlipperL,
+ 			{InputTypes::Keyboard, SDLK_z},
+ 			{InputTypes::Mouse, SDL_BUTTON_LEFT},
+-			{InputTypes::GameController, SDL_CONTROLLER_BUTTON_LEFTSHOULDER}
++			{InputTypes::Keyboard, SDLK_LEFT}
+ 		},
+ 		{
+ 			"Right Flipper key",
+ 			Msg::KEYMAPPER_FlipperR,
+ 			{InputTypes::Keyboard, SDLK_SLASH},
+ 			{InputTypes::Mouse,SDL_BUTTON_RIGHT},
+-			{InputTypes::GameController, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER}
++			{InputTypes::Keyboard, SDLK_RIGHT}
+ 		},
+ 		{
+ 			"Plunger key",
+@@ -130,7 +130,7 @@ optionsStruct options::Options
+ 	{"Linear Filtering", true},
+ 	{"Frames Per Second", DefFps},
+ 	{"Updates Per Second", DefUps},
+-	{"ShowMenu", true},
++	{"ShowMenu", false},
+ 	{"Uncapped Updates Per Second", false},
+ 	{"Sound Channels", DefSoundChannels},
+ 	{"HybridSleep", false},
+diff --git a/pb.cpp b/pb.cpp
+index 0762832..cc0eadf 100644
+--- a/pb.cpp
++++ b/pb.cpp
+@@ -5,6 +5,7 @@
+ #include "control.h"
+ #include "fullscrn.h"
+ #include "high_score.h"
++#include "web.h"
+ #include "proj.h"
+ #include "render.h"
+ #include "loader.h"
+@@ -690,6 +691,10 @@ void pb::end_game()
+ 		}
+ 	}
+ 
++#ifdef __EMSCRIPTEN__
++	web::RoundEnd(scores[0], MainTable->CheatsUsed);
++	return;
++#endif
+ 	if (!demo_mode && !MainTable->CheatsUsed)
+ 	{
+ 		for (auto i = 0; i < playerCount; ++i)
+diff --git b/web.cpp b/web.cpp
+new file mode 100644
+index 0000000..d4529d4
+--- /dev/null
++++ b/web.cpp
+@@ -0,0 +1,52 @@
++#include "pch.h"
++#ifdef __EMSCRIPTEN__
++#include "web.h"
++#include "control.h"
++#include "options.h"
++#include "pb.h"
++#include "score.h"
++#include "Sound.h"
++#include "TPinballTable.h"
++#include "winmain.h"
++
++EM_JS(int, js_seed, (), { return Module.seed | 0; });
++EM_JS(void, js_ready, (), { Module.onReady && Module.onReady(); });
++EM_JS(void, js_round_end, (int points, int cheated), { Module.onRoundEnd && Module.onRoundEnd(points, !!cheated); });
++
++void web::Ready()
++{
++	static bool told = false;
++	if (told) return;
++	told = true;
++	std::srand(js_seed());
++	js_ready();
++}
++void web::RoundEnd(int points, bool cheated) { js_round_end(points, cheated); }
++
++extern "C" {
++EMSCRIPTEN_KEEPALIVE void web_new_game(unsigned seed)
++{
++	// Cheats of an earlier round would go on without being noticed.
++	pb::cheat_mode = control::table_unlimited_balls = control::easyMode = false;
++	std::srand(seed);
++	pb::replay_level(false);
++}
++EMSCRIPTEN_KEEPALIVE void web_pause(int paused)
++{
++	if (paused) { pb::loose_focus(); Sound::Deactivate(); emscripten_pause_main_loop(); }
++	else { Sound::Activate(); emscripten_resume_main_loop(); }
++}
++EMSCRIPTEN_KEEPALIVE void web_sound(int on, int volume)
++{
++	Sound::Enable(on);
++	Mix_MasterVolume(volume);
++}
++// Plays on without waiting or drawing, so a test can reach the end of a round.
++EMSCRIPTEN_KEEPALIVE void web_skip(int milliseconds)
++{
++	auto step = static_cast<float>(winmain::StepTime());
++	for (float done = 0; done < milliseconds; done += step) pb::frame(step);
++}
++EMSCRIPTEN_KEEPALIVE int web_points() { return pb::MainTable->PlayerScores[0].ScoreStruct->Score; }
++}
++#endif
+diff --git b/web.h b/web.h
+new file mode 100644
+index 0000000..b2ebbb9
+--- /dev/null
++++ b/web.h
+@@ -0,0 +1,9 @@
++#pragma once
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++namespace web
++{
++	void Ready();
++	void RoundEnd(int points, bool cheated);
++}
++#endif
+diff --git a/winmain.cpp b/winmain.cpp
+index 836556f..983a998 100644
+--- a/winmain.cpp
++++ b/winmain.cpp
+@@ -62,10 +62,18 @@ int winmain::WinMain(LPCSTR lpCmdLine)
+ 	printf(" SDL_mixer %d.%d.%d;", SDL_MIXER_MAJOR_VERSION, SDL_MIXER_MINOR_VERSION, SDL_MIXER_PATCHLEVEL);
+ 	printf(" ImGui %s %s\n", IMGUI_VERSION, ImGuiRender);
+ 
++#ifdef __EMSCRIPTEN__
++	// Only keys that are meant for the game, not those of the rest of the page.
++	SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT, "#canvas");
++#endif
+ 	// SDL init
+ 	SDL_SetMainReady();
+ 	if (SDL_Init(SDL_INIT_TIMER | SDL_INIT_AUDIO | SDL_INIT_VIDEO |
+-		SDL_INIT_EVENTS | SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) < 0)
++		SDL_INIT_EVENTS
++#ifndef __EMSCRIPTEN__
++		| SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER
++#endif
++		) < 0)
+ 	{
+ 		pb::ShowMessageBox(SDL_MESSAGEBOX_ERROR, "Could not initialize SDL2", SDL_GetError());
+ 		return 1;
+@@ -79,7 +87,11 @@ int winmain::WinMain(LPCSTR lpCmdLine)
+ 		pb::get_rc_string(Msg::STRING139),
+ 		SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
+ 		800, 556,
+-		SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE
++		SDL_WINDOW_HIDDEN
++#ifndef __EMSCRIPTEN__
++		| SDL_WINDOW_RESIZABLE
++#endif
++
+ 	);
+ 	MainWindow = window;
+ 	if (!window)
+@@ -132,6 +144,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
+ 			mixOpened = true;
+ 	}
+ 
++#ifndef __EMSCRIPTEN__
+ 	{
+ 		// Load SDL Game Controller definitions from DB
+ 		unsigned decompressedSize{};
+@@ -148,6 +161,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
+ 			SDL_ClearError();
+ 		}
+ 	}
++#endif
+ 
+ 	auto resetAllOptions = strstr(lpCmdLine, "-reset") != nullptr;
+ 	do
+@@ -292,8 +306,50 @@ int winmain::WinMain(LPCSTR lpCmdLine)
+ 	return return_value;
+ }
+ 
++#ifdef __EMSCRIPTEN__
++#include "web.h"
++
++/* The browser calls this for every picture; it may never wait. */
++void winmain::WebFrame()
++{
++	static auto last = Clock::now();
++	static double behind = 0;
++
++	SDL_Event event;
++	while (SDL_PollEvent(&event))
++		event_handler(&event);
++
++	auto now = Clock::now();
++	// A pause or a hidden page does not count: the game continues where it was.
++	behind += std::min(DurationMs(now - last).count(), 100.0);
++	last = now;
++
++	auto step = TargetFrameTime.count();
++	if (!single_step)
++		for (; behind >= step; behind -= step)
++			pb::frame(static_cast<float>(step));
++	else
++		behind = 0;
++
++	ImGui_ImplSDL2_NewFrame();
++	ImGui_Render_NewFrame();
++	ImGui::NewFrame();
++	gdrv::grtext_draw_ttext_in_box();
++	SDL_RenderClear(Renderer);
++	render::PresentVScreen();
++	ImGui::Render();
++	ImGui_Render_RenderDrawData(ImGui::GetDrawData());
++	SDL_RenderPresent(Renderer);
++	web::Ready();
++}
++#endif
++
+ void winmain::MainLoop()
+ {
++#ifdef __EMSCRIPTEN__
++	emscripten_set_main_loop(WebFrame, 0, true);
++	return;
++#endif
+ 	bQuit = false;
+ 	unsigned updateCounter = 0, frameCounter = 0;
+ 	auto frameStart = Clock::now();
+@@ -837,6 +893,29 @@ void winmain::RenderUi()
+ 
+ int winmain::event_handler(const SDL_Event* event)
+ {
++#ifdef __EMSCRIPTEN__
++	// The site has its own buttons and pauses the game itself: only the controls of the game are left.
++	switch (event->type)
++	{
++	case SDL_KEYDOWN:
++		if (!event->key.repeat) pb::InputDown({InputTypes::Keyboard, event->key.keysym.sym});
++		break;
++	case SDL_KEYUP:
++		pb::InputUp({InputTypes::Keyboard, event->key.keysym.sym});
++		break;
++	case SDL_MOUSEBUTTONDOWN:
++		pb::InputDown({InputTypes::Mouse, event->button.button});
++		break;
++	case SDL_MOUSEBUTTONUP:
++		pb::InputUp({InputTypes::Mouse, event->button.button});
++		break;
++	case SDL_WINDOWEVENT:
++		if (event->window.event == SDL_WINDOWEVENT_SIZE_CHANGED) fullscrn::window_size_changed();
++		break;
++	default: ;
++	}
++	return 1;
++#endif
+ 	auto inputDown = false;
+ 	switch (event->type)
+ 	{
+@@ -1304,6 +1383,9 @@ void winmain::UpdateFrameRate()
+ 
+ void winmain::HandleGameBinding(GameBindings binding, bool shortcut)
+ {
++#ifdef __EMSCRIPTEN__
++	return;
++#endif
+ 	switch (binding)
+ 	{
+ 	case GameBindings::TogglePause:
+diff --git a/winmain.h b/winmain.h
+index 104636a..9dec4f6 100644
+--- a/winmain.h
++++ b/winmain.h
+@@ -66,6 +66,7 @@ class winmain
+ 	using TimePoint = std::chrono::time_point<Clock>;
+ 
+ public:
++	static double StepTime() { return TargetFrameTime.count(); }
+ 	static constexpr const char* Version = "2.1.1 DEV";
+ 	static bool single_step;
+ 	static SDL_Window* MainWindow;
+@@ -112,5 +113,8 @@ private:
+ 	static void RenderFrameTimeDialog();
+ 	static void HybridSleep(DurationMs seconds);
+ 	static void MainLoop();
++#ifdef __EMSCRIPTEN__
++	static void WebFrame();
++#endif
+ 	static void ImGuiMenuItemWShortcut(GameBindings binding, bool selected = false);
+ };

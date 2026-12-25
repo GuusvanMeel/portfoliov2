@@ -196,14 +196,16 @@ describe("Start menu", () => {
   });
 
   describe("desktop", () => {
-    it("shows only project icons on the desktop", () => {
+    it("shows only the projects, Notepad, the games and DO NOT PRESS on the desktop", () => {
       const start = performance.now();
+      const programs = ["notepad", "pinball", "minesweeper", "snake", "do-not-press"];
       themeNames.forEach((theme) => {
         chooseTheme(theme);
         cy.get('[data-cy="desktop-icon"]').should(($icons) => {
-          for (const icon of $icons) {
-            expect(icon.dataset.iconId).to.match(/^project-/);
-          }
+          const ids = [...$icons].map((icon) => icon.dataset.iconId);
+          expect(ids.slice(-programs.length)).to.deep.eq(programs);
+          expect(ids.length, "icons").to.be.greaterThan(programs.length);
+          for (const id of ids.slice(0, -programs.length)) expect(id).to.match(/^project-/);
           // The same place in every theme, wherever the bar is.
           const { left, top } = $icons[0].getBoundingClientRect();
           expect([left, top], "first icon").to.deep.eq([0, barSpace]);
@@ -214,7 +216,7 @@ describe("Start menu", () => {
             expect($kind.closest('[data-window-type="theme-switcher"]')).to.have.length(1);
           });
       });
-      logFlowMetric("Desktop: only project icons", start);
+      logFlowMetric("Desktop: icons on the desktop", start);
     });
   });
 

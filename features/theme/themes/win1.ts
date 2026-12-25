@@ -134,4 +134,5 @@ export const win1: ThemeDefinition = {
     separator: "h-px bg-black",
   },
   icons: { files: iconFiles("Win1"), className: "[image-rendering:pixelated]" },
+  sounds: { error: "/sounds/win1.mp3" },
 };

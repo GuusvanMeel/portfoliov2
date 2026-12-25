@@ -35,6 +35,25 @@ export function getStartPosition(place: StartPlace, width: number, area: WorkAre
   return { x, y: startTop };
 }
 
+/** How far every next window of a row stands to the right of the one before, and below it. */
+const cascadeStep = 28;
+
+/** The places of a row of windows, each further right and down. The row is in the middle. */
+export function getCascade(
+  count: number,
+  size: { width: number; height: number },
+  area: WorkArea,
+): Position[] {
+  const length = (count - 1) * cascadeStep;
+  const left = Math.max(0, Math.round((area.width - size.width - length) / 2));
+  const top = Math.max(0, Math.round((area.height - size.height - length) / 2));
+
+  return Array.from({ length: count }, (_, index) => ({
+    x: left + index * cascadeStep,
+    y: top + index * cascadeStep,
+  }));
+}
+
 /** When the range is empty, the lower bound wins. */
 function limit(value: number, min: number, max: number) {
   return Math.max(min, Math.min(value, max));

@@ -129,4 +129,5 @@ export const beOs: ThemeDefinition = {
     separator: "my-[4px] h-[2px] border-t border-[#989898] border-b border-b-white",
   },
   icons: { files: iconFiles("beOs"), className: "" },
+  sounds: { error: "/sounds/beOs.mp3" },
 };
