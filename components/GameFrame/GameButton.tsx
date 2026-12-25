@@ -7,7 +7,6 @@ import styles from "./GameFrame.module.css";
 type GameButtonProps = Readonly<{
   /** For tests. */
   name: string;
-  disabled?: boolean;
   /** For a button that shows something: whether that is there now. */
   expanded?: boolean;
   /** For a button of a choice: whether it is chosen. */
@@ -20,7 +19,6 @@ type GameButtonProps = Readonly<{
 /** A button of a game, in the look of the style. */
 export default function GameButton({
   name,
-  disabled,
   expanded,
   chosen,
   onClick,
@@ -35,7 +33,6 @@ export default function GameButton({
       ref={ref}
       type="button"
       data-cy={`game-${name}`}
-      disabled={disabled}
       aria-expanded={expanded}
       aria-pressed={chosen}
       className={`${styles.button} ${chosen === undefined ? controls.button : choice}`}

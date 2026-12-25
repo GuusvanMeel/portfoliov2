@@ -73,12 +73,13 @@ export const messages = {
       ok: "OK",
     },
     pinball: {
-      title: "Pinball",
+      title: "Space Cadet",
       loading: "Loading the table...",
-      failed: "Pinball could not be loaded.",
+      failed: "Space Cadet could not be loaded.",
       tryAgain: "Try again",
       soundOn: "Sound: on",
       soundOff: "Sound: off",
+      hint: "Hold Space to launch. Press Esc for the menu.",
       cheated: (points: string) => `Game over: ${points}, with a cheat code`,
       controlKeys: [
         { keys: "Space", action: "Hold it to pull the plunger, and let go to launch the ball." },
@@ -89,10 +90,12 @@ export const messages = {
           keys: "Mouse",
           action: "Left and right button for the flippers, middle button for the plunger.",
         },
+        { keys: "Esc", action: "Pause, and open this menu." },
         { keys: "Tab", action: "Leave the table." },
       ],
       // For screen readers.
-      fieldLabel: "Table of Space Cadet pinball",
+      fieldLabel: "Pinball table",
+      menuLabel: "Menu of Space Cadet",
     },
     minesweeper: {
       title: "Minesweeper",
@@ -154,13 +157,13 @@ export const messages = {
   /** The same in every game. */
   games: {
     newGame: "New game",
-    bestResults: "Best results",
+    highScores: "High scores",
     controls: "Controls",
     closePanel: "Close",
     paused: "Paused",
     continue: "Continue",
     ended: (result: string) => `Game over: ${result}`,
-    noResults: "No results yet. Finish a game to start this list.",
+    noResults: "No high scores yet. Finish a game to set the first one.",
     newResult: "New!",
     points: (points: number) =>
       points === 1 ? "1 point" : `${points.toLocaleString("en-US")} points`,
@@ -171,8 +174,8 @@ export const messages = {
       intermediate: "Intermediate",
       expert: "Expert",
     } as Record<string, string>,
-    bestOf: (title: string, level: string) =>
-      level ? `Best results of ${title}: ${level}` : `Best results of ${title}`,
+    highScoresOf: (title: string, level: string) =>
+      level ? `High scores of ${title}: ${level}` : `High scores of ${title}`,
     controlsOf: (title: string) => `How to play ${title}`,
   },
   /** What the windows of the DO NOT PRESS icon say. */

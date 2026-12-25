@@ -205,8 +205,11 @@ each other. Styles of systems that sounded the same can share a file. A test che
 
 ### Games
 
-Pinball, Minesweeper and Snake need nothing from a style: they are drawn with parts that it already has, and their icons in
-`public/icons/games/` are the same in every style. Changing one of these parts therefore also changes the games:
+Space Cadet, Minesweeper and Snake need nothing from a style, and their icons in `public/icons/games/` are the same in every style.
+
+Space Cadet fills its window up to the border, and its menu has the colours of the table: they are part of the game, not of a style, so
+they are in the CSS module of `components/apps/PinballApp`. The small games are drawn with parts that a style already has. Changing
+one of these parts therefore also changes them:
 
 - `controls.button`: all buttons, and the closed squares of Minesweeper
 - `themeSwitcher.kind` and `themeSwitcher.kindOpen`: the levels of Minesweeper
@@ -214,8 +217,8 @@ Pinball, Minesweeper and Snake need nothing from a style: they are drawn with pa
 - `window.content`: the box of a pause, the lists, and what covers Minesweeper during a pause
 - `controls.scrollbar`: the lists
 
-The games are as large as their field, and Pinball just fits between the bars at 1280 × 720. A thicker title bar or border can make
-it too high: `cypress/e2e/games.cy.ts` checks all three games in every style.
+The games are as large as their field, and Space Cadet needs 555 px below the title bar. A thicker title bar or border can make it
+too high at 1280 × 720: `cypress/e2e/games.cy.ts` checks all three games in every style.
 
 ### Metrics
 

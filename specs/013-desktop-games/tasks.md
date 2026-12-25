@@ -63,7 +63,7 @@
 - [x] T024 Sabotage every new or changed end-to-end test and record it in `verification.md`; check Pinball offline with a second build
 - [x] T025 Update `docs/style-core.md`, `docs/backlog.md` and `README.md`
 - [x] T026 All checks once, Lighthouse after, and `quickstart.md`; record them in `verification.md`
-- [ ] T027 One commit and one push to `Development`; check the pipeline
+- [x] T027 One commit and one push to `Development`; check the pipeline
 
 ## Dependencies
 

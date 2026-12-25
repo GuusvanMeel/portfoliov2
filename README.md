@@ -176,7 +176,7 @@ of the systems are trademarks of their owners, who have nothing to do with this 
 - Classic Mac OS: © Apple, from
   [robbiebyrd/classicy](https://github.com/robbiebyrd/classicy/tree/a8d0744d3d070c8b4a89fa8c5f86c8542e593c0e)
 
-Pinball is the original game, and parts of it are **not covered by a licence** of this project or of their owners:
+Space Cadet is the original pinball game, and parts of it are **not covered by a licence** of this project or of their owners:
 
 - **Table, pictures, sounds and icon** (`public/pinball/pinball.data`, `public/icons/games/pinball.png`): 3D Pinball for Windows - Space
   Cadet, © Microsoft, Maxis and Cinematronics. They have nothing to do with this site. On their request Pinball goes offline

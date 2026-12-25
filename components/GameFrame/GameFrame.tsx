@@ -34,7 +34,7 @@ const text = messages.games;
 const isOnList = (round: FinishedRound) =>
   readBestResults(round.game, round.level).some((best) => isSameRound(best, round));
 
-/** What is the same in every game: the buttons, and what lies over the field. */
+/** What the small games share: the buttons, and what lies over the field. */
 export default function GameFrame({
   round,
   snapshot,
@@ -78,7 +78,6 @@ export default function GameFrame({
     round.pause();
     setPanel(panel === name ? null : name);
   };
-  const isPlayable = state !== "loading" && state !== "failed";
 
   return (
     <div
@@ -92,7 +91,6 @@ export default function GameFrame({
       <div className={styles.bar}>
         <GameButton
           name="new"
-          disabled={!isPlayable}
           onClick={() => {
             setPanel(null);
             round.newGame();
@@ -101,7 +99,7 @@ export default function GameFrame({
           {text.newGame}
         </GameButton>
         <GameButton name="best" expanded={panel === "best"} onClick={() => toggle("best")}>
-          {text.bestResults}
+          {text.highScores}
         </GameButton>
         <GameButton
           name="controls"
@@ -144,12 +142,14 @@ export default function GameFrame({
             ref={panelElement}
             tabIndex={-1}
             role="group"
-            aria-label={text[panel === "best" ? "bestResults" : "controls"]}
+            aria-label={text[panel === "best" ? "highScores" : "controls"]}
             data-cy={`game-${panel}-panel`}
             className={`${styles.panel} ${look.content} ${controls.scrollbar}`}
           >
             <p className={styles.heading}>
-              {panel === "best" ? text.bestOf(title, text.levels[level]) : text.controlsOf(title)}
+              {panel === "best"
+                ? text.highScoresOf(title, text.levels[level])
+                : text.controlsOf(title)}
             </p>
             {panel === "best" ? (
               <BestResults game={round.game} level={level} latest={finished} />

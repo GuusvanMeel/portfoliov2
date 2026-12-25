@@ -11,7 +11,7 @@ Date: 2026-12-25. Local, production build, test database.
 | Production build                           | pass                                                                                       |
 | Cypress, complete, on the production build | 170 of 171 pass in the complete run; the last one after a change of the test (see below) |
 | Lighthouse                                 | no score lower (see below) |
-| CI pipeline                                | see the last commit on `Development` |
+| CI pipeline                                | first version (a00adc3): run 51688652804 is green |
 
 Found by these checks, and corrected:
 
@@ -78,6 +78,29 @@ change in between.
 | `/`      | 98 / 100 / 96 / 100  | 100 / 100 / 96 / 100 |
 | `/login` | 100 / 100 / 100 / 66 | 100 / 100 / 100 / 66 |
 | `/admin` | 100 / 96 / 100 / 69  | 100 / 96 / 100 / 69 |
+
+## Space Cadet without buttons (2026-12-25)
+
+After the maintainer saw the first version: the window shows only the table, the rest is in a menu under `Esc`, and the lists are called
+"High scores". What is above about the look and the size of Pinball is about the first version.
+
+| Check                                   | Result                                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Types, ESLint, Prettier, build          | pass                                                                                             |
+| Vitest, complete                        | 1195 of 1195 pass                                                                                |
+| Cypress: `pinball.cy.ts`, `games.cy.ts` | 10 of 10 pass; the other files do not use what changed, and run in the pipeline                  |
+| All 32 styles at 1280 × 720             | no scrollbars; the lowest window ends at 648 of 680                                              |
+| Looked at                               | table and menu in `WinXP`, `Win1`, `macBigSur` and `amiga`                                       |
+
+Sabotage, one build with three faults, undone and compared with a checksum:
+
+| Test                                      | Broken on purpose              | Failure                         |
+| ----------------------------------------- | ------------------------------ | ------------------------------- |
+| Pinball: download, play, result           | `Esc` does not pause           | `running` instead of `paused`   |
+| Pinball: keys, pause, one download        | `Esc` does not pause           | `running` instead of `paused`   |
+| Pinball: fail and try again               | another text                   | "Error 503." instead of the text |
+| Games: another style and closing          | no text in an empty list       | the text is not there           |
+| Minesweeper: won with the mouse           | no text in an empty list       | the text is not there           |
 
 ## Not checked
 

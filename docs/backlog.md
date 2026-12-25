@@ -52,10 +52,10 @@ Spec 012 (DO NOT PRESS and Notepad) is built on `Development`: an icon that open
 in the character of the style, and a notepad that keeps its text in the browser of the visitor; see
 `specs/012-easter-egg-notepad/`. It came from the maintainer and is not on GitHub.
 
-Spec 013 (games) is built on `Development`: Pinball, Minesweeper and Snake on the desktop, with the best results in the browser of
+Spec 013 (games) is built on `Development`: Space Cadet (pinball), Minesweeper and Snake on the desktop, with the best results in the browser of
 the visitor; see `specs/013-desktop-games/`. It does #12 except the global scoreboard, which is `R-5` now.
 
-Five requests of the maintainer were added on 2026-12-24: `R-1` … `R-5`, under "Requests of the maintainer". They
+Six requests of the maintainer were added on 2026-12-24 and 2026-12-25: `R-1` … `R-6`, under "Requests of the maintainer". They
 are not on GitHub yet and not in the counts above.
 
 ## Recommended spec order
@@ -84,6 +84,7 @@ are not on GitHub yet and not in the counts above.
 18. **Picture upload and library** — R-3. After R-2.
 19. **Visitor statistics** — R-4. After R-2; needs a decision about privacy first.
 20. **Global leaderboards** — R-5. Any time; needs decisions about names, privacy and faked results first.
+21. **Better Minesweeper and Snake** — R-6. The maintainer makes them again.
 
 ## Items
 
@@ -280,6 +281,16 @@ The priorities are a proposal. None of these has a GitHub issue yet; see rows 30
   results are kept out, because every game runs in the browser of the visitor
 - Depends on: –
 - Source: maintainer, 2026-12-24, and GitHub #12 · Suggested spec: –
+
+### R-6 Better Minesweeper and Snake
+
+- Type: enhancement · Priority: medium · Status: not started
+- Done: simple versions that work (spec 013), with rules, pause, high scores and tests
+- Remaining: make both games again, with a look and buttons that are a lot more interesting. The maintainer does this personally
+- Note: the rules are in `features/minesweeper/` and `features/snake/`, apart from the windows in `components/apps/`. The shared
+  buttons are in `components/GameFrame/`; Space Cadet shows how a game can do without them
+- Depends on: –
+- Source: maintainer, 2026-12-25 · Suggested spec: –
 
 ## Follow-ups from spec 001
 

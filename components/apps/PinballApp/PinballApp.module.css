@@ -1,28 +1,142 @@
-/* The table is drawn at 600 x 416 and shown a quarter larger. */
-.table {
-  width: 750px;
-  height: 520px;
+/*
+ * The colours are those of the table and its displays, the same in every style: this is what the
+ * program would draw itself. The table is 600 x 416, shown a third larger, up to the window border.
+ */
+.game {
+  --display: #b3abff;
+  --light: #ffe45c;
+
+  position: relative;
+  width: 800px;
+  height: 555px;
+  margin: calc(-1 * var(--window-content-padding));
+
   background: #000;
+  color: #fff;
 }
 
+.table,
 .table > canvas {
-  width: 100% !important; /* the program sets its own size */
+  width: 100% !important; /* the program sets the size of its canvas itself */
   height: 100% !important;
   display: block;
+  outline: none; /* the ball and the flippers show that the keys work */
+}
+
+/* In the empty part of the lowest display of the table. */
+.hint {
+  position: absolute;
+  left: 67%;
+  right: 5%;
+  bottom: 6.5%;
+
+  color: var(--display);
+  line-height: 1.4;
+  pointer-events: none;
 }
 
 .message {
-  height: 100%;
+  position: absolute;
+  inset: 0;
 
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 14px;
-
-  color: #fff;
 }
 
 .progress {
   width: 260px;
+  accent-color: var(--display);
+}
+
+.menu {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 32px 48px;
+  background: rgb(0 0 0 / 90%);
+  font-size: 14px;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 24px 48px;
+}
+
+.title {
+  grid-column: 1 / -1;
+
+  color: var(--display);
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.message.choices {
+  align-items: center;
+}
+
+.choices button {
+  padding: 4px 0;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* A light in front of the chosen line. */
+.choices button::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 12px;
+  border: 1px solid var(--display);
+  border-radius: 50%;
+}
+
+.choices button:hover,
+.choices button:focus-visible {
+  color: var(--light);
+  outline: none;
+}
+
+.choices button:hover::before,
+.choices button:focus-visible::before {
+  border-color: var(--light);
+  background: var(--light);
+  box-shadow: 0 0 8px var(--light);
+}
+
+.heading {
+  margin-bottom: 10px;
+
+  color: var(--display);
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.column > .choices + .heading {
+  margin-top: 28px;
+}
+
+/* The space around the cells would put the list to the right of its heading. */
+.column > table {
+  margin-left: -14px;
+}
+
+.controls {
+  display: grid;
+  gap: 8px;
+}
+
+.controls dt {
+  font-weight: bold;
 }

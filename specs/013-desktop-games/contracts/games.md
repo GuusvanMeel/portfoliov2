@@ -25,14 +25,17 @@ function onRoundFinished(receiver: (round: FinishedRound) => void): () => void;
 - A game never imports a receiver, and no receiver knows a game.
 - **SC-009** is tested in `features/games/allGames.test.ts`: a test receiver gets the rounds of all three games.
 
-## The frame around a game (`components/GameFrame`)
+## The frame around a small game (`components/GameFrame`)
+
+Minesweeper and Snake use it. A game may draw its own window instead, as Pinball does: it then needs `useRound`, the list
+(`BestResults`) and the names for tests below.
 
 | Part           | Behaviour                                                                                       |
 | -------------- | ----------------------------------------------------------------------------------------------- |
 | "New game"     | always there, starts at once                                                                    |
-| "Best results" | pauses a running round and shows the list in the window; again closes it                        |
+| "High scores" | pauses a running round and shows the list in the window; again closes it                        |
 | "Controls"     | the same, with the explanation                                                                  |
-| Extra buttons  | of the game itself: sound in Pinball, levels in Minesweeper                                     |
+| Extra buttons  | of the game itself: the levels of Minesweeper                                     |
 | Status line    | points, time or mines left                                                                      |
 | Cover          | "Paused" with "Continue", which has the focus when the window is active                         |
 | End            | the result in the status line; the list opens by itself, with the new result marked, when it is one of the best five |
@@ -40,6 +43,7 @@ function onRoundFinished(receiver: (round: FinishedRound) => void): () => void;
 For tests: `data-cy` = `game`, `game-new`, `game-best`, `game-controls`, `game-sound`, `game-level-<name>`, `game-status`, `game-over`,
 `game-paused`, `game-continue`, `game-best-panel`, `game-controls-panel`, `game-close-panel`, `game-try-again`, `best-result`;
 `data-game` and `data-state` are on `game`. The element that takes the keys has `data-game-field`.
+The menu of Pinball is `game-menu`, with `game-continue`, `game-new` and `game-sound`; the line that explains the keys is `pinball-hint`.
 
 ## The pinball program (`public/pinball/`)
 

@@ -24,6 +24,13 @@ The games share one way to start, pause and report a result. That makes the next
 - Q: Where do visitors find the games? → A: Each game has its own icon on the desktop.
 - Q: The table, pictures and sounds of Space Cadet belong to Microsoft and Maxis, and no licence to publish them was found. How is that handled? → A: Use the originals and name the owners, like the start logos. Pinball can be taken offline quickly after a complaint. The maintainer accepts the risk.
 
+### Session 2026-12-25 (after the maintainer saw the first version)
+
+- Q: Which name and which buttons does Pinball get? → A: It is called Space Cadet, and its window shows only the table, without buttons and without
+  points of the site. What the visitor needs besides the game is in a menu under `Esc`.
+- Q: What is the list called? → A: "High scores", in all games.
+- Q: And the small games? → A: They stay as they are. The maintainer makes them again later (backlog R-6).
+
 ## Terms
 
 - **Game**: Pinball, Minesweeper or Snake.
@@ -38,7 +45,7 @@ The games share one way to start, pause and report a result. That makes the next
 
 ### User Story 1 - Play Space Cadet Pinball (Priority: P1)
 
-A visitor sees `Pinball.exe` on the desktop, opens it, and plays the table they know from Windows, with its own pictures and sounds.
+A visitor sees `Space Cadet.exe` on the desktop, opens it, and plays the table they know from Windows, with its own pictures and sounds.
 
 **Why this priority**: This is the game the maintainer asked for. With the shared parts of story 2 it is worth releasing on its own.
 
@@ -46,7 +53,7 @@ A visitor sees `Pinball.exe` on the desktop, opens it, and plays the table they 
 
 **Acceptance Scenarios**:
 
-1. **Given** the desktop in any style, **When** the visitor opens `Pinball.exe`, **Then** a window opens that shows how far the game has loaded, and after that the table of Space Cadet.
+1. **Given** the desktop in any style, **When** the visitor opens `Space Cadet.exe`, **Then** a window opens that shows how far the game has loaded, and after that the table of Space Cadet.
 2. **Given** a loaded table, **When** the visitor plays with only the keyboard or with only the mouse, **Then** the plunger and both flippers work.
 3. **Given** a running round, **When** the visitor holds the plunger key and lets go, **Then** the ball is launched, and the original sounds are heard.
 4. **Given** a running round, **When** the visitor presses the sound button, **Then** the game is silent until it is pressed again.
@@ -85,7 +92,7 @@ A visitor finishes a round and sees whether it is one of their five best in this
 
 **Acceptance Scenarios**:
 
-1. **Given** a game without results, **When** the visitor opens "Best results", **Then** it says that there are none yet.
+1. **Given** a game without results, **When** the visitor opens "High scores", **Then** it says that there are none yet.
 2. **Given** a finished round that belongs to the best five, **When** it ends, **Then** the list is shown with the new result marked.
 3. **Given** five results, **When** a better one is added, **Then** the worst one disappears.
 4. **Given** a list of best results, **When** the visitor reloads the page or returns later in the same browser, **Then** the list is the same.
@@ -162,10 +169,10 @@ A visitor opens `Snake.exe`, steers a snake to its food, and tries to become as 
 
 **Icons and windows**
 
-- **FR-001**: The desktop MUST have the icons `Pinball.exe`, `Minesweeper.exe` and `Snake.exe`, in this order, after `Notepad.exe` and before `DO NOT PRESS.exe`, in every style and also without projects. They open like all other desktop icons and are not in the GuusOS menu.
+- **FR-001**: The desktop MUST have the icons `Space Cadet.exe`, `Minesweeper.exe` and `Snake.exe`, in this order, after `Notepad.exe` and before `DO NOT PRESS.exe`, in every style and also without projects. They open like all other desktop icons and are not in the GuusOS menu.
 - **FR-002**: Every game MUST have one picture that is the same in every style, on the desktop, in the title bar and in the bar. Pinball uses its original icon; the others are drawn for this project.
 - **FR-003**: Every game has one window at most, with an entry in the bar. In a browser window of 1280 × 720 or larger, it MUST fit completely between the bars, at every level.
-- **FR-004**: Every game MUST have the buttons "New game" and "Best results", and a short explanation of its controls that the visitor can open. Pinball also has a button for sound. They look the same way in all games and follow the style.
+- **FR-004**: Every game MUST have the buttons "New game" and "High scores", and a short explanation of its controls that the visitor can open. In Minesweeper and Snake they are above the field and follow the style. Pinball has none of them in sight: its window shows only the table, up to its border, as if the program runs there itself. `Esc` opens a menu over the table with "Continue", "New game", sound, the high scores and the controls. The same menu is there during every pause and after the last ball.
 
 **Rounds**
 

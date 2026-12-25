@@ -11,6 +11,7 @@ type View = {
   progress: number;
   /** Null until the program runs. */
   canvas: HTMLCanvasElement | null;
+  /** Of the round that ended. During the round the table shows them itself. */
   points: number;
   cheated: boolean;
   soundIsOn: boolean;
@@ -59,11 +60,6 @@ export class PinballRound extends Round<View> {
     super.close();
     this.loading?.abort();
     if (this.table) this.table.onRoundEnd = null;
-  }
-
-  protected onTime() {
-    const points = this.table!.program._web_points();
-    if (points !== this.getSnapshot().view.points) this.show({ points });
   }
 
   protected onPause() {

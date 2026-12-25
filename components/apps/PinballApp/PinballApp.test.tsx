@@ -67,7 +67,7 @@ describe("loading", () => {
     await vi.waitFor(() => expect(state()).toBe("failed"));
     expect(log).toHaveBeenCalled();
     expect(find("pinball-failed")!.textContent).toContain("could not be loaded");
-    expect(find("game-new")).toHaveProperty("disabled", true);
+    expect(find("game-menu")).toBeNull();
 
     const seen: number[] = [];
     const observer = new MutationObserver(() => {
@@ -168,6 +168,34 @@ describe("a round", () => {
   });
 });
 
+describe("the window", () => {
+  test("shows only the table, and how to start until a key is pressed", async () => {
+    await render(game());
+    await running();
+    expect(find("game")!.querySelectorAll("button")).toHaveLength(0);
+    expect(find("pinball-hint")!.textContent).toContain("Esc");
+
+    press("keydown", "z", "KeyZ", 90);
+    press("keyup", "z", "KeyZ", 90);
+    await vi.waitFor(() => expect(find("pinball-hint")).toBeNull());
+  });
+
+  test("has a menu under Esc, which gives the keys back to the table", async () => {
+    await render(game());
+    await running();
+    await vi.waitFor(() => expect(document.activeElement).toBe(canvas()));
+    await userEvent.keyboard("{Escape}");
+    expect(state()).toBe("paused");
+    expect(document.activeElement).toBe(find("game-continue"));
+    expect(find("game-menu")!.textContent).toContain("High scores");
+
+    await userEvent.keyboard("{Escape}");
+    expect(state()).toBe("running");
+    expect(find("game-menu")).toBeNull();
+    expect(document.activeElement).toBe(canvas());
+  });
+});
+
 describe("controls", () => {
   test("leave the keys of another field alone", async () => {
     await render(game());
@@ -199,12 +227,16 @@ describe("controls", () => {
     await render(game());
     await running();
     const sound = vi.spyOn(await program(), "_web_sound");
+    await userEvent.keyboard("{Escape}");
     await page.getByRole("button", { name: "Sound: on" }).click();
     expect(sound).toHaveBeenLastCalledWith(0, volume);
 
     await cleanup();
     keepRoundsOf([]);
     await render(game());
+    await running();
+    await vi.waitFor(() => expect(document.activeElement).toBe(canvas()));
+    await userEvent.keyboard("{Escape}");
     await page.getByRole("button", { name: "Sound: off" }).click();
     expect(sound).toHaveBeenLastCalledWith(1, volume);
   });

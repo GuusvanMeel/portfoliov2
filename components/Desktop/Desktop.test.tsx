@@ -50,7 +50,7 @@ describe("icons", () => {
     expect(all("[data-desktop-icon]").map((button) => button.textContent)).toEqual([
       "Portfolio.exe",
       "Notepad.exe",
-      "Pinball.exe",
+      "Space Cadet.exe",
       "Minesweeper.exe",
       "Snake.exe",
       "DO NOT PRESS.exe",

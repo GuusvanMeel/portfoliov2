@@ -2,8 +2,9 @@ import { expectState, gamePart, visitDesktop } from "../support/games";
 import { logFlowMetric } from "../support/logFlowMetric";
 import { desktopIcon, windowOfType } from "../support/windows";
 
-// Pinball: the original program in a window. A round takes minutes, so these tests let the program
-// play on without drawing. That function is part of the program, but the site does not use it.
+// Space Cadet: the original program in a window, without buttons of the site. Esc opens its menu.
+// A round takes minutes, so these tests let the program play on without drawing. That function is
+// part of the program, but the site does not use it.
 
 type Program = { _web_skip: (milliseconds: number) => void; _web_points: () => number };
 type PinballWindow = Cypress.AUTWindow & { pinball?: Program };
@@ -64,6 +65,11 @@ const playToTheEnd = (ballsLeft = 40) => {
   });
 };
 
+const openMenu = () => {
+  cy.press(Cypress.Keyboard.Keys.ESC);
+  expectState("pinball", "paused");
+};
+
 const openPinball = () => {
   desktopIcon("pinball").dblclick();
   expectState("pinball", "running", loadTime);
@@ -110,7 +116,8 @@ describe("Pinball", () => {
 
       cy.reload();
       openPinball();
-      gamePart("pinball", "best").click();
+      windowOfType("pinball").find('[data-cy^="game-"]').should("not.exist");
+      openMenu();
       windowOfType("pinball").find('[data-cy="best-result"]').should("contain.text", points);
     });
     logFlowMetric("Pinball: load and play", start);
@@ -153,7 +160,7 @@ describe("Pinball", () => {
     desktopIcon("pinball").dblclick();
     windowOfType("pinball")
       .find('[data-cy="pinball-failed"]', { timeout: loadTime })
-      .should("contain.text", "Pinball could not be loaded.");
+      .should("contain.text", "Space Cadet could not be loaded.");
     desktopIcon("notepad").dblclick();
     windowOfType("notepad").should("be.visible");
 
@@ -185,12 +192,18 @@ describe("Pinball", () => {
     cy.press(Cypress.Keyboard.Keys.TAB);
     table().should("not.have.focus");
 
+    table().focus();
+    openMenu();
     gamePart("pinball", "sound").should("have.text", "Sound: on").click();
     gamePart("pinball", "sound").should("have.text", "Sound: off");
+    gamePart("pinball", "new").click();
+    expectState("pinball", "running");
+    table().should("have.focus");
 
     windowOfType("pinball").find('[data-cy="window-close"]').click();
     windowOfType("pinball").should("not.exist");
     openPinball();
+    openMenu();
     gamePart("pinball", "sound").should("have.text", "Sound: off");
     cy.then(() => expect(downloads).to.eq(1));
     logFlowMetric("Pinball: keys and pause", start);

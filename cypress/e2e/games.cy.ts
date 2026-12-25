@@ -150,7 +150,7 @@ describe("Games", () => {
     expectState("minesweeper", "ready");
     square(10).should("have.text", "");
     gamePart("minesweeper", "best").click();
-    windowOfType("minesweeper").should("contain.text", "No results yet");
+    windowOfType("minesweeper").should("contain.text", "No high scores yet");
     logFlowMetric("Games: another style and closing", start);
   });
 });
@@ -199,7 +199,7 @@ describe("Minesweeper", () => {
 
     // Every level has a list of its own.
     gamePart("minesweeper", "level-expert").click();
-    windowOfType("minesweeper").should("contain.text", "No results yet");
+    windowOfType("minesweeper").should("contain.text", "No high scores yet");
     cy.then(() => {
       expect(sent.length, "requests seen").to.be.greaterThan(0);
       expect(sent.filter((request) => /playedMs|endedAt|best-results/.test(request))).to.deep.eq(

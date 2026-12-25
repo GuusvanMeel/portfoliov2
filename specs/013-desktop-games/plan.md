@@ -53,12 +53,15 @@ change in the window manager. Every game has its own kind of round. `render` in 
 
 **Pausing**. `useRound` pauses a running round when the window is no longer active, is taken off the page, or the page is hidden. A clock per round adds the time between pictures, at most 1 second at once.
 
-**The frame** (`components/GameFrame`). A bar with "New game", "Best results", "Controls" and room for buttons of the game; the
+**The frame** (`components/GameFrame`). A bar with "New game", "High scores", "Controls" and room for buttons of the game; the
 game; a status line that also says how the round ended. Pause, results and controls are covers over the game, not new windows. The
 list of best results opens by itself when the new result is on it.
 
+**The window of Pinball** (`components/apps/PinballApp`) does not use that frame, by decision of the maintainer after the first version: only
+the table, 800 × 555, and `PinballMenu` over it during a pause and at the end. Its colours are those of the table, in every style.
+
 **Pinball** (`features/pinball/pinballTable.ts`). Makes one canvas and loads the program once per visit. `PinballApp` puts the canvas in
-its window (600 × 416, shown at 750 × 520). It stops Tab and shortcuts before they reach the program. When the last ball is gone the
+its window (600 × 416, shown at 800 × 555). It stops Tab and shortcuts before they reach the program. When the last ball is gone the
 program calls back, and the round is reported, unless a cheat was used.
 
 **Small games**. The rules are pure functions in `features/minesweeper/` and `features/snake/`, with the random numbers as an argument.

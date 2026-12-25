@@ -111,8 +111,8 @@ describe("pause", () => {
 describe("best results and controls", () => {
   test("say that there are none yet, and close again", async () => {
     await render(inTheme(<TestGame />));
-    await button("Best results").click();
-    expect(find("best-panel")!.textContent).toContain("No results yet");
+    await button("High scores").click();
+    expect(find("best-panel")!.textContent).toContain("No high scores yet");
 
     await button("Close").click();
     expect(find("best-panel")).toBeNull();
