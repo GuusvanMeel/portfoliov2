@@ -30,3 +30,11 @@ Refuse with a clear message when: any `TEST_SUPABASE_*` value is missing, or `TE
 
 - `resetTestDatabase` → same as `npm run test:db:reset`; returns the seeded project count.
 - `cleanupTestProjects` → removed (superseded by the reset).
+
+## One user at a time
+
+The pipeline and a local run share the test database, and their passwords differ. Each sets its own at the start, after which the
+other cannot sign in: run 51665599394 on `master` failed that way on 2026-12-24. Since 2026-12-25 `scripts/pipelineGuard.ts` asks
+GitHub, at most once a minute, whether the pipeline is running. If so, `test:db:reset`, `test:db:users` and every test file of Cypress
+refuse before they change anything. In the pipeline itself (`CI`) it does nothing, and without an answer of GitHub it only warns.
+Tried with a pretended busy pipeline: all three refuse. It cannot stop a push during a local run.

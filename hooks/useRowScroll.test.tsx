@@ -116,3 +116,32 @@ test("leaves no empty space to scroll to at the ends", async () => {
   for (let times = 0; times < 3; times++) press("back");
   await expect.poll(state).toBe("true,false,true");
 });
+
+/** A font that loads just before the browser reports an earlier scroll of the row. */
+function widenBeforeScrollEvent() {
+  for (const item of part("row").querySelectorAll("span")) item.style.width = "150px";
+  part("row").dispatchEvent(new Event("scroll"));
+}
+
+test("keeps the chosen item in view when the items grow just before a scroll event", async () => {
+  await render(<Row width={290} chosen={4} />);
+  await expect.poll(() => part("row").scrollLeft).toBe(250);
+
+  widenBeforeScrollEvent();
+
+  await expect.poll(() => part("row").scrollLeft).toBe(500);
+});
+
+test("stays where the visitor scrolled to when the items grow just before a scroll event", async () => {
+  await render(<Row width={290} chosen={4} />);
+  await expect.poll(() => part("row").scrollLeft).toBe(250);
+  part("row").scrollLeft = 0;
+  await expect.poll(state).toBe("true,false,true");
+
+  widenBeforeScrollEvent();
+
+  // Two frames: one for the new sizes, one for what the row does with them.
+  await new Promise(requestAnimationFrame);
+  await new Promise(requestAnimationFrame);
+  expect(part("row").scrollLeft).toBe(0);
+});

@@ -17,6 +17,8 @@ export function useRowScroll(chosen: number) {
   const rowRef = useRef<HTMLDivElement>(null);
   /** Whether the visitor still has the chosen item in view. */
   const showsChosen = useRef(true);
+  /** The widths of the row and its items when the chosen item was last kept in view. */
+  const knownWidths = useRef("");
   const [state, setState] = useState({
     overflows: false,
     canGoBack: false,
@@ -44,6 +46,9 @@ export function useRowScroll(chosen: number) {
         : next,
     );
   }, []);
+
+  const widths = () =>
+    `${rowRef.current?.clientWidth} ${rowRef.current?.firstElementChild?.clientWidth}`;
 
   const items = () => [...(rowRef.current?.firstElementChild?.children ?? [])];
 
@@ -90,6 +95,7 @@ export function useRowScroll(chosen: number) {
     measure();
     reveal(chosen);
     showsChosen.current = true;
+    knownWidths.current = widths();
   }, [chosen, state.overflows, measure, reveal]);
 
   // Another style, or a font that loads late, gives the items another width. That must not take
@@ -99,6 +105,7 @@ export function useRowScroll(chosen: number) {
     if (!barRef.current || !row) return;
 
     const observer = new ResizeObserver(() => {
+      knownWidths.current = widths();
       measure();
       if (showsChosen.current) reveal(chosen);
     });
@@ -107,7 +114,11 @@ export function useRowScroll(chosen: number) {
     }
     const handleScroll = () => {
       const item = items()[chosen];
-      if (item) showsChosen.current = Math.abs(hiddenPart(item)) <= tolerance;
+      // With other widths it was not the visitor who moved the item. The browser reports a scroll
+      // before it calls the observer, which then brings the item back into view.
+      if (item && widths() === knownWidths.current) {
+        showsChosen.current = Math.abs(hiddenPart(item)) <= tolerance;
+      }
       measure();
     };
     row.addEventListener("scroll", handleScroll, { passive: true });

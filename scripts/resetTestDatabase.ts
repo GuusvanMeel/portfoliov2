@@ -1,7 +1,9 @@
 // Resets the TEST database to the committed seed: test users exist with the configured
 // passwords, and the projects table holds exactly the seed rows.
 // Usage: npm run test:db:reset   (also called by Cypress before every spec file)
-//        npm run test:db:users   (only the test users; safe while end-to-end tests are running)
+//        npm run test:db:users   (only the test users; safe next to end-to-end tests with the
+//                                 same passwords)
+// Refuses while the pipeline on GitHub is running, see pipelineGuard.ts.
 // Runs in plain Node, so only relative `.ts` imports are used.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -11,6 +13,7 @@ import {
   type TestEnvironment,
 } from "../lib/testEnvironment.ts";
 import { seedProjectRows } from "../supabase/seed/projects.ts";
+import { refuseWhilePipelineRuns } from "./pipelineGuard.ts";
 
 const withoutSession = { auth: { persistSession: false, autoRefreshToken: false } };
 
@@ -100,13 +103,17 @@ const isDirectRun = process.argv[1]?.replace(/\\/g, "/").endsWith("scripts/reset
 
 if (isDirectRun) {
   loadLocalTestEnvFile();
-  const run = process.argv.includes("--users-only")
-    ? ensureTestUsers(readTestEnvironment()).then(() => "Test users are ready")
-    : resetTestDatabase().then(
-        ({ projects, users }) => `Seeded ${projects} projects, ${users} test users`,
-      );
+  const run = async () => {
+    await refuseWhilePipelineRuns();
+    if (process.argv.includes("--users-only")) {
+      await ensureTestUsers(readTestEnvironment());
+      return "Test users are ready";
+    }
+    const { projects, users } = await resetTestDatabase();
+    return `Seeded ${projects} projects, ${users} test users`;
+  };
 
-  run
+  run()
     .then((result) => console.log(result))
     .catch((error: unknown) => {
       console.error(error instanceof Error ? error.message : error);

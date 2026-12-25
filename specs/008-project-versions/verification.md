@@ -128,3 +128,14 @@ The pipeline of the push to `Development` (run 51614092841, commit 1903336) is g
 
 Pushed to `Development` as one commit (1903336) on 2026-12-24, with a green pipeline. The live database has not been
 touched, and nothing is merged into `master` yet.
+
+## Chosen version out of view after another style (2026-12-25)
+
+Run 51693778010 on `master` failed on "brings the chosen version into view after another style": the chosen tab stuck out
+378 px. When the font of a style arrived just before the browser reported an earlier scroll of the row, `useRowScroll`
+took the wider tabs for a visitor who scrolled away. It now ignores a scroll that comes together with other widths.
+
+| Check                                                                 | Before       | After      |
+| --------------------------------------------------------------------- | ------------ | ---------- |
+| Production build, `Win98` to `classicMac` with the font 0–90 ms later | 9 of 176 bad | 0 of 243   |
+| New test in `hooks/useRowScroll.test.tsx`, which fires that order     | fails        | passes     |
